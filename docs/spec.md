@@ -1,6 +1,6 @@
 # Spezifikation: Puzzle Games – Binairo (Version 1)
 
-Status: Zur Freigabe vorgelegt
+Status: Abgenommen
 
 ## 1. Überblick und Ziele
 
