@@ -90,3 +90,19 @@ Die FNV-1a-Eingabe ist exakt `v1|YYYY-MM-DD|<rows>x<columns>|<difficulty>`, beis
 Algorithmusversion ist Bestandteil von Hash und Auswahlresultat. Änderungen an der Abbildung erfordern eine neue Version und einen dokumentierten Migrationsfall, damit veröffentlichte Datumszuordnungen nicht stillschweigend wechseln.
 
 **Begründung:** Gleiche Zeitpunkte liefern in allen lokalen Zeitzonen dieselbe ID. Berliner Mitternacht und DST-Wechseln mit 23 oder 25 Stunden werden über Kalenderdaten statt über feste Millisekunden-Offsets abgebildet.
+
+## T7-1: Getrennte UI-View-Models und responsive Darstellung
+
+**Entscheidung:** `src/ui/grid.ts` und `src/ui/theme.ts` enthalten reine View-Models und Zustandsübergänge; `grid-dom.ts` und `theme-dom.ts` kapseln DOM-Zugriffe, `main.ts` komponiert die Shell. Der Formatwähler zeigt alle 25 Formate mit lokalen Demo-Rätseln als Darstellungsvorschau; Spiel-Controller und Katalogstart folgen in T-8 und T-9.
+
+Das Raster verwendet CSS-Grid mit formatabhängigen Zeilen und Spalten sowie `--cell-size: clamp(2.25rem, 4vw, 3rem)`. Große Formate erhalten einen eigenen horizontal scrollbaren, tastaturfokussierbaren Container statt eines Seitenüberlaufs. Vorgaben sind zusätzlich zu Farbe durch doppelte Umrandung, Fettdruck und einen Punkt erkennbar. Zellenlabels nennen Zeile, Spalte, Wert und Herkunft; Emojis sind für Screenreader ausgeblendet und Fokusrahmen sichtbar.
+
+**Begründung:** Die Fachlogik bleibt ohne UI-Framework und neue Abhängigkeiten testbar. Alle Formate bleiben auf Smartphone und Desktop bedienbar, und Informationen werden nicht ausschließlich über Farbe oder Emoji vermittelt.
+
+## T7-2: System- und manuelle Themes
+
+**Entscheidung:** Der Theme-Zustand startet mit `preference: 'system'` und folgt `prefers-color-scheme`. Erst ein manueller Klick setzt `data-theme='light'` oder `data-theme='dark'`. Das CSS besitzt helle Basiswerte, eine System-Dark-Media-Query für `:root:not([data-theme='light'])` und einen manuellen Dark-Override. Systemänderungen werden nur im Systemmodus angewendet; eine manuelle Auswahl bleibt bestehen. Persistenz ist für T-13 vorgesehen.
+
+Vitest verarbeitet CSS für Raw-Import-Tests. DOM-Tests verwenden kleine lokale Test-Doubles ohne neue Abhängigkeit; visuelle Playwright-Tests bleiben T-15 vorbehalten.
+
+**Begründung:** Schon vor der Initialisierung folgt die Darstellung dem System. Der manuelle Override ist deterministisch, und die Tests bleiben ohne zusätzliche Pakete möglich.

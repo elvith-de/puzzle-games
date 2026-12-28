@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import styles from '../../src/style.css?raw';
+
+describe('Stylesheet', () => {
+  it('enthält responsive Grid-, Scroll- und Mobile-Regeln', () => {
+    expect(styles).toContain('--cell-size: clamp(2.25rem, 4vw, 3rem)');
+    expect(styles).toContain('grid-template-columns: repeat(var(--grid-columns), var(--cell-size))');
+    expect(styles).toContain('overflow-x: auto');
+    expect(styles).toContain('@media (max-width: 40rem)');
+  });
+
+  it('enthält System- und manuelle Themes sowie nicht farbliche Zustandsmerkmale', () => {
+    expect(styles).toContain('@media (prefers-color-scheme: dark)');
+    expect(styles).toContain(":root:not([data-theme='light'])");
+    expect(styles).toContain(":root[data-theme='dark']");
+    expect(styles).toContain(".grid-cell[data-given='true']");
+    expect(styles).toContain('border: 3px double var(--text)');
+    expect(styles).toContain(':focus-visible');
+  });
+});

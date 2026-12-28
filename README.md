@@ -11,7 +11,8 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 - T-4 ist umgesetzt: Ein deterministischer Generator erzeugt und validiert Rätsel; die Schwierigkeitsmetriken sind für 6×6, 6×8 und 14×14 in allen drei Stufen kalibriert.
 - T-5 ist umgesetzt: 750 deterministisch erzeugte und validierte Rätsel liegen als versionierte JSON-Dateien unter `public/catalog/`; öffentliche Daten enthalten keine Lösungen.
 - T-6 ist umgesetzt: Die deterministische Daily-Auswahl leitet Berliner Kalenderdatum, Format, Schwierigkeit und stabile Katalog-ID inklusive DST-Wechseln ab.
-- Als Nächstes ist T-7 mit App-Shell, responsivem Spielfeld und Themen vorgesehen.
+- T-7 ist umgesetzt: Die deutsche App-Shell bietet alle 25 Formate als responsive Darstellungsvorschau, unterscheidbare Vorgaben sowie System- und manuelle Themes. Der Spiel-Controller folgt in T-8.
+- Als Nächstes ist T-8 mit Spiel-Controller und verzögerten Konflikten vorgesehen.
 
 ## Technik
 
@@ -62,6 +63,10 @@ src/game/candidates.ts  Gemeinsame Kandidatenfilter
 src/game/logical-solver.ts Logische Zwangszüge und Erklärungen
 src/game/daily.ts       Berliner Datum und deterministische Daily-Auswahl
 src/game/fnv1a.ts       Gemeinsame 32-Bit-FNV-1a-Hash-Funktion
+src/ui/grid.ts          Format- und Zell-View-Models
+src/ui/grid-dom.ts      DOM-Raster und ARIA-Attribute
+src/ui/theme.ts         Theme-Zustandsmaschine
+src/ui/theme-dom.ts     DOM-Theme-Controller
 tools/complete-solver.ts Build-seitiger vollständiger Solver
 tools/generator.ts      Deterministischer Generator und Validierung
 tools/difficulty.ts     Schwierigkeitsmetriken und Schwellen
