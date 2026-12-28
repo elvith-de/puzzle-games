@@ -1,4 +1,3 @@
-import { getCandidateSymbols } from '../src/game/candidates';
 import { getLogicalNextStep } from '../src/game/logical-solver';
 import { getCellIndex, isSolved } from '../src/game/rules';
 import type { CellSymbol, CellValue, Difficulty, GridFormat, Puzzle } from '../src/game/types';
@@ -18,9 +17,9 @@ export interface GeneratorOptions {
   maxAttempts?: number;
 }
 
-interface NextCell {
-  index: number;
-  candidates: CellSymbol[];
+interface ColumnCounts {
+  caterpillar: number;
+  butterfly: number;
 }
 
 interface DigResult {
@@ -28,63 +27,123 @@ interface DigResult {
   metrics: DifficultyMetrics;
 }
 
-function selectRandomNextCell(
-  cells: readonly CellValue[],
-  format: GridFormat,
-  random: SeededRandom,
-): NextCell | null {
-  let best: NextCell[] = [];
+type LinePattern = readonly CellSymbol[];
 
-  for (let index = 0; index < cells.length; index += 1) {
-    if (cells[index] !== 'empty') {
+const linePatternCache = new Map<number, readonly LinePattern[]>();
+const MAX_FULL_SOLUTION_NODES = 5000;
+
+function getLinePatterns(length: number): readonly LinePattern[] {
+  const cached = linePatternCache.get(length);
+  if (cached) {
+    return cached;
+  }
+
+  const patterns: LinePattern[] = [];
+  for (let mask = 0; mask < 2 ** length; mask += 1) {
+    const pattern: CellSymbol[] = [];
+    let valid = true;
+
+    for (let column = 0; column < length; column += 1) {
+      const symbol: CellSymbol = (mask & (1 << column)) === 0 ? 'caterpillar' : 'butterfly';
+      if (
+        column >= 2 &&
+        pattern[column - 1] === symbol &&
+        pattern[column - 2] === symbol
+      ) {
+        valid = false;
+        break;
+      }
+      pattern.push(symbol);
+    }
+
+    if (!valid) {
       continue;
     }
-
-    const position = {
-      row: Math.floor(index / format.columns),
-      column: index % format.columns,
-    };
-    const candidates = getCandidateSymbols(cells, format, position);
-    if (candidates.length === 0) {
-      return { index, candidates };
-    }
-
-    if (best.length === 0 || candidates.length < best[0].candidates.length) {
-      best = [{ index, candidates }];
-    } else if (candidates.length === best[0].candidates.length) {
-      best.push({ index, candidates });
+    const caterpillars = pattern.filter((symbol) => symbol === 'caterpillar').length;
+    if (caterpillars === length / 2) {
+      patterns.push(pattern);
     }
   }
 
-  if (best.length === 0) {
-    return null;
-  }
-  return best[Math.floor(random() * best.length)];
+  linePatternCache.set(length, patterns);
+  return patterns;
 }
 
-function generateFullSolution(format: GridFormat, random: SeededRandom): CellValue[] {
+function generateFullSolution(format: GridFormat, random: SeededRandom): CellValue[] | null {
   const working = Array<CellValue>(format.rows * format.columns).fill('empty');
+  const counts: ColumnCounts[] = Array.from({ length: format.columns }, () => ({
+    caterpillar: 0,
+    butterfly: 0,
+  }));
+  const patterns = getLinePatterns(format.columns);
+  const requiredPerColumn = format.rows / 2;
+  let nodes = 0;
+  let exhausted = false;
 
-  const search = (): boolean => {
-    const next = selectRandomNextCell(working, format, random);
-    if (next === null) {
+  const countsAllowCompletion = (nextRow: number): boolean => {
+    const remaining = format.rows - nextRow;
+    return counts.every(
+      (column) =>
+        column.caterpillar + remaining >= requiredPerColumn &&
+        column.butterfly + remaining >= requiredPerColumn,
+    );
+  };
+
+  const search = (row: number): boolean => {
+    if (row === format.rows) {
       return isSolved(working, format);
     }
+    if (exhausted) {
+      return false;
+    }
 
-    for (const symbol of shuffle(next.candidates, random)) {
-      working[next.index] = symbol;
-      if (search()) {
+    const candidates = patterns.filter((pattern) => {
+      for (let column = 0; column < format.columns; column += 1) {
+        const symbol = pattern[column];
+        if (
+          row >= 2 &&
+          working[(row - 1) * format.columns + column] === symbol &&
+          working[(row - 2) * format.columns + column] === symbol
+        ) {
+          return false;
+        }
+        if (counts[column][symbol] >= requiredPerColumn) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    for (const pattern of shuffle(candidates, random)) {
+      nodes += 1;
+      if (nodes > MAX_FULL_SOLUTION_NODES) {
+        exhausted = true;
+        return false;
+      }
+
+      for (let column = 0; column < format.columns; column += 1) {
+        const symbol = pattern[column];
+        working[row * format.columns + column] = symbol;
+        counts[column][symbol] += 1;
+      }
+
+      if (countsAllowCompletion(row + 1) && search(row + 1)) {
         return true;
       }
+
+      for (let column = 0; column < format.columns; column += 1) {
+        const symbol = pattern[column];
+        counts[column][symbol] -= 1;
+        working[row * format.columns + column] = 'empty';
+      }
+      if (exhausted) {
+        return false;
+      }
     }
-    working[next.index] = 'empty';
     return false;
   };
 
-  if (!search()) {
-    throw new Error('Es konnte kein vollständiges Lösungsraster erzeugt werden.');
-  }
-  return working;
+  return search(0) ? working : null;
 }
 
 function digPuzzle(
@@ -190,6 +249,9 @@ export function generatePuzzle(
       `${seed}:${format.rows}x${format.columns}:${difficulty}:${attempt}`,
     );
     const solution = generateFullSolution(format, random);
+    if (solution === null) {
+      continue;
+    }
     const dug = digPuzzle(solution, format, difficulty, random);
     if (!dug) {
       continue;

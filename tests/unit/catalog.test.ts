@@ -96,6 +96,18 @@ describe('Kataloggenerierung', () => {
     expect(errors.some((error) => error.includes('Unerlaubte Felder: solution'))).toBe(true);
   });
 
+  it('begrenzt problematische Lösungsraster-Suchen und nutzt deterministische Retries', () => {
+    const regressionFiles = generateCatalogFiles({
+      formats: [{ rows: 10, columns: 14 }],
+      puzzlesPerGroup: 10,
+      seedPrefix: 'catalog-v1',
+    });
+    const index = JSON.parse(regressionFiles[0].content) as CatalogIndex;
+
+    expect(index.puzzleCount).toBe(30);
+    expect(validateCatalogFiles(regressionFiles)).toEqual([]);
+  }, 30000);
+
   it('weist ungültige Katalogoptionen zurück', () => {
     expect(() => generateCatalogFiles({ ...options, formats: [] })).toThrow(RangeError);
     expect(() => generateCatalogFiles({ ...options, puzzlesPerGroup: 0 })).toThrow(RangeError);

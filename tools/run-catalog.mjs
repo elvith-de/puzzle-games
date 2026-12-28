@@ -119,7 +119,7 @@ async function main() {
     root: projectRoot,
     logLevel: 'error',
     appType: 'custom',
-    server: { middlewareMode: true },
+    server: { middlewareMode: true, hmr: false },
   });
 
   try {
