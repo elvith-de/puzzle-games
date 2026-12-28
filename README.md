@@ -7,7 +7,8 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 - Die [Spezifikation](docs/spec.md) und der [Implementierungsplan](docs/plan.md) sind abgenommen.
 - T-1 ist umgesetzt: Die Projektgrundlagen mit Vite, TypeScript, Vitest und einer minimalen deutschen Anwendungs-Hülle stehen.
 - T-2 ist umgesetzt: Domänenmodell, Spielzustand, alle 25 Feldformate sowie Adjazenz-, Anzahl- und Abschlussprüfung sind als reine TypeScript-Logik verfügbar.
-- Die spielbare Oberfläche und die Solver sind noch nicht implementiert. Als Nächstes ist T-3 mit dem vollständigen und logischen Solver vorgesehen.
+- T-3 ist umgesetzt: Ein build-seitiger Solver prüft Eindeutigkeit mit Lösungslimit; ein wiederverwendbarer logischer Solver liefert erklärte Zwangszüge mit Basis- und fortgeschrittenen Techniken.
+- Die spielbare Oberfläche und der Kataloggenerator sind noch nicht implementiert. Als Nächstes ist T-4 mit Generator-Prototyp und Schwierigkeitskalibrierung vorgesehen.
 
 ## Technik
 
@@ -49,6 +50,9 @@ src/main.ts             DOM-Einstiegspunkt
 src/game/types.ts       Feld-, Rätsel- und Konflikttypen
 src/game/rules.ts       Formate, Linienzugriff und Regel-Engine
 src/game/state.ts       Erzeugung des Spielzustands
+src/game/candidates.ts  Gemeinsame Kandidatenfilter
+src/game/logical-solver.ts Logische Zwangszüge und Erklärungen
+tools/complete-solver.ts Build-seitiger vollständiger Solver
 src/css.d.ts            Type-Deklaration für CSS-Importe
 src/style.css           Grundlegende Darstellung
 tests/unit/             Vitest-Unit-Tests

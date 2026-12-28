@@ -29,4 +29,4 @@
 
 Dokumentation ist Teil jedes Tasks. Ein Task ist erst fertig, wenn seine Änderungen in der README oder in einem verlinkten Dokument unter `docs/` beschrieben sind und betroffene Agent-Regeln aktualisiert wurden.
 
-Am Ende jedes Tasks wird der Nutzer gefragt, ob die Commit-History auf manuelle Änderungen geprüft werden soll und ob diese Änderungen in der Dokumentation reflektiert sind. Fehlende Dokumentationsergänzungen werden vor dem Abschluss nachgezogen.
+Die Commit-History wird gemäß Nutzerwunsch erst am Ende des gesamten Plans einmal auf manuelle Änderungen geprüft. Bis dahin unterbleibt die Nachfrage nach jedem Task. Fehlende Dokumentationsergänzungen werden weiterhin vor dem jeweiligen Task-Abschluss nachgezogen.

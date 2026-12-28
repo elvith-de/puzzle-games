@@ -2,7 +2,7 @@
 
 ## Projektüberblick
 
-Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. Der aktuelle Umsetzungsstand ist T-2: Domänenmodell und Regel-Engine.
+Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. Der aktuelle Umsetzungsstand ist T-3: Vollständiger und logischer Solver.
 
 Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](docs/plan.md), die [Conventions](docs/conventions.md) und das [Decision Log](docs/decisions.md). Vor Änderungen sind diese Dokumente sowie die nächstgelegenen vorhandenen Code- und Testmuster zu lesen.
 
@@ -32,8 +32,8 @@ Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](d
 
 - `src/main.ts`: DOM-Einstiegspunkt.
 - `src/app.ts`: derzeitige testbare Anwendungsdaten.
-- `src/game/`: Domänenmodell, Spielzustand und Regel-Engine ab T-2.
-- `tools/`: für Generator und Solver ab T-3 vorgesehen.
+- `src/game/`: Domänenmodell, Spielzustand, Regel-Engine und logischer Solver.
+- `tools/`: build-seitiger vollständiger Solver ab T-3 und Generator ab T-4.
 - `tests/unit/`: Vitest-Tests.
 - `docs/spec.md`: fachliche Anforderungen mit FR-/NFR-IDs.
 - `docs/plan.md`: Tasks T-1 bis T-17 und Entscheidungen D-1 bis D-8.
@@ -47,4 +47,4 @@ Dokumentation ist Bestandteil jedes Tasks und kein nachgelagerter Schritt. Ein T
 - Betroffene Regeln in diesem Dokument und in `docs/conventions.md` werden ebenfalls aktualisiert.
 - Vor dem Abschluss wird geprüft, ob Code, Tests und Dokumentation übereinstimmen.
 
-Am Ende jedes Tasks ist der Nutzer zu fragen, ob die Commit-History auf manuelle Änderungen geprüft werden soll und ob diese Änderungen in der Dokumentation reflektiert sind.
+Der Nutzer möchte die Commit-History erst am Ende des gesamten Plans auf manuelle Änderungen prüfen. Bis dahin ist nicht nach jeder Task nachzufragen. Am Planende ist einmal zu prüfen, ob manuelle Änderungen existieren und in der Dokumentation reflektiert sind.

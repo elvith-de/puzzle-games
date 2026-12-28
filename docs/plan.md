@@ -297,7 +297,7 @@ Die öffentlichen JSON-Daten enthalten keine vollständige Lösung. Sie enthalte
 
 Dokumentation ist Bestandteil jedes Tasks, nicht ein nachgelagerter Schritt. Ein Task ist erst fertig, wenn Code, Tests und die betroffenen Dokumente übereinstimmen. Kleine Änderungen gehören in die README, größere in `docs/`; betroffene Regeln in `AGENTS.md` und `docs/conventions.md` werden ebenfalls aktualisiert.
 
-Am Ende jedes Umsetzungs-Tasks frage ich zusätzlich, ob die Commit-History auf manuelle Änderungen geprüft werden soll und ob diese Änderungen in der Dokumentation berücksichtigt sind.
+Am Ende des gesamten Plans wird die Commit-History einmal auf manuelle Änderungen geprüft und mit der Dokumentation abgeglichen; nicht nach jeder einzelnen Task.
 
 Die Gesamtversion ist erst abgenommen, wenn:
 
