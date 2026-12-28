@@ -120,7 +120,7 @@ Sobald das Feld vollständig und regelkonform gefüllt ist, zeigt die Anwendung:
 
 - eine kleine Feieranimation,
 - die benötigte Zeit,
-- die Zahl eigener Einträge,
+- die Zugzahl nach D-6,
 - die Zahl verwendeter Hinweise.
 
 Die konkrete Animation ist durch D-7 im [Implementierungsplan](plan.md) verbindlich festgelegt.

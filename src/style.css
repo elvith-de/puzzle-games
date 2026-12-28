@@ -57,6 +57,7 @@ button {
 }
 
 .app-shell {
+  position: relative;
   width: min(calc(100% - 2rem), 60rem);
   margin: 0 auto;
   padding: clamp(1rem, 4vw, 3rem) 0;
@@ -267,6 +268,24 @@ h1 {
   display: none;
 }
 
+.cell-hint-symbol {
+  position: absolute;
+  top: 0.05rem;
+  right: 0.15rem;
+  padding: 0.1rem;
+  border: 1px dashed var(--focus);
+  border-radius: 0.25rem;
+  background: var(--cell-background);
+  font-size: 0.8rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.grid-cell[data-hint='true'] {
+  outline: 2px dashed var(--focus);
+  outline-offset: -3px;
+}
+
 .game-status {
   min-height: 1.5rem;
   margin: 1rem 0 0;
@@ -276,6 +295,11 @@ h1 {
 
 .game-status[data-kind='conflict'] {
   color: var(--conflict);
+  font-weight: 650;
+}
+
+.game-status[data-kind='hint'] {
+  color: var(--focus);
   font-weight: 650;
 }
 
@@ -293,6 +317,44 @@ h1 {
 .grid-region[data-complete='true'] .binairo-grid {
   outline: 3px solid var(--success);
   outline-offset: 4px;
+}
+
+.celebration[hidden] {
+  display: none;
+}
+
+.celebration:not([hidden]) {
+  position: absolute;
+  right: 1rem;
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 2rem;
+  line-height: 1;
+  pointer-events: none;
+  animation: celebration 1.2s ease-out both;
+}
+
+@keyframes celebration {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.8) rotate(-8deg);
+  }
+
+  35% {
+    opacity: 1;
+    transform: translateY(0) scale(1.15) rotate(8deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-20px) scale(1) rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration:not([hidden]) {
+    animation: none;
+  }
 }
 
 .grid-cell[data-conflict='true'] {

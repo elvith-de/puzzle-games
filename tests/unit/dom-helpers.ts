@@ -34,6 +34,13 @@ export class FakeElement {
     this.children.push(...children);
   }
 
+  removeChild(child: FakeElement): void {
+    const index = this.children.indexOf(child);
+    if (index >= 0) {
+      this.children.splice(index, 1);
+    }
+  }
+
   replaceChildren(...children: FakeElement[]): void {
     this.children.length = 0;
     this.children.push(...children);

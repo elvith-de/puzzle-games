@@ -82,6 +82,10 @@ export function undoLastMove(state: GameState): GameState {
   };
 }
 
+export function registerHint(state: GameState): GameState {
+  return { ...state, hintCount: state.hintCount + 1 };
+}
+
 export function resetGameState(state: GameState): GameState {
   return createGameState(state.puzzle);
 }

@@ -15,7 +15,8 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 - T-8 ist umgesetzt: Der Spiel-Controller bietet Eingabezyklus, gesperrte Vorgaben, verzögerte Konflikte und eine Abschlussmeldung.
 - T-9 ist umgesetzt: Das Freie Spiel lädt und validiert alle 75 Kataloggruppen, wählt deterministisch testbar ohne direkte Wiederholung und meldet Lade-, Leer- und Fehlerzustände auf Deutsch.
 - T-10 ist umgesetzt: Das Freie Spiel bietet wiederholbares Undo, Reset, Zugzählung und eine aktive Spielzeit, die bei ausgeblendeter oder verlassener Seite pausiert. Schnelle Mehrfachklicks auf dasselbe Feld mit höchstens 500 ms Abstand zählen als ein Zug und gemeinsamer Undo-Schritt. Der Reset erfordert eine Inline-Bestätigung mit Abbruchmöglichkeit.
-- Als Nächstes ist T-11 mit Hinweisen, Abschlussstatistik und Feieranimation vorgesehen.
+- T-11 ist umgesetzt: Unbegrenzte logische Hinweise markieren Ziel und Symbol ohne automatisches Ausfüllen, jeder Abruf wird gezählt, und der Abschluss zeigt Zeit, Züge und Hinweise mit einer Reduced-Motion-fähigen CSS-Animation.
+- Als Nächstes ist T-12 mit der Tagesrätsel-Oberfläche vorgesehen.
 
 ## Technik
 
@@ -61,7 +62,7 @@ src/app.ts              Kleine, testbare Anwendungsdaten
 src/main.ts             DOM-Einstiegspunkt
 src/game/types.ts       Feld-, Rätsel- und Konflikttypen
 src/game/rules.ts       Formate, Linienzugriff und Regel-Engine
-src/game/state.ts       Spielzustand, Historie, Undo und Reset
+src/game/state.ts       Spielzustand, Historie, Undo, Reset und Hinweise
 src/game/active-timer.ts Aktive Spielzeit und Zeitformatierung
 src/game/candidates.ts  Gemeinsame Kandidatenfilter
 src/game/logical-solver.ts Logische Zwangszüge und Erklärungen
@@ -73,7 +74,8 @@ src/game/daily.ts       Berliner Datum und deterministische Daily-Auswahl
 src/game/fnv1a.ts       Gemeinsame 32-Bit-FNV-1a-Hash-Funktion
 src/ui/grid.ts          Format- und Zell-View-Models
 src/ui/grid-dom.ts      DOM-Raster und ARIA-Attribute
-src/ui/game-controller.ts Eingaben, Sitzungskontrolle, Debounce und Abschluss
+src/ui/game-controller.ts Eingaben, Hinweise, Sitzungskontrolle, Debounce und Abschluss
+src/ui/hint-marker.ts   Hint-Marker, Symbolanzeige und ARIA-Labels
 src/ui/free-game.ts     Katalogstart, Auswahl und asynchrone Zustände
 src/ui/theme.ts         Theme-Zustandsmaschine
 src/ui/theme-dom.ts     DOM-Theme-Controller

@@ -188,3 +188,21 @@ Die Zeitmetadaten bleiben im Controller und nicht im persistierten `GameState`; 
 Während der Bestätigung sind Spielfeld, Undo und der normale Reset-Button gesperrt; die aktive Spielzeit läuft nach den sichtbaren Aktivitätsregeln weiter. `aria-controls` und `aria-expanded` am Reset-Button sowie eine Alert-Textzeile machen den Zustand für Screenreader erkennbar. Eine eigene `[hidden]`-CSS-Regel verhindert, dass das Flex-Layout den ausgeblendeten Bereich weiterhin anzeigt. `destroy()` blendet die Bestätigung aus und entfernt alle zugehörigen Listener.
 
 **Begründung:** Die Bestätigung verhindert den versehentlichen Verlust des gesamten Spielstands, ohne ein blockierendes natives `window.confirm` zu verwenden. Fokusführung, Escape und die unveränderte Zeit beim Abbruch sind mit den vorhandenen DOM-Doubles und Fake-Timern nachprüfbar.
+
+## T11-1: Logische Hinweise ohne automatisches Ausfüllen
+
+**Entscheidung:** `registerHint` erhöht unveränderlich ausschließlich `hintCount`; jeder Abruf zählt, auch wenn `getLogicalNextStep` keinen Zwangszug findet. Feld, Historie, Zugzahl und Timer bleiben unverändert. Der vorhandene logische Solver arbeitet auf dem aktuellen Spielstand und es werden keine Lösungsdaten aus dem Katalog geladen.
+
+`src/ui/hint-marker.ts` ergänzt am Zielfeld ein `data-hint`, ein gestricheltes Outline und ein dekoratives Symbol-Badge mit `aria-hidden='true'`. Das ursprüngliche ARIA-Label bleibt erhalten und wird um Ziel, deutscher Symbolname und Solver-Erklärung ergänzt. Dieselben Informationen erscheinen mit Zeile, Spalte und Hinweisnummer in der vorhandenen Live-Statusregion. Ohne verfügbaren Zug erscheint eine deutsche Prüfen-Meldung; der Button bleibt im aktiven Spiel unbegrenzt nutzbar und ist nur bei Abschluss, Reset-Bestätigung oder Destroy deaktiviert.
+
+Ein neuer Hinweis ersetzt den vorherigen Marker vollständig. Eigene Eingaben, Undo, Reset und Destroy entfernen ihn; Undo erhält die Hinweise-Zahl, Reset setzt sie auf null. Ein Hinweisabruf beendet außerdem die aktuelle 500-ms-Eingabegruppe, damit die nächste Feldänderung einen neuen Zug beginnt.
+
+**Begründung:** Die Trennung zwischen Zustandszählung und DOM-Marker verhindert automatisches Ausfüllen und das Verraten weitere Lösungsschritte. Symbol, Text und ARIA-Label tragen die Information unabhängig von Farbe oder Emoji-Darstellung.
+
+## T11-2: Abschlussstatistik und reduzierte Feieranimation
+
+**Entscheidung:** Die Abschlussmeldung enthält final formatiert `Gelöst! Zeit: <Zeit>, Züge: <Zugzahl>, Hinweise: <Anzahl>.` Dieselben Werte bleiben in den Sitzungsanzeigen sichtbar. Ein lokales Span mit `aria-hidden='true'` zeigt 🎉 und wird über CSS-Keyframes für 1,2 Sekunden in Opazität und Transformation animiert; externe Assets werden nicht verwendet.
+
+Der Übergang zu einem ungelösten Spiel sowie Reset und Destroy blenden das Span aus; ein erneuter Abschluss zeigt es erneut. Bei `prefers-reduced-motion: reduce` wird `animation: none` gesetzt; das statische Symbol und die vollständige textliche Auswertung bleiben ohne Bewegung nutzbar. DOM-Tests prüfen Statistik und Sichtbarkeit, Stylesheet-Tests Dauer und Reduced-Motion-Regel. Die visuelle Browser-Matrix bleibt T-15 vorbehalten.
+
+**Begründung:** Die Auswertung ist unabhängig von der Animation vollständig und screenreadertauglich. Die reduzierte Bewegungsvariante entfernt nur die Bewegung, nicht die Information oder die Rückmeldung des Abschlusses.
