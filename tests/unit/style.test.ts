@@ -31,6 +31,13 @@ describe('Stylesheet', () => {
     expect(hiddenRule).toContain('display: none');
   });
 
+  it('begrenzt die Feieranimation und schaltet sie bei reduzierter Bewegung ab', () => {
+    expect(styles).toContain('animation: celebration 1.2s ease-out both');
+    expect(styles).toContain('@keyframes celebration');
+    expect(styles).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(styles).toContain('animation: none;');
+  });
+
   it('reserviert im Scrollcontainer Platz für den vollständigen Abschlussrahmen', () => {
     const scrollRule = styles.match(/\.grid-scroll\s*\{([^}]+)\}/)?.[1];
     const completionRule = styles.match(

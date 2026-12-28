@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createGameState,
   playCell,
+  registerHint,
   resetGameState,
   undoLastMove,
 } from '../../src/game/state';
@@ -102,6 +103,23 @@ describe('playCell mit Eingabegruppen', () => {
 
     expect(second.moveCount).toBe(2);
     expect(second.history).toHaveLength(2);
+  });
+});
+
+describe('registerHint', () => {
+  it('erhöht nur den Hinweise-Zähler und bleibt beliebig oft aufrufbar', () => {
+    const initial = createGameState(createPuzzle(Array<CellValue>(36).fill('empty')));
+    const played = playCell(initial, 0);
+
+    const hinted = registerHint(played);
+    const hintedTwice = registerHint(hinted);
+
+    expect(hinted.hintCount).toBe(1);
+    expect(hintedTwice.hintCount).toBe(2);
+    expect(hinted.cells).toBe(played.cells);
+    expect(hinted.history).toBe(played.history);
+    expect(hinted.moveCount).toBe(played.moveCount);
+    expect(played.hintCount).toBe(0);
   });
 });
 

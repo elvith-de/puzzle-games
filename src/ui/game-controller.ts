@@ -1,8 +1,17 @@
 import { createActiveTimer, formatElapsedTime } from '../game/active-timer';
+import { getLogicalNextStep } from '../game/logical-solver';
 import { getCellIndex, getConflictReport, isSolved } from '../game/rules';
-import { createGameState, playCell, resetGameState, undoLastMove } from '../game/state';
+import {
+  createGameState,
+  playCell,
+  registerHint,
+  resetGameState,
+  undoLastMove,
+} from '../game/state';
 import type { ConflictReport, GameState, Puzzle } from '../game/types';
 import { renderGrid } from './grid-dom';
+import { clearHintMarker, getHintSymbolLabel, markHint } from './hint-marker';
+import type { HintMarker } from './hint-marker';
 
 const CONFLICT_DELAY_IN_MILLISECONDS = 2000;
 const TIMER_UPDATE_INTERVAL_IN_MILLISECONDS = 1000;
@@ -19,6 +28,9 @@ export interface ResetConfirmationControls {
 export interface GameControllerControls {
   timer: HTMLElement;
   moveCount: HTMLElement;
+  hintCount: HTMLElement;
+  hintButton: HTMLButtonElement;
+  celebration: HTMLElement;
   undoButton: HTMLButtonElement;
   resetButton: HTMLButtonElement;
   resetConfirmation: ResetConfirmationControls;
@@ -73,6 +85,7 @@ export function createGameController(options: GameControllerOptions): GameContro
   let destroyed = false;
   let lastInput: { index: number; timestamp: number } | undefined;
   let resetConfirmationOpen = false;
+  let hintMarker: HintMarker | undefined;
 
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
@@ -89,12 +102,25 @@ export function createGameController(options: GameControllerOptions): GameContro
     }
     updateTimerDisplay();
     controls.moveCount.textContent = `Züge: ${state.moveCount}`;
+    controls.hintCount.textContent = `Hinweise: ${state.hintCount}`;
+    controls.hintButton.disabled = resetConfirmationOpen || completed;
     controls.undoButton.disabled = resetConfirmationOpen || state.history.length === 0;
     controls.resetButton.disabled = resetConfirmationOpen;
     controls.resetButton.setAttribute('aria-expanded', String(resetConfirmationOpen));
     controls.resetConfirmation.container.hidden = !resetConfirmationOpen;
     for (const cell of cellElements) {
       cell.disabled = resetConfirmationOpen;
+    }
+  }
+
+  function clearHint(): void {
+    clearHintMarker(hintMarker);
+    hintMarker = undefined;
+  }
+
+  function hideCelebration(): void {
+    if (controls) {
+      controls.celebration.hidden = true;
     }
   }
 
@@ -153,6 +179,7 @@ export function createGameController(options: GameControllerOptions): GameContro
 
   function showDefaultStatus(): void {
     delete container.dataset.complete;
+    hideCelebration();
     status.dataset.kind = 'default';
     status.textContent = DEFAULT_STATUS;
   }
@@ -161,7 +188,10 @@ export function createGameController(options: GameControllerOptions): GameContro
     container.dataset.complete = 'true';
     clearConflictMarks();
     status.dataset.kind = 'complete';
-    status.textContent = 'Gelöst! Das Feld ist vollständig und regelkonform.';
+    status.textContent = `Gelöst! Zeit: ${formatElapsedTime(timer.getElapsedMilliseconds())}, Züge: ${state.moveCount}, Hinweise: ${state.hintCount}.`;
+    if (controls) {
+      controls.celebration.hidden = false;
+    }
   }
 
   function renderConflictCheck(): void {
@@ -229,6 +259,7 @@ export function createGameController(options: GameControllerOptions): GameContro
   function scheduleConflictCheck(): void {
     cancelConflictCheck();
     delete container.dataset.complete;
+    hideCelebration();
     clearConflictMarks();
     status.dataset.kind = 'pending';
     status.textContent = 'Konflikte werden in zwei Sekunden geprüft.';
@@ -260,6 +291,7 @@ export function createGameController(options: GameControllerOptions): GameContro
       return;
     }
 
+    clearHint();
     lastInput = { index, timestamp };
     state = next;
     completed = isSolved(state.cells, state.puzzle);
@@ -282,6 +314,7 @@ export function createGameController(options: GameControllerOptions): GameContro
       return;
     }
 
+    clearHint();
     lastInput = undefined;
     state = next;
     completed = isSolved(state.cells, state.puzzle);
@@ -294,6 +327,28 @@ export function createGameController(options: GameControllerOptions): GameContro
       status.textContent = 'Zug zurückgenommen. Konflikte werden in zwei Sekunden geprüft.';
     }
     syncTimer();
+  }
+
+  function handleHint(): void {
+    if (destroyed || resetConfirmationOpen || completed) {
+      return;
+    }
+    lastInput = undefined;
+    state = registerHint(state);
+    const deduction = getLogicalNextStep(state.cells, state.puzzle);
+    updateControls();
+
+    if (!deduction) {
+      clearHint();
+      status.dataset.kind = 'hint-empty';
+      status.textContent =
+        'Kein logischer Hinweis verfügbar. Prüfe deine Einträge auf Konflikte.';
+      return;
+    }
+
+    hintMarker = markHint(hintMarker, cellElements, state.puzzle, deduction);
+    status.dataset.kind = 'hint';
+    status.textContent = `Hinweis ${state.hintCount}: Zeile ${deduction.position.row + 1}, Spalte ${deduction.position.column + 1}: ${getHintSymbolLabel(deduction.symbol)}. ${deduction.explanation}`;
   }
 
   function handleResetRequest(): void {
@@ -341,6 +396,7 @@ export function createGameController(options: GameControllerOptions): GameContro
     if (destroyed) {
       return;
     }
+    clearHint();
     lastInput = undefined;
     cancelConflictCheck();
     clearConflictMarks();
@@ -357,6 +413,7 @@ export function createGameController(options: GameControllerOptions): GameContro
     syncTimer();
   }
 
+  controls?.hintButton.addEventListener('click', handleHint);
   controls?.undoButton.addEventListener('click', handleUndo);
   controls?.resetButton.addEventListener('click', handleResetRequest);
   controls?.resetConfirmation.confirmButton.addEventListener('click', handleResetConfirm);
@@ -387,9 +444,11 @@ export function createGameController(options: GameControllerOptions): GameContro
       destroyed = true;
       lastInput = undefined;
       resetConfirmationOpen = false;
+      clearHint();
       cancelConflictCheck();
       clearTimerInterval();
       timer.pause();
+      controls?.hintButton.removeEventListener('click', handleHint);
       controls?.undoButton.removeEventListener('click', handleUndo);
       controls?.resetButton.removeEventListener('click', handleResetRequest);
       controls?.resetConfirmation.confirmButton.removeEventListener('click', handleResetConfirm);
@@ -408,6 +467,9 @@ export function createGameController(options: GameControllerOptions): GameContro
       if (controls) {
         controls.timer.textContent = 'Zeit: 00:00';
         controls.moveCount.textContent = 'Züge: 0';
+        controls.hintCount.textContent = 'Hinweise: 0';
+        controls.hintButton.disabled = true;
+        controls.celebration.hidden = true;
         controls.undoButton.disabled = true;
         controls.resetButton.disabled = true;
         controls.resetButton.setAttribute('aria-expanded', 'false');

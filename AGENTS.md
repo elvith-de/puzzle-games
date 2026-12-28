@@ -2,7 +2,7 @@
 
 ## Projektüberblick
 
-Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. Der aktuelle Umsetzungsstand ist T-10: Historie, Undo, Reset, Zugzähler und aktive Spielzeit.
+Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. Der aktuelle Umsetzungsstand ist T-11: Logische Hinweise, Hinweise-Zähler, Abschlussstatistik und reduzierte Feieranimation.
 
 Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](docs/plan.md), die [Conventions](docs/conventions.md) und das [Decision Log](docs/decisions.md). Vor Änderungen sind diese Dokumente sowie die nächstgelegenen vorhandenen Code- und Testmuster zu lesen.
 
@@ -29,14 +29,15 @@ Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](d
 - Starte Dev- oder Preview-Server nur auf Loopback und beende sie nach dem Smoke-Test.
 - Generierte Dateien niemals manuell bearbeiten. Build-Artefakte und `node_modules/` nicht committen.
 - D-6 bleibt verbindlich: Aufeinanderfolgende Eingaben auf demselben Feld mit höchstens 500 ms Abstand zählen als ein Zug und gemeinsamer Undo-Schritt. Undo verändert weder verstrichene Zeit noch Hinweise-Zähler; Reset setzt Historie, Züge, Hinweise und Timer erst nach ausdrücklicher Inline-Bestätigung zurück.
+- Hinweise füllen niemals automatisch Zellwerte aus. Jeder Abruf erhöht den Hinweise-Zähler; Undo erhält ihn, Reset setzt ihn zurück. Abschlussstatistik und Feieranimation bleiben bei `prefers-reduced-motion: reduce` ohne Bewegung nutzbar.
 - Stage Dateien ausdrücklich per Pfad und prüfe vor jedem Commit `git status --short` sowie den staged Diff.
 
 ## Wichtige Pfade
 
 - `src/main.ts`: DOM-Einstiegspunkt.
 - `src/app.ts`: derzeitige testbare Anwendungsdaten.
-- `src/game/`: Domänenmodell, Spielzustand und Historie, aktiver Timer, Regel-Engine, logischer Solver, Katalog-Laden und -Validierung, Rätselauswahl und Daily-Auswahl.
-- `src/ui/`: reine View-Models sowie DOM-Adapter für Raster, Spiel- und Sitzungs-Controller, Freies Spiel und Themes.
+- `src/game/`: Domänenmodell, Spielzustand und Historie, aktiver Timer, Regel-Engine, logischer Solver und Hinweise, Katalog-Laden und -Validierung, Rätselauswahl und Daily-Auswahl.
+- `src/ui/`: reine View-Models sowie DOM-Adapter für Raster, Hint-Marker, Spiel- und Sitzungs-Controller, Freies Spiel und Themes.
 - `tools/`: vollständiger Solver, Generator, Schwierigkeitsmetriken und Katalogpipeline.
 - `public/catalog/`: generiert und versioniert; ausschließlich über `npm run generate:catalog` ändern.
 - `tests/unit/`: Vitest-Tests.

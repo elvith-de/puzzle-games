@@ -87,12 +87,21 @@ const moveCount = document.createElement('span');
 moveCount.id = 'game-move-count';
 moveCount.className = 'game-move-count';
 moveCount.textContent = 'Züge: 0';
-metrics.append(timer, moveCount);
+const hintCount = document.createElement('span');
+hintCount.id = 'game-hint-count';
+hintCount.className = 'game-hint-count';
+hintCount.textContent = 'Hinweise: 0';
+metrics.append(timer, moveCount, hintCount);
 
 const gameActions = document.createElement('div');
 gameActions.className = 'game-actions';
 gameActions.setAttribute('role', 'group');
 gameActions.setAttribute('aria-label', 'Spielaktionen');
+const hintButton = document.createElement('button');
+hintButton.type = 'button';
+hintButton.className = 'game-button';
+hintButton.textContent = 'Hinweis';
+hintButton.disabled = true;
 const undoButton = document.createElement('button');
 undoButton.type = 'button';
 undoButton.className = 'game-button';
@@ -105,7 +114,7 @@ resetButton.textContent = 'Zurücksetzen';
 resetButton.disabled = true;
 resetButton.setAttribute('aria-controls', 'reset-confirmation');
 resetButton.setAttribute('aria-expanded', 'false');
-gameActions.append(undoButton, resetButton);
+gameActions.append(hintButton, undoButton, resetButton);
 sessionControls.append(metrics, gameActions);
 
 const resetConfirmation = document.createElement('div');
@@ -140,6 +149,11 @@ gridRegion.setAttribute('aria-describedby', description.id);
 const gameStatus = document.createElement('p');
 gameStatus.id = 'game-status';
 gameStatus.className = 'game-status';
+const celebration = document.createElement('span');
+celebration.className = 'celebration';
+celebration.setAttribute('aria-hidden', 'true');
+celebration.hidden = true;
+celebration.textContent = '🎉';
 
 main.append(
   header,
@@ -149,6 +163,7 @@ main.append(
   resetConfirmation,
   gridRegion,
   gameStatus,
+  celebration,
 );
 app.replaceChildren(main);
 
@@ -161,6 +176,9 @@ const freeGame = createFreeGameController({
   controls: {
     timer,
     moveCount,
+    hintCount,
+    hintButton,
+    celebration,
     undoButton,
     resetButton,
     resetConfirmation: {
