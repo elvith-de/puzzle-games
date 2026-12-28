@@ -9,7 +9,8 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 - T-2 ist umgesetzt: Domänenmodell, Spielzustand, alle 25 Feldformate sowie Adjazenz-, Anzahl- und Abschlussprüfung sind als reine TypeScript-Logik verfügbar.
 - T-3 ist umgesetzt: Ein build-seitiger Solver prüft Eindeutigkeit mit Lösungslimit; ein wiederverwendbarer logischer Solver liefert erklärte Zwangszüge mit Basis- und fortgeschrittenen Techniken.
 - T-4 ist umgesetzt: Ein deterministischer Generator erzeugt und validiert Rätsel; die Schwierigkeitsmetriken sind für 6×6, 6×8 und 14×14 in allen drei Stufen kalibriert.
-- Die spielbare Oberfläche und die Katalogproduktion sind noch nicht implementiert. Als Nächstes ist T-5 mit Katalogproduktion und JSON-Pipeline vorgesehen.
+- T-5 ist umgesetzt: 750 deterministisch erzeugte und validierte Rätsel liegen als versionierte JSON-Dateien unter `public/catalog/`; öffentliche Daten enthalten keine Lösungen.
+- Als Nächstes ist T-6 mit der deterministischen Daily-Auswahl vorgesehen.
 
 ## Technik
 
@@ -40,12 +41,17 @@ Der Dev-Server ist ausschließlich an `127.0.0.1` auf Port `5173` gebunden: [lok
 | `npm test` | Unit-Tests einmalig ausführen |
 | `npm run test:watch` | Unit-Tests im Watch-Modus ausführen |
 | `npm run typecheck` | TypeScript ohne Ausgabedateien prüfen |
-| `npm run check` | Typecheck, Tests und Produktions-Build ausführen |
+| `npm run generate:catalog` | Alle 750 Rätsel und JSON-Dateien deterministisch neu erzeugen |
+| `npm run check:catalog` | Generierten Katalog erneut erzeugen und byteweise auf Aktualität prüfen |
+| `npm run check` | Typecheck, Tests, Produktions-Build und Katalog-Freshness ausführen |
+
+Die Dateien unter `public/catalog/` werden ausschließlich mit `npm run generate:catalog` erzeugt und niemals manuell bearbeitet. Der Freshness-Check meldet fehlende, veränderte und zusätzliche JSON-Dateien.
 
 ## Projektstruktur
 
 ```text
 index.html              Einstiegspunkt der Website
+public/catalog/         Generierter Katalog: Index und 75 Gruppendateien
 src/app.ts              Kleine, testbare Anwendungsdaten
 src/main.ts             DOM-Einstiegspunkt
 src/game/types.ts       Feld-, Rätsel- und Konflikttypen
@@ -57,6 +63,10 @@ tools/complete-solver.ts Build-seitiger vollständiger Solver
 tools/generator.ts      Deterministischer Generator und Validierung
 tools/difficulty.ts     Schwierigkeitsmetriken und Schwellen
 tools/random.ts         Seed-Hash, Zufallsgenerator und Shuffle
+tools/catalog-types.ts  Katalogtypen, IDs und Serialisierung
+tools/generate-catalog.ts Deterministische Katalogproduktion
+tools/validate-catalog.ts Katalog-Schema und Negativprüfungen
+tools/run-catalog.mjs   Generate-/Freshness-CLI über Vite SSR
 src/css.d.ts            Type-Deklaration für CSS-Importe
 src/style.css           Grundlegende Darstellung
 tests/unit/             Vitest-Unit-Tests

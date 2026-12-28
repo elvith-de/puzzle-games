@@ -54,3 +54,23 @@ Die fachlichen Entscheidungen D-1 bis D-8 sind verbindlich im [Implementierungsp
 **Entscheidung:** `validateLogicalPath` folgt `getLogicalNextStep` vom Ausgangszustand bis zur vollständigen Lösung. An jedem Präfix muss ein weiterer erzwungener Schritt existieren und dessen Symbol muss mit der eindeutigen Lösung übereinstimmen. `validateGeneratedPuzzle` prüft zusätzlich Eindeutigkeit, logische Lösbarkeit und Schwierigkeit.
 
 **Begründung:** So wird nicht nur das Endergebnis, sondern jeder Zustand des vom logischen Solver erzeugten richtigen Lösungspfads validiert.
+
+## T5-1: Versioniertes Katalogformat mit stabilen IDs
+
+**Entscheidung:** `public/catalog/index.json` enthält Version 1, die Gesamtanzahl und 75 Gruppenverweise. Jede Gruppe liegt in einer eigenen JSON-Datei mit zehn Rätseln. IDs folgen dem Muster `rRR-cCC-schwierigkeit-NN`; Formate, Schwierigkeitsgrade und Rätselindizes sind fest sortiert. Öffentliche Puzzle-Objekte enthalten ausschließlich `id`, `rows`, `columns`, `difficulty` und `initialCells`.
+
+**Begründung:** Die Website kann nur die benötigte Gruppe laden. Stabile IDs unterstützen die Daily-Auswahl nach D-4, und das eingeschränkte Schema hält Lösungen und Generator-Metriken gemäß D-8 aus öffentlichen Daten heraus.
+
+## T5-2: Deterministische Produktion und Freshness-Prüfung
+
+**Entscheidung:** Katalog-Seeds folgen `catalog-v1:<gruppenname>:<index>`; fehlgeschlagene oder doppelte Kandidaten erhalten deterministische `:retry-N`-Suffixe. Jeder Kandidat durchläuft die Generator-Validierung auf Eindeutigkeit, Schwierigkeit und logischen Lösungspfad. `validateCatalogFiles` prüft zusätzlich Schema, Anzahlen, IDs, Zellwerte, Duplikate und die exakte Dateimenge. `tools/run-catalog.mjs` nutzt die vorhandene Vite-SSR-Laufzeit ohne neue Abhängigkeit oder Netzwerk-Listener.
+
+`npm run generate:catalog` schreibt die Dateien und entfernt veraltete JSON-Dateien. `npm run check:catalog` erzeugt den erwarteten Katalog erneut im Speicher, validiert ihn und vergleicht alle Inhalte byteweise; fehlende, veränderte und zusätzliche Dateien führen zum Fehler. `npm run check` enthält diese Prüfung. Die Einbindung in einen GitHub-Actions-Workflow bleibt T-16 vorbehalten.
+
+**Begründung:** Wiederholte Produktionen bleiben reproduzierbar, und lokale sowie spätere CI-Läufe erkennen veraltete generierte Ausgaben ohne manuelle Bearbeitung.
+
+## T5-3: Begrenzte zeilenweise Lösungsraster-Konstruktion
+
+**Entscheidung:** Vollständige Lösungsraster werden zeilenweise aus Mustern mit gleicher Symbolanzahl und höchstens zwei gleichen Nachbarn aufgebaut. Die Zufallsauswahl prüft dieselbe Adjazenzregel vertikal sowie Spaltenzahlen und verbleibende Ergänzungsmöglichkeiten. Nach höchstens 5.000 Platzierungen wird der Attempt verlassen und deterministisch mit dem nächsten Seed fortgesetzt.
+
+**Begründung:** Die vorherige unbegrenzte zellweise Rückverfolgung konnte bei einzelnen gültigen Seeds sehr lange laufen. Die begrenzte Konstruktion hält die Produktion aller 750 Rätsel planbar; ein Regressionstest deckt die zuvor problematische 10×14-Gruppe ab.

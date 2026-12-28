@@ -1,0 +1,531 @@
+{
+  "version": 1,
+  "puzzleCount": 750,
+  "groups": [
+    {
+      "rows": 6,
+      "columns": 6,
+      "difficulty": "leicht",
+      "file": "r06-c06-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 6,
+      "columns": 6,
+      "difficulty": "mittel",
+      "file": "r06-c06-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 6,
+      "columns": 6,
+      "difficulty": "schwer",
+      "file": "r06-c06-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 6,
+      "columns": 8,
+      "difficulty": "leicht",
+      "file": "r06-c08-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 6,
+      "columns": 8,
+      "difficulty": "mittel",
+      "file": "r06-c08-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 6,
+      "columns": 8,
+      "difficulty": "schwer",
+      "file": "r06-c08-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 6,
+      "columns": 10,
+      "difficulty": "leicht",
+      "file": "r06-c10-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 6,
+      "columns": 10,
+      "difficulty": "mittel",
+      "file": "r06-c10-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 6,
+      "columns": 10,
+      "difficulty": "schwer",
+      "file": "r06-c10-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 6,
+      "columns": 12,
+      "difficulty": "leicht",
+      "file": "r06-c12-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 6,
+      "columns": 12,
+      "difficulty": "mittel",
+      "file": "r06-c12-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 6,
+      "columns": 12,
+      "difficulty": "schwer",
+      "file": "r06-c12-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 6,
+      "columns": 14,
+      "difficulty": "leicht",
+      "file": "r06-c14-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 6,
+      "columns": 14,
+      "difficulty": "mittel",
+      "file": "r06-c14-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 6,
+      "columns": 14,
+      "difficulty": "schwer",
+      "file": "r06-c14-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 8,
+      "columns": 6,
+      "difficulty": "leicht",
+      "file": "r08-c06-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 8,
+      "columns": 6,
+      "difficulty": "mittel",
+      "file": "r08-c06-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 8,
+      "columns": 6,
+      "difficulty": "schwer",
+      "file": "r08-c06-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 8,
+      "columns": 8,
+      "difficulty": "leicht",
+      "file": "r08-c08-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 8,
+      "columns": 8,
+      "difficulty": "mittel",
+      "file": "r08-c08-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 8,
+      "columns": 8,
+      "difficulty": "schwer",
+      "file": "r08-c08-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 8,
+      "columns": 10,
+      "difficulty": "leicht",
+      "file": "r08-c10-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 8,
+      "columns": 10,
+      "difficulty": "mittel",
+      "file": "r08-c10-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 8,
+      "columns": 10,
+      "difficulty": "schwer",
+      "file": "r08-c10-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 8,
+      "columns": 12,
+      "difficulty": "leicht",
+      "file": "r08-c12-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 8,
+      "columns": 12,
+      "difficulty": "mittel",
+      "file": "r08-c12-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 8,
+      "columns": 12,
+      "difficulty": "schwer",
+      "file": "r08-c12-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 8,
+      "columns": 14,
+      "difficulty": "leicht",
+      "file": "r08-c14-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 8,
+      "columns": 14,
+      "difficulty": "mittel",
+      "file": "r08-c14-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 8,
+      "columns": 14,
+      "difficulty": "schwer",
+      "file": "r08-c14-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 10,
+      "columns": 6,
+      "difficulty": "leicht",
+      "file": "r10-c06-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 10,
+      "columns": 6,
+      "difficulty": "mittel",
+      "file": "r10-c06-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 10,
+      "columns": 6,
+      "difficulty": "schwer",
+      "file": "r10-c06-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 10,
+      "columns": 8,
+      "difficulty": "leicht",
+      "file": "r10-c08-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 10,
+      "columns": 8,
+      "difficulty": "mittel",
+      "file": "r10-c08-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 10,
+      "columns": 8,
+      "difficulty": "schwer",
+      "file": "r10-c08-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 10,
+      "columns": 10,
+      "difficulty": "leicht",
+      "file": "r10-c10-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 10,
+      "columns": 10,
+      "difficulty": "mittel",
+      "file": "r10-c10-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 10,
+      "columns": 10,
+      "difficulty": "schwer",
+      "file": "r10-c10-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 10,
+      "columns": 12,
+      "difficulty": "leicht",
+      "file": "r10-c12-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 10,
+      "columns": 12,
+      "difficulty": "mittel",
+      "file": "r10-c12-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 10,
+      "columns": 12,
+      "difficulty": "schwer",
+      "file": "r10-c12-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 10,
+      "columns": 14,
+      "difficulty": "leicht",
+      "file": "r10-c14-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 10,
+      "columns": 14,
+      "difficulty": "mittel",
+      "file": "r10-c14-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 10,
+      "columns": 14,
+      "difficulty": "schwer",
+      "file": "r10-c14-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 12,
+      "columns": 6,
+      "difficulty": "leicht",
+      "file": "r12-c06-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 12,
+      "columns": 6,
+      "difficulty": "mittel",
+      "file": "r12-c06-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 12,
+      "columns": 6,
+      "difficulty": "schwer",
+      "file": "r12-c06-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 12,
+      "columns": 8,
+      "difficulty": "leicht",
+      "file": "r12-c08-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 12,
+      "columns": 8,
+      "difficulty": "mittel",
+      "file": "r12-c08-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 12,
+      "columns": 8,
+      "difficulty": "schwer",
+      "file": "r12-c08-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 12,
+      "columns": 10,
+      "difficulty": "leicht",
+      "file": "r12-c10-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 12,
+      "columns": 10,
+      "difficulty": "mittel",
+      "file": "r12-c10-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 12,
+      "columns": 10,
+      "difficulty": "schwer",
+      "file": "r12-c10-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 12,
+      "columns": 12,
+      "difficulty": "leicht",
+      "file": "r12-c12-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 12,
+      "columns": 12,
+      "difficulty": "mittel",
+      "file": "r12-c12-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 12,
+      "columns": 12,
+      "difficulty": "schwer",
+      "file": "r12-c12-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 12,
+      "columns": 14,
+      "difficulty": "leicht",
+      "file": "r12-c14-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 12,
+      "columns": 14,
+      "difficulty": "mittel",
+      "file": "r12-c14-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 12,
+      "columns": 14,
+      "difficulty": "schwer",
+      "file": "r12-c14-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 14,
+      "columns": 6,
+      "difficulty": "leicht",
+      "file": "r14-c06-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 14,
+      "columns": 6,
+      "difficulty": "mittel",
+      "file": "r14-c06-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 14,
+      "columns": 6,
+      "difficulty": "schwer",
+      "file": "r14-c06-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 14,
+      "columns": 8,
+      "difficulty": "leicht",
+      "file": "r14-c08-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 14,
+      "columns": 8,
+      "difficulty": "mittel",
+      "file": "r14-c08-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 14,
+      "columns": 8,
+      "difficulty": "schwer",
+      "file": "r14-c08-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 14,
+      "columns": 10,
+      "difficulty": "leicht",
+      "file": "r14-c10-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 14,
+      "columns": 10,
+      "difficulty": "mittel",
+      "file": "r14-c10-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 14,
+      "columns": 10,
+      "difficulty": "schwer",
+      "file": "r14-c10-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 14,
+      "columns": 12,
+      "difficulty": "leicht",
+      "file": "r14-c12-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 14,
+      "columns": 12,
+      "difficulty": "mittel",
+      "file": "r14-c12-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 14,
+      "columns": 12,
+      "difficulty": "schwer",
+      "file": "r14-c12-schwer.json",
+      "count": 10
+    },
+    {
+      "rows": 14,
+      "columns": 14,
+      "difficulty": "leicht",
+      "file": "r14-c14-leicht.json",
+      "count": 10
+    },
+    {
+      "rows": 14,
+      "columns": 14,
+      "difficulty": "mittel",
+      "file": "r14-c14-mittel.json",
+      "count": 10
+    },
+    {
+      "rows": 14,
+      "columns": 14,
+      "difficulty": "schwer",
+      "file": "r14-c14-schwer.json",
+      "count": 10
+    }
+  ]
+}

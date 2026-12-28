@@ -15,6 +15,7 @@
 - Commits sind fokussiert und folgen der bisherigen Form, beispielsweise `docs:`, `feat:`, `test:` oder `chore:`.
 - Ausschließlich taskbezogene Dateien werden ausdrücklich per Pfad gestaged. `node_modules/`, `dist/` und andere Build-Artefakte werden nicht committed.
 - Vor jedem Commit werden Status und staged Diff geprüft.
+- `public/catalog/` wird ausschließlich mit `npm run generate:catalog` verändert und niemals manuell bearbeitet. Vor dem Commit ist `npm run check:catalog` erfolgreich auszuführen.
 - PR-Beschreibungen enthalten `Summary` und `Verification`. Ein vorhandenes Template hat Vorrang.
 - Force-Pushes, das Löschen von Branches und Änderungen am Default-Branch sind nicht Teil der normalen Aufgabe.
 
