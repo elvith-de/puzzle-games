@@ -1,8 +1,8 @@
 import './style.css';
 import { getAppInfo } from './app';
-import { createGameController } from './ui/game-controller';
-import type { GameController } from './ui/game-controller';
-import { createDemoPuzzle, getFormatOptions, parseFormat } from './ui/grid';
+import { createCatalogLoader } from './game/catalog-loader';
+import { createFreeGameController } from './ui/free-game';
+import { getFormatOptions } from './ui/grid';
 import { installThemeToggle } from './ui/theme-dom';
 
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -45,7 +45,25 @@ for (const option of getFormatOptions()) {
   element.textContent = option.label;
   formatSelect.append(element);
 }
-controls.append(formatLabel, formatSelect);
+
+const difficultyLabel = document.createElement('label');
+difficultyLabel.htmlFor = 'difficulty-select';
+difficultyLabel.textContent = 'Schwierigkeit';
+const difficultySelect = document.createElement('select');
+difficultySelect.id = 'difficulty-select';
+difficultySelect.className = 'difficulty-select';
+
+const startButton = document.createElement('button');
+startButton.type = 'button';
+startButton.className = 'start-button';
+startButton.textContent = 'Rätsel starten';
+controls.append(
+  formatLabel,
+  formatSelect,
+  difficultyLabel,
+  difficultySelect,
+  startButton,
+);
 
 const description = document.createElement('p');
 description.id = 'grid-description';
@@ -63,17 +81,15 @@ gameStatus.className = 'game-status';
 main.append(header, controls, description, gridRegion, gameStatus);
 app.replaceChildren(main);
 
-let controller: GameController | undefined;
-const render = (): void => {
-  controller?.destroy();
-  controller = createGameController({
-    container: gridRegion,
-    status: gameStatus,
-    puzzle: createDemoPuzzle(parseFormat(formatSelect.value)),
-  });
-};
-formatSelect.addEventListener('change', render);
-render();
+const freeGame = createFreeGameController({
+  formatSelect,
+  difficultySelect,
+  startButton,
+  container: gridRegion,
+  status: gameStatus,
+  loader: createCatalogLoader(),
+});
+void freeGame.start();
 
 installThemeToggle(
   themeButton,

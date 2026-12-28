@@ -93,7 +93,7 @@ Algorithmusversion ist Bestandteil von Hash und Auswahlresultat. Änderungen an 
 
 ## T7-1: Getrennte UI-View-Models und responsive Darstellung
 
-**Entscheidung:** `src/ui/grid.ts` und `src/ui/theme.ts` enthalten reine View-Models und Zustandsübergänge; `grid-dom.ts` und `theme-dom.ts` kapseln DOM-Zugriffe, `main.ts` komponiert die Shell. Der Formatwähler zeigt alle 25 Formate mit lokalen Demo-Rätseln als Darstellungsvorschau; Spiel-Controller und Katalogstart folgen in T-8 und T-9.
+**Entscheidung:** `src/ui/grid.ts` und `src/ui/theme.ts` enthalten reine View-Models und Zustandsübergänge; `grid-dom.ts` und `theme-dom.ts` kapseln DOM-Zugriffe, `main.ts` komponiert die Shell. Der Formatwähler zeigt alle 25 Formate. Die ursprünglich mit lokalen Demo-Rätseln umgesetzte Darstellungsvorschau wurde in T-9 durch den Katalogstart ersetzt.
 
 Das Raster verwendet CSS-Grid mit formatabhängigen Zeilen und Spalten sowie `--cell-size: clamp(2.25rem, 4vw, 3rem)`. Große Formate erhalten einen eigenen horizontal scrollbaren, tastaturfokussierbaren Container statt eines Seitenüberlaufs. Vorgaben sind zusätzlich zu Farbe durch doppelte Umrandung, Fettdruck und einen Punkt erkennbar. Zellenlabels nennen Zeile, Spalte, Wert und Herkunft; Emojis sind für Screenreader ausgeblendet und Fokusrahmen sichtbar.
 
@@ -109,9 +109,9 @@ Vitest verarbeitet CSS für Raw-Import-Tests. DOM-Tests verwenden kleine lokale 
 
 ## T8-1: Unveränderlicher Eingabezyklus und Controller-Lebenszyklus
 
-**Entscheidung:** `playCell` arbeitet unveränderlich auf Kopien des Spielzustands und durchläuft `leer → caterpillar → butterfly → leer`. Vorgaben liefern denselben Zustandsverweis und lösen keine Änderung aus; eigene Eingaben werden auch bei Regelkonflikten übernommen. `renderGrid` gibt die erzeugten Button-Referenzen zurück und akzeptiert optional einen Klick-Handler pro Zellindex. `main.ts` beendet den alten Controller bei einem Formatwechsel, bevor ein neuer erzeugt wird.
+**Entscheidung:** `playCell` arbeitet unveränderlich auf Kopien des Spielzustands und durchläuft `leer → caterpillar → butterfly → leer`. Vorgaben liefern denselben Zustandsverweis und lösen keine Änderung aus; eigene Eingaben werden auch bei Regelkonflikten übernommen. `renderGrid` gibt die erzeugten Button-Referenzen zurück und akzeptiert optional einen Klick-Handler pro Zellindex. `main.ts` beendete die Demo bei einem Formatwechsel; seit T-9 zerstört der Free-Game-Controller das bisherige Spiel bei einer Auswahländerung und vor jedem neuen Start.
 
-**Begründung:** Zustandsübergänge sind ohne DOM testbar, Vorgaben bleiben nachweislich gesperrt und die Demo ist bis zum Katalogstart in T-9 direkt spielbar.
+**Begründung:** Zustandsübergänge sind ohne DOM testbar, Vorgaben bleiben nachweislich gesperrt und die Demo war bis zum Katalogstart in T-9 direkt spielbar.
 
 ## T8-2: Debounce, Konfliktmarkierung und Abschluss
 
@@ -120,3 +120,27 @@ Vitest verarbeitet CSS für Raw-Import-Tests. DOM-Tests verwenden kleine lokale 
 Ein vollständiger regelkonformer Stand zeigt sofort die Abschlussmeldung, bricht ausstehende Timer ab und startet keinen neuen Konflikt-Timer. Konflikt- und Abschlussfarben werden durch Outline beziehungsweise Ausrufezeichen ergänzt. Timer, Zugzähler, Hinweise-Zähler, Statistiken und Feieranimation folgen in T-10 und T-11.
 
 **Begründung:** Die Markierung erfolgt erst nach zwei Sekunden ohne weitere eigene Eingabe und nie auf Basis veralteter Markierungen. Abschluss und Konflikte bleiben auch für Screenreader verständlich.
+
+## T9-1: Gemeinsamer Katalogvertrag und validierendes Laden
+
+**Entscheidung:** `src/game/catalog.ts` enthält die von Generator, Daily-Auswahl und Website gemeinsam genutzten Katalogversion, Schwierigkeitsgrade, Typen und ID-Hilfsfunktionen. `createCatalogLoader` lädt relativ zu `./catalog` zuerst `index.json` und danach nur die benötigte Gruppendatei. Index- und Gruppen-Promises werden zwischengespeichert; fehlgeschlagene Promises werden verworfen, damit ein späterer Versuch erneut laden kann.
+
+Die Runtime-Validierung akzeptiert nur die dokumentierten Felder und prüft Version, Anzahlen, Formate, Schwierigkeitsgrade, Dateinamen, stabile IDs, Zellwerte und Duplikate. Zusätzliche Felder wie `solution` oder `metrics` werden abgelehnt. `CatalogLoadError` und `CatalogEmptyError` liefern deutsche, dateibezogene Meldungen für Netzwerk-, HTTP-, JSON-, Schema- und Leerzustände.
+
+**Begründung:** Ein gemeinsamer Vertrag verhindert auseinanderlaufende IDs zwischen Build und Browser. Das validierende, gruppenweise Laden hält die statische Website ohne Backend klein und verhindert, dass fehlerhafte oder lösungsverratende Katalogdaten stillschweigend verwendet werden.
+
+## T9-2: Deterministisch testbare Auswahl ohne direkte Wiederholung
+
+**Entscheidung:** `selectPuzzle` erhält den Zufallsgenerator als Parameter und akzeptiert nur endliche Werte von 0 inklusive bis 1 exklusive. Der Free-Game-Controller merkt sich die zuletzt gespielte ID je Format-/Schwierigkeitskombination; `selectPuzzle` filtert sie vor der Auswahl, wenn Alternativen vorhanden sind. Bei nur einem Rätsel ist die Wiederholung erlaubt.
+
+Ein Integrationstest lädt über den neuen Loader alle 75 echten Gruppen und prüft 750 Rätsel sowie eine passende Auswahl je Kombination. Die JSON-Dateien werden dafür über Vite-Raw-Imports gelesen, ohne Node-Typdefinitionen oder eine neue Abhängigkeit hinzuzufügen.
+
+**Begründung:** Injizierter Zufall macht die Auswahl reproduzierbar testbar. Die filterbasierte Auswahl verhindert direkte Wiederholungen, ohne die übrige Zufallsverteilung oder den Katalog zu verändern.
+
+## T9-3: Free-Game-Controller und asynchrone Zustände
+
+**Entscheidung:** `main.ts` komponiert Format-, Schwierigkeits- und Start-Auswahl mit `createCatalogLoader` und `createFreeGameController`. Der Start zerstört das vorherige Spiel, bevor die Lademeldung gesetzt wird, deaktiviert den Button und zeigt das Ergebnis in derselben Live-Statusregion wie der Spiel-Controller. Leere und fehlerhafte Katalogdaten erhalten eigene deutsche Statusarten.
+
+Eine Auswahländerung beendet das angezeigte Spiel und invalidiert über eine Request-ID alle noch laufenden Ladungen. Späte Antworten oder Fehler veralteter Requests verändern DOM und Status nicht mehr. `destroy()` entfernt Listener, Spiel-DOM und Status und verhindert auch nachträglich abgeschlossene Ladungen. Die vorhandenen DOM-Test-Doubles decken diese Abläufe ab; visuelle Browser-Tests bleiben T-15 vorbehalten.
+
+**Begründung:** Die Request-Invalidierung verhindert Rennen zwischen schnellen Auswahländerungen und langsamen Katalogantworten. Die feste Reihenfolge beim Start erhält die Lademeldung, und der vollständige Abbau vermeidet veraltete Timer, Eingaben und Statusanzeigen.

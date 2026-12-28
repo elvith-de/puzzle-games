@@ -18,6 +18,8 @@ export class FakeElement {
   id = '';
   textContent = '';
   type = '';
+  value = '';
+  disabled = false;
   tabIndex = 0;
   focused = false;
 
@@ -56,6 +58,14 @@ export class FakeElement {
     const listeners = this.listeners.get(type) ?? [];
     listeners.push(listener);
     this.listeners.set(type, listeners);
+  }
+
+  removeEventListener(type: string, listener: Listener): void {
+    const listeners = this.listeners.get(type) ?? [];
+    this.listeners.set(
+      type,
+      listeners.filter((candidate) => candidate !== listener),
+    );
   }
 
   dispatch(type: string, event: unknown = {}): void {

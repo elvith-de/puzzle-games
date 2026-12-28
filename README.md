@@ -12,8 +12,9 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 - T-5 ist umgesetzt: 750 deterministisch erzeugte und validierte Rätsel liegen als versionierte JSON-Dateien unter `public/catalog/`; öffentliche Daten enthalten keine Lösungen.
 - T-6 ist umgesetzt: Die deterministische Daily-Auswahl leitet Berliner Kalenderdatum, Format, Schwierigkeit und stabile Katalog-ID inklusive DST-Wechseln ab.
 - T-7 ist umgesetzt: Die deutsche App-Shell bietet alle 25 Formate als responsive Darstellung, unterscheidbare Vorgaben sowie System- und manuelle Themes.
-- T-8 ist umgesetzt: Die Demo ist mit Eingabezyklus, gesperrten Vorgaben, verzögerten Konflikten und Abschlussmeldung spielbar.
-- Als Nächstes ist T-9 mit Katalog laden und Freiem Spiel starten vorgesehen.
+- T-8 ist umgesetzt: Der Spiel-Controller bietet Eingabezyklus, gesperrte Vorgaben, verzögerte Konflikte und eine Abschlussmeldung.
+- T-9 ist umgesetzt: Das Freie Spiel lädt und validiert alle 75 Kataloggruppen, wählt deterministisch testbar ohne direkte Wiederholung und meldet Lade-, Leer- und Fehlerzustände auf Deutsch.
+- Als Nächstes ist T-10 mit Undo, Reset, Timer und Zugzähler vorgesehen.
 
 ## Technik
 
@@ -62,11 +63,16 @@ src/game/rules.ts       Formate, Linienzugriff und Regel-Engine
 src/game/state.ts       Erzeugung des Spielzustands
 src/game/candidates.ts  Gemeinsame Kandidatenfilter
 src/game/logical-solver.ts Logische Zwangszüge und Erklärungen
+src/game/catalog.ts     Gemeinsame Katalogverträge und stabile IDs
+src/game/catalog-loader.ts Katalog-Laden und Promise-Caching
+src/game/catalog-validation.ts Runtime-Prüfung der JSON-Daten
+src/game/random-selection.ts Deterministisch testbare Rätselauswahl
 src/game/daily.ts       Berliner Datum und deterministische Daily-Auswahl
 src/game/fnv1a.ts       Gemeinsame 32-Bit-FNV-1a-Hash-Funktion
 src/ui/grid.ts          Format- und Zell-View-Models
 src/ui/grid-dom.ts      DOM-Raster und ARIA-Attribute
 src/ui/game-controller.ts Eingabe, Debounce und Abschluss
+src/ui/free-game.ts     Katalogstart, Auswahl und asynchrone Zustände
 src/ui/theme.ts         Theme-Zustandsmaschine
 src/ui/theme-dom.ts     DOM-Theme-Controller
 tools/complete-solver.ts Build-seitiger vollständiger Solver
