@@ -25,7 +25,15 @@ export function getNextCellValue(value: CellValue): CellValue {
   return 'empty';
 }
 
-export function playCell(state: GameState, index: number): GameState {
+export interface PlayCellOptions {
+  groupWithPrevious?: boolean;
+}
+
+export function playCell(
+  state: GameState,
+  index: number,
+  options: PlayCellOptions = {},
+): GameState {
   if (!Number.isInteger(index) || index < 0 || index >= state.cells.length) {
     throw new RangeError('Zellindex liegt außerhalb des Spielfelds.');
   }
@@ -37,6 +45,19 @@ export function playCell(state: GameState, index: number): GameState {
   const nextValue = getNextCellValue(previousValue);
   const cells = [...state.cells];
   cells[index] = nextValue;
+  const lastMove = state.history.at(-1);
+
+  if (options.groupWithPrevious && lastMove?.index === index) {
+    return {
+      ...state,
+      cells,
+      history: [
+        ...state.history.slice(0, -1),
+        { ...lastMove, nextValue },
+      ],
+    };
+  }
+
   return {
     ...state,
     cells,

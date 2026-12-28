@@ -100,7 +100,7 @@ Die Datenbank `puzzle-games` startet mit Schema-Version 1 und zwei Object Stores
 - `settings` mit Schlüssel `key`: Farbschema und zuletzt gewähltes freies Rätsel.
 - `progress` mit Schlüssel `key`: ein aktueller Eintrag für das Freie Spiel unter `free` sowie Tagesrätsel unter `daily:YYYY-MM-DD`.
 
-Ein Fortschritt enthält Puzzle-ID, eigene Einträge, Historie, Zugzahl, Hinweise-Zähler, verstrichene Zeit, Abschlussstatus und Aktualisierungszeitpunkt. Die Historie bleibt über einen Reload erhalten. Jede eigene Feldänderung zählt als ein Zug. Der Timer zählt nur sichtbare aktive Spielzeit; beim Ausblenden oder Verlassen wird sie gespeichert, bei der Rückkehr fortgesetzt. Reset setzt Züge, Hinweise, Historie und Timer zurück. Undo nimmt den letzten eigenen Zug zurück und verringert die Zugzahl um eins, verändert aber nicht die bereits verstrichene Zeit oder den Hinweise-Zähler.
+Ein Fortschritt enthält Puzzle-ID, eigene Einträge, Historie, Zugzahl, Hinweise-Zähler, verstrichene Zeit, Abschlussstatus und Aktualisierungszeitpunkt. Die Historie bleibt über einen Reload erhalten. Aufeinanderfolgende eigene Feldänderungen am selben Feld mit jeweils höchstens 500 ms Abstand bilden eine Eingabegruppe und zählen gemeinsam als ein Zug; ein Feldwechsel oder ein größerer Abstand beginnt eine neue Gruppe. Der Timer zählt nur sichtbare aktive Spielzeit; beim Ausblenden oder Verlassen wird sie gespeichert, bei der Rückkehr fortgesetzt. Reset setzt Züge, Hinweise, Historie und Timer zurück. Undo nimmt die letzte Eingabegruppe zurück, stellt den Wert vor ihrer ersten Änderung wieder her und verringert die Zugzahl um eins, verändert aber nicht die bereits verstrichene Zeit oder den Hinweise-Zähler.
 
 ### D-7: Feieranimation (OQ-7)
 

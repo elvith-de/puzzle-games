@@ -76,6 +76,35 @@ describe('playCell', () => {
   });
 });
 
+describe('playCell mit Eingabegruppen', () => {
+  it('ändert bei Gruppierung nur den Endwert und zählt die Folge als einen Zug', () => {
+    const initial = createGameState(createPuzzle(Array<CellValue>(36).fill('empty')));
+    const first = playCell(initial, 0);
+    const second = playCell(first, 0, { groupWithPrevious: true });
+
+    expect(second.cells[0]).toBe('butterfly');
+    expect(second.moveCount).toBe(1);
+    expect(second.history).toEqual([
+      { index: 0, previousValue: 'empty', nextValue: 'butterfly' },
+    ]);
+
+    const undone = undoLastMove(second);
+    expect(undone.cells[0]).toBe('empty');
+    expect(undone.moveCount).toBe(0);
+    expect(undone.history).toEqual([]);
+    expect(second.cells[0]).toBe('butterfly');
+  });
+
+  it('beginnt trotz Gruppierungsflag bei einem anderen Feld einen neuen Zug', () => {
+    const initial = createGameState(createPuzzle(Array<CellValue>(36).fill('empty')));
+    const first = playCell(initial, 0);
+    const second = playCell(first, 1, { groupWithPrevious: true });
+
+    expect(second.moveCount).toBe(2);
+    expect(second.history).toHaveLength(2);
+  });
+});
+
 describe('undoLastMove', () => {
   it('nimmt mehrere Züge in umgekehrter Reihenfolge zurück und erhält den Hinweise-Zähler', () => {
     const initial = createGameState(createPuzzle(Array<CellValue>(36).fill('empty')));

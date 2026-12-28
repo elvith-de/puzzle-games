@@ -125,6 +125,56 @@ describe('Game-Controller mit Sitzungskontrolle', () => {
     expect(timer.textContent).toBe('Zeit: 00:02');
   });
 
+  it('gruppiert einen Doppelklick bis 500 ms und nimmt direkt zum Ausgangswert zurück', () => {
+    const { controller, container, moveCount, undoButton } = setup(
+      createPuzzle(Array<CellValue>(36).fill('empty')),
+    );
+
+    getCells(container)[0].dispatch('click');
+    vi.advanceTimersByTime(500);
+    getCells(container)[0].dispatch('click');
+
+    expect(controller.getState().cells[0]).toBe('butterfly');
+    expect(controller.getState().moveCount).toBe(1);
+    expect(controller.getState().history).toEqual([
+      { index: 0, previousValue: 'empty', nextValue: 'butterfly' },
+    ]);
+    expect(moveCount.textContent).toBe('Züge: 1');
+    const elapsedBeforeUndo = controller.getElapsedMilliseconds();
+
+    undoButton.dispatch('click');
+    expect(controller.getState().cells[0]).toBe('empty');
+    expect(controller.getState().moveCount).toBe(0);
+    expect(controller.getState().history).toEqual([]);
+    expect(controller.getElapsedMilliseconds()).toBe(elapsedBeforeUndo);
+  });
+
+  it('hält Klicks nach mehr als 500 ms als separate Züge und Undo-Schritte', () => {
+    const { controller, container, undoButton } = setup(
+      createPuzzle(Array<CellValue>(36).fill('empty')),
+    );
+
+    getCells(container)[0].dispatch('click');
+    vi.advanceTimersByTime(501);
+    getCells(container)[0].dispatch('click');
+    expect(controller.getState().cells[0]).toBe('butterfly');
+    expect(controller.getState().moveCount).toBe(2);
+    expect(controller.getState().history).toHaveLength(2);
+
+    undoButton.dispatch('click');
+    expect(controller.getState().cells[0]).toBe('caterpillar');
+    expect(controller.getState().moveCount).toBe(1);
+
+    getCells(container)[0].dispatch('click');
+    expect(controller.getState().moveCount).toBe(2);
+    expect(controller.getState().history).toHaveLength(2);
+
+    undoButton.dispatch('click');
+    undoButton.dispatch('click');
+    expect(controller.getState().cells[0]).toBe('empty');
+    expect(controller.getState().moveCount).toBe(0);
+  });
+
   it('setzt Feld, Historie, Züge und Timer zurück und lässt Vorgaben unverändert', () => {
     const initialCells = Array<CellValue>(36).fill('empty');
     initialCells[0] = 'butterfly';

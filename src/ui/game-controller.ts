@@ -6,6 +6,7 @@ import { renderGrid } from './grid-dom';
 
 const CONFLICT_DELAY_IN_MILLISECONDS = 2000;
 const TIMER_UPDATE_INTERVAL_IN_MILLISECONDS = 1000;
+const INPUT_GROUP_WINDOW_IN_MILLISECONDS = 500;
 const DEFAULT_STATUS =
   'Eigene Felder aktivieren. Konflikte erscheinen zwei Sekunden nach der letzten Eingabe.';
 
@@ -54,7 +55,8 @@ export function createGameController(options: GameControllerOptions): GameContro
   const visibilityTarget =
     options.visibilityTarget ?? (typeof document === 'undefined' ? undefined : document);
   const pageTarget = options.pageTarget ?? (typeof window === 'undefined' ? undefined : window);
-  const timer = createActiveTimer(options.now);
+  const now = options.now ?? Date.now;
+  const timer = createActiveTimer(now);
   let state = createGameState(puzzle);
   let completed = isSolved(state.cells, state.puzzle);
   let cellElements: HTMLButtonElement[] = [];
@@ -62,6 +64,7 @@ export function createGameController(options: GameControllerOptions): GameContro
   let timerInterval: unknown;
   let pageActive = true;
   let destroyed = false;
+  let lastInput: { index: number; timestamp: number } | undefined;
 
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
@@ -234,11 +237,17 @@ export function createGameController(options: GameControllerOptions): GameContro
     if (destroyed) {
       return;
     }
-    const next = playCell(state, index);
+    const timestamp = now();
+    const groupWithPrevious =
+      lastInput?.index === index &&
+      timestamp >= lastInput.timestamp &&
+      timestamp - lastInput.timestamp <= INPUT_GROUP_WINDOW_IN_MILLISECONDS;
+    const next = playCell(state, index, { groupWithPrevious });
     if (next === state) {
       return;
     }
 
+    lastInput = { index, timestamp };
     state = next;
     completed = isSolved(state.cells, state.puzzle);
     render(index);
@@ -260,6 +269,7 @@ export function createGameController(options: GameControllerOptions): GameContro
       return;
     }
 
+    lastInput = undefined;
     state = next;
     completed = isSolved(state.cells, state.puzzle);
     render();
@@ -277,6 +287,7 @@ export function createGameController(options: GameControllerOptions): GameContro
     if (destroyed) {
       return;
     }
+    lastInput = undefined;
     cancelConflictCheck();
     clearConflictMarks();
     state = resetGameState(state);
@@ -314,6 +325,7 @@ export function createGameController(options: GameControllerOptions): GameContro
         return;
       }
       destroyed = true;
+      lastInput = undefined;
       cancelConflictCheck();
       clearTimerInterval();
       timer.pause();
