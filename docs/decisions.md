@@ -25,3 +25,9 @@ Die fachlichen Entscheidungen D-1 bis D-8 sind verbindlich im [Implementierungsp
 **Entscheidung:** Spielfelder werden zeilenweise als Cell-Arrays mit `empty`, `caterpillar` und `butterfly` gespeichert. Adjazenzkonflikte liefern eindeutige Positionen; Anzahlkonflikte liefern Linienreferenzen mit Symbol, Anzahl und Limit. `createGameState` arbeitet auf einer Kopie der Ausgangszellen.
 
 **Begründung:** Die Indizierung bleibt für quadratische und rechteckige Formate eindeutig. UI und Solver können dieselben reinen Funktionen verwenden, ohne Konfliktinformationen aus der Darstellung ableiten zu müssen.
+
+## T3-1: Getrennter vollständiger und logischer Solver
+
+**Entscheidung:** `tools/complete-solver.ts` verwendet deterministisches Backtracking mit MRV-Kandidaten und bricht beim vorgegebenen Lösungslimit ab. `src/game/logical-solver.ts` verwendet Anzahl-, Adjazenzpaar- und geteiltes-Paar-Techniken sowie die Kombination aller gültigen Zeilen- und Spaltenergänzungen. Logikschritte enthalten deutsche Erklärungen; ein leeres oder nicht eindeutig weiterführbares Feld führt nicht zu einer geratenen Eingabe.
+
+**Begründung:** Der vollständige Solver bleibt build-seitig, während der logische Solver für Hinweise im Browser wiederverwendet werden kann. Die Trennung entspricht D-8 und hält öffentliche Rätsel-JSON ohne vollständige Lösungen.
