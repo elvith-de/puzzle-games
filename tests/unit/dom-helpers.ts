@@ -20,6 +20,7 @@ export class FakeElement {
   type = '';
   value = '';
   disabled = false;
+  hidden = false;
   tabIndex = 0;
   focused = false;
 

@@ -163,7 +163,7 @@ Reset setzt die Zeit auf null und lässt sie bei sichtbarem aktivem Spiel ab nul
 
 ## T10-3: Sitzungscontrols im Freien Spiel
 
-**Entscheidung:** `main.ts` ergänzt eine responsive Gruppe mit Zeit, Zugzahl sowie den Buttons `Zug zurücknehmen` und `Zurücksetzen`. Der Free-Game-Controller reicht diese Controls an jeden neuen Game-Controller weiter. Undo startet wie eine Feldänderung die verzögerte Konfliktprüfung neu; Reset bricht sie ab und zeigt den Ausgangszustand. Beim Destroy werden die Anzeigen auf null gesetzt und beide Buttons deaktiviert, damit Lade- und Auswahlzustände keine veralteten Sitzungsdaten zeigen.
+**Entscheidung:** `main.ts` ergänzt eine responsive Gruppe mit Zeit, Zugzahl sowie den Buttons `Zug zurücknehmen` und `Zurücksetzen`. Der Free-Game-Controller reicht diese Controls an jeden neuen Game-Controller weiter. Undo startet wie eine Feldänderung die verzögerte Konfliktprüfung neu; ein bestätigter Reset bricht sie ab und zeigt den Ausgangszustand. Beim Destroy werden die Anzeigen auf null gesetzt und beide Buttons deaktiviert, damit Lade- und Auswahlzustände keine veralteten Sitzungsdaten zeigen.
 
 **Begründung:** Die vorhandenen Controller-Grenzen bleiben erhalten, und alle neuen Abläufe sind mit DOM-Doubles sowie Fake-Timern prüfbar. Visuelle Browser-Tests bleiben T-15 vorbehalten.
 
@@ -180,3 +180,11 @@ Reset setzt die Zeit auf null und lässt sie bei sichtbarem aktivem Spiel ab nul
 Die Zeitmetadaten bleiben im Controller und nicht im persistierten `GameState`; die Historie enthält bereits die zusammengefassten Ausgangs- und Endwerte. Nach einem späteren Reload in T-13 beginnt die nächste Eingabe daher eine neue Gruppe, während vorhandene Gruppen und ihre Zugzahl erhalten bleiben. D-6 wurde für diese vom Nutzer gewählte Gesten-Semantik angepasst.
 
 **Begründung:** Ein gezielt doppelter Klick auf `leer → Raupe → Schmetterling` wird als eine beabsichtigte Eingabe behandelt. Das zuvor unintuitive Undo über die zwischenzeitliche Raupe entfällt, während langsamere oder feldübergreifende Eingaben weiterhin einzeln zurückgenommen werden. Die reine Option `groupWithPrevious` hält die Fachlogik deterministisch testbar.
+
+## T10-6: Inline-Bestätigung vor dem Reset
+
+**Entscheidung:** Der erste Klick auf `Zurücksetzen` öffnet ausschließlich einen Inline-Bereich mit deutscher Warnung sowie den Buttons `Abbrechen` und `Wirklich zurücksetzen`. Erst letzterer führt den bisherigen Reset aus. `Abbrechen` und Escape schließen den Bereich ohne Änderung von Feld, Historie, Zählern oder Timer. Der Fokus liegt beim Öffnen auf `Abbrechen` und kehrt beim Schließen zum Reset-Button zurück.
+
+Während der Bestätigung sind Spielfeld, Undo und der normale Reset-Button gesperrt; die aktive Spielzeit läuft nach den sichtbaren Aktivitätsregeln weiter. `aria-controls` und `aria-expanded` am Reset-Button sowie eine Alert-Textzeile machen den Zustand für Screenreader erkennbar. Eine eigene `[hidden]`-CSS-Regel verhindert, dass das Flex-Layout den ausgeblendeten Bereich weiterhin anzeigt. `destroy()` blendet die Bestätigung aus und entfernt alle zugehörigen Listener.
+
+**Begründung:** Die Bestätigung verhindert den versehentlichen Verlust des gesamten Spielstands, ohne ein blockierendes natives `window.confirm` zu verwenden. Fokusführung, Escape und die unveränderte Zeit beim Abbruch sind mit den vorhandenen DOM-Doubles und Fake-Timern nachprüfbar.

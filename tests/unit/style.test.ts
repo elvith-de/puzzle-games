@@ -25,6 +25,12 @@ describe('Stylesheet', () => {
     expect(styles).toContain(".grid-region[data-complete='true']");
   });
 
+  it('blendet die Resetbestätigung im hidden-Zustand vollständig aus', () => {
+    const hiddenRule = styles.match(/\.reset-confirmation\[hidden\]\s*\{([^}]+)\}/)?.[1];
+
+    expect(hiddenRule).toContain('display: none');
+  });
+
   it('reserviert im Scrollcontainer Platz für den vollständigen Abschlussrahmen', () => {
     const scrollRule = styles.match(/\.grid-scroll\s*\{([^}]+)\}/)?.[1];
     const completionRule = styles.match(

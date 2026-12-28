@@ -31,6 +31,9 @@ function setup(puzzle: Puzzle): {
   moveCount: FakeElement;
   undoButton: FakeElement;
   resetButton: FakeElement;
+  resetConfirmation: FakeElement;
+  resetConfirmButton: FakeElement;
+  resetCancelButton: FakeElement;
   visibility: FakeVisibilityTarget;
   page: FakeElement;
 } {
@@ -40,6 +43,9 @@ function setup(puzzle: Puzzle): {
   const moveCount = new FakeElement('span');
   const undoButton = new FakeElement('button');
   const resetButton = new FakeElement('button');
+  const resetConfirmation = new FakeElement('div');
+  const resetConfirmButton = new FakeElement('button');
+  const resetCancelButton = new FakeElement('button');
   const visibility = new FakeVisibilityTarget('document');
   const page = new FakeElement('window');
   const controls: GameControllerControls = {
@@ -47,6 +53,11 @@ function setup(puzzle: Puzzle): {
     moveCount: moveCount as unknown as HTMLElement,
     undoButton: undoButton as unknown as HTMLButtonElement,
     resetButton: resetButton as unknown as HTMLButtonElement,
+    resetConfirmation: {
+      container: resetConfirmation as unknown as HTMLElement,
+      confirmButton: resetConfirmButton as unknown as HTMLButtonElement,
+      cancelButton: resetCancelButton as unknown as HTMLButtonElement,
+    },
   };
   const controller = createGameController({
     container: container as unknown as HTMLElement,
@@ -65,6 +76,9 @@ function setup(puzzle: Puzzle): {
     moveCount,
     undoButton,
     resetButton,
+    resetConfirmation,
+    resetConfirmButton,
+    resetCancelButton,
     visibility,
     page,
   };
@@ -175,19 +189,75 @@ describe('Game-Controller mit Sitzungskontrolle', () => {
     expect(controller.getState().moveCount).toBe(0);
   });
 
-  it('setzt Feld, Historie, Züge und Timer zurück und lässt Vorgaben unverändert', () => {
+  it('lässt den Spielstand bei Abbrechen und Escape unverändert', () => {
+    const {
+      controller,
+      container,
+      undoButton,
+      resetButton,
+      resetConfirmation,
+      resetCancelButton,
+    } = setup(createPuzzle(Array<CellValue>(36).fill('empty')));
+    getCells(container)[0].dispatch('click');
+    const state = controller.getState();
+    const elapsedBeforeConfirmation = controller.getElapsedMilliseconds();
+    const cell = getCells(container)[0];
+
+    resetButton.dispatch('click');
+    expect(controller.getState()).toBe(state);
+    expect(resetConfirmation.hidden).toBe(false);
+    expect(resetButton.getAttribute('aria-expanded')).toBe('true');
+    expect(resetCancelButton.focused).toBe(true);
+    expect(resetButton.disabled).toBe(true);
+    expect(undoButton.disabled).toBe(true);
+    expect(cell.disabled).toBe(true);
+
+    vi.advanceTimersByTime(1000);
+    resetCancelButton.dispatch('click');
+    expect(controller.getState()).toBe(state);
+    expect(controller.getElapsedMilliseconds()).toBe(elapsedBeforeConfirmation + 1000);
+    expect(resetConfirmation.hidden).toBe(true);
+    expect(resetButton.getAttribute('aria-expanded')).toBe('false');
+    expect(resetButton.focused).toBe(true);
+    expect(resetButton.disabled).toBe(false);
+    expect(undoButton.disabled).toBe(false);
+    expect(cell.disabled).toBe(false);
+
+    resetButton.dispatch('click');
+    const preventDefault = vi.fn();
+    resetConfirmation.dispatch('keydown', { key: 'Escape', preventDefault });
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    expect(controller.getState()).toBe(state);
+    expect(resetConfirmation.hidden).toBe(true);
+    expect(resetButton.focused).toBe(true);
+  });
+
+  it('setzt Feld, Historie, Züge und Timer erst nach Bestätigung zurück und lässt Vorgaben unverändert', () => {
     const initialCells = Array<CellValue>(36).fill('empty');
     initialCells[0] = 'butterfly';
-    const { controller, container, timer, moveCount, undoButton, resetButton } = setup(
-      createPuzzle(initialCells),
-    );
+    const {
+      controller,
+      container,
+      timer,
+      moveCount,
+      undoButton,
+      resetButton,
+      resetConfirmation,
+      resetConfirmButton,
+    } = setup(createPuzzle(initialCells));
     getCells(container)[1].dispatch('click');
     getCells(container)[2].dispatch('click');
     vi.advanceTimersByTime(4000);
     expect(timer.textContent).toBe('Zeit: 00:04');
 
     resetButton.dispatch('click');
+    expect(resetConfirmation.hidden).toBe(false);
+    expect(controller.getState().moveCount).toBe(2);
+    expect(controller.getState().cells).not.toEqual(initialCells);
 
+    resetConfirmButton.dispatch('click');
+
+    expect(resetConfirmation.hidden).toBe(true);
     expect(controller.getState().cells).toEqual(initialCells);
     expect(controller.getState().history).toEqual([]);
     expect(controller.getState().moveCount).toBe(0);
@@ -257,25 +327,44 @@ describe('Game-Controller mit Sitzungskontrolle', () => {
   });
 
   it('entfernt beim Destroy Timer und sämtliche Control-Listener', () => {
-    const { controller, container, timer, moveCount, undoButton, resetButton, visibility, page } =
-      setup(createPuzzle(Array<CellValue>(36).fill('empty')));
+    const {
+      controller,
+      container,
+      timer,
+      moveCount,
+      undoButton,
+      resetButton,
+      resetConfirmation,
+      resetConfirmButton,
+      resetCancelButton,
+      visibility,
+      page,
+    } = setup(createPuzzle(Array<CellValue>(36).fill('empty')));
     vi.advanceTimersByTime(1000);
     const cell = getCells(container)[0];
     cell.dispatch('click');
     const state = controller.getState();
+    resetButton.dispatch('click');
+    expect(resetConfirmation.hidden).toBe(false);
 
     controller.destroy();
     cell.dispatch('click');
     undoButton.dispatch('click');
     resetButton.dispatch('click');
+    resetConfirmButton.dispatch('click');
+    resetCancelButton.dispatch('click');
+    const preventDefault = vi.fn();
+    resetConfirmation.dispatch('keydown', { key: 'Escape', preventDefault });
     visibility.dispatch('visibilitychange');
     page.dispatch('pageshow');
 
     expect(controller.getState()).toBe(state);
+    expect(preventDefault).not.toHaveBeenCalled();
     expect(vi.getTimerCount()).toBe(0);
     expect(timer.textContent).toBe('Zeit: 00:00');
     expect(moveCount.textContent).toBe('Züge: 0');
     expect(undoButton.disabled).toBe(true);
     expect(resetButton.disabled).toBe(true);
+    expect(resetConfirmation.hidden).toBe(true);
   });
 });

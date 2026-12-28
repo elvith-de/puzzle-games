@@ -193,8 +193,8 @@ Die öffentlichen JSON-Daten enthalten keine vollständige Lösung. Sie enthalte
 
 ### T-10: Undo, Reset, Timer und Zugzähler — M
 
-- **Beschreibung:** Historie für eigene Züge, Reset auf Ausgangszustand, sichtbare aktive Spielzeit und Zugzählung nach D-6 implementieren.
-- **Abnahme:** Tests belegen Undo auch nach mehreren Eingaben, Reset aller zugehörigen Zähler, unveränderte Vorgaben sowie korrektes Pausieren und Fortsetzen des Timers; Undo verändert weder Timer noch Hinweise-Zähler.
+- **Beschreibung:** Historie für eigene Züge, Reset auf Ausgangszustand mit Inline-Bestätigung, sichtbare aktive Spielzeit und Zugzählung nach D-6 implementieren.
+- **Abnahme:** Tests belegen Undo auch nach mehreren Eingaben, Reset aller zugehörigen Zähler, unveränderte Vorgaben sowie korrektes Pausieren und Fortsetzen des Timers; Undo verändert weder Timer noch Hinweise-Zähler. Erster Reset-Klick, Abbrechen und Escape verändern den Spielstand nicht; erst die ausdrückliche Bestätigung setzt ihn zurück.
 - **Anforderungen:** FR-9, FR-11; D-6.
 - **Abhängigkeiten:** T-8.
 

@@ -96,6 +96,7 @@ Spielerinnen und Spieler können im Freien Spiel jedes der 25 Feldformate und je
 
 - Spielerinnen und Spieler können die letzte Eingabegruppe nach D-6 zurücknehmen.
 - Sie können das aktuelle Rätsel auf seinen Ausgangszustand zurücksetzen.
+- Das Zurücksetzen erfordert eine vorherige ausdrückliche Bestätigung; ein Abbruch lässt den Spielstand unverändert.
 - Der Umgang mit Historie, Hinweise-Zähler und Timer ist durch D-6 im [Implementierungsplan](plan.md) verbindlich festgelegt.
 
 ### FR-10: Hinweise

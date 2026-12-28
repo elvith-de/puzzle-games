@@ -163,6 +163,33 @@ h1 {
   font-weight: 650;
 }
 
+.reset-confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--conflict);
+  border-radius: 0.5rem;
+}
+
+.reset-confirmation[hidden] {
+  display: none;
+}
+
+.reset-confirmation p {
+  flex: 1 1 20rem;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.reset-confirm-button {
+  border-color: var(--conflict);
+  color: var(--conflict);
+  font-weight: 650;
+}
+
 .grid-description {
   max-width: 65ch;
   margin: 0 0 1rem;

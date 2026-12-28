@@ -10,11 +10,18 @@ const INPUT_GROUP_WINDOW_IN_MILLISECONDS = 500;
 const DEFAULT_STATUS =
   'Eigene Felder aktivieren. Konflikte erscheinen zwei Sekunden nach der letzten Eingabe.';
 
+export interface ResetConfirmationControls {
+  container: HTMLElement;
+  confirmButton: HTMLButtonElement;
+  cancelButton: HTMLButtonElement;
+}
+
 export interface GameControllerControls {
   timer: HTMLElement;
   moveCount: HTMLElement;
   undoButton: HTMLButtonElement;
   resetButton: HTMLButtonElement;
+  resetConfirmation: ResetConfirmationControls;
 }
 
 export interface GameControllerOptions {
@@ -65,6 +72,7 @@ export function createGameController(options: GameControllerOptions): GameContro
   let pageActive = true;
   let destroyed = false;
   let lastInput: { index: number; timestamp: number } | undefined;
+  let resetConfirmationOpen = false;
 
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
@@ -81,8 +89,13 @@ export function createGameController(options: GameControllerOptions): GameContro
     }
     updateTimerDisplay();
     controls.moveCount.textContent = `Züge: ${state.moveCount}`;
-    controls.undoButton.disabled = state.history.length === 0;
-    controls.resetButton.disabled = false;
+    controls.undoButton.disabled = resetConfirmationOpen || state.history.length === 0;
+    controls.resetButton.disabled = resetConfirmationOpen;
+    controls.resetButton.setAttribute('aria-expanded', String(resetConfirmationOpen));
+    controls.resetConfirmation.container.hidden = !resetConfirmationOpen;
+    for (const cell of cellElements) {
+      cell.disabled = resetConfirmationOpen;
+    }
   }
 
   function clearTimerInterval(): void {
@@ -234,7 +247,7 @@ export function createGameController(options: GameControllerOptions): GameContro
   }
 
   function handleCellClick(index: number): void {
-    if (destroyed) {
+    if (destroyed || resetConfirmationOpen) {
       return;
     }
     const timestamp = now();
@@ -261,7 +274,7 @@ export function createGameController(options: GameControllerOptions): GameContro
   }
 
   function handleUndo(): void {
-    if (destroyed) {
+    if (destroyed || resetConfirmationOpen) {
       return;
     }
     const next = undoLastMove(state);
@@ -281,6 +294,47 @@ export function createGameController(options: GameControllerOptions): GameContro
       status.textContent = 'Zug zurückgenommen. Konflikte werden in zwei Sekunden geprüft.';
     }
     syncTimer();
+  }
+
+  function handleResetRequest(): void {
+    if (destroyed || resetConfirmationOpen || !controls) {
+      return;
+    }
+    resetConfirmationOpen = true;
+    updateControls();
+    controls.resetConfirmation.cancelButton.focus({ preventScroll: true });
+  }
+
+  function closeResetConfirmation(restoreFocus: boolean): void {
+    resetConfirmationOpen = false;
+    updateControls();
+    if (restoreFocus) {
+      controls?.resetButton.focus({ preventScroll: true });
+    }
+  }
+
+  function handleResetCancel(): void {
+    if (destroyed || !resetConfirmationOpen) {
+      return;
+    }
+    closeResetConfirmation(true);
+  }
+
+  function handleResetConfirm(): void {
+    if (destroyed || !resetConfirmationOpen) {
+      return;
+    }
+    closeResetConfirmation(false);
+    handleReset();
+    controls?.resetButton.focus({ preventScroll: true });
+  }
+
+  function handleResetConfirmationKeydown(event: KeyboardEvent): void {
+    if (!resetConfirmationOpen || event.key !== 'Escape') {
+      return;
+    }
+    event.preventDefault();
+    handleResetCancel();
   }
 
   function handleReset(): void {
@@ -304,7 +358,13 @@ export function createGameController(options: GameControllerOptions): GameContro
   }
 
   controls?.undoButton.addEventListener('click', handleUndo);
-  controls?.resetButton.addEventListener('click', handleReset);
+  controls?.resetButton.addEventListener('click', handleResetRequest);
+  controls?.resetConfirmation.confirmButton.addEventListener('click', handleResetConfirm);
+  controls?.resetConfirmation.cancelButton.addEventListener('click', handleResetCancel);
+  controls?.resetConfirmation.container.addEventListener(
+    'keydown',
+    handleResetConfirmationKeydown,
+  );
   visibilityTarget?.addEventListener?.('visibilitychange', handleVisibilityChange);
   pageTarget?.addEventListener?.('pagehide', handlePageHide);
   pageTarget?.addEventListener?.('pageshow', handlePageShow);
@@ -326,11 +386,18 @@ export function createGameController(options: GameControllerOptions): GameContro
       }
       destroyed = true;
       lastInput = undefined;
+      resetConfirmationOpen = false;
       cancelConflictCheck();
       clearTimerInterval();
       timer.pause();
       controls?.undoButton.removeEventListener('click', handleUndo);
-      controls?.resetButton.removeEventListener('click', handleReset);
+      controls?.resetButton.removeEventListener('click', handleResetRequest);
+      controls?.resetConfirmation.confirmButton.removeEventListener('click', handleResetConfirm);
+      controls?.resetConfirmation.cancelButton.removeEventListener('click', handleResetCancel);
+      controls?.resetConfirmation.container.removeEventListener(
+        'keydown',
+        handleResetConfirmationKeydown,
+      );
       visibilityTarget?.removeEventListener?.('visibilitychange', handleVisibilityChange);
       pageTarget?.removeEventListener?.('pagehide', handlePageHide);
       pageTarget?.removeEventListener?.('pageshow', handlePageShow);
@@ -343,6 +410,8 @@ export function createGameController(options: GameControllerOptions): GameContro
         controls.moveCount.textContent = 'Züge: 0';
         controls.undoButton.disabled = true;
         controls.resetButton.disabled = true;
+        controls.resetButton.setAttribute('aria-expanded', 'false');
+        controls.resetConfirmation.container.hidden = true;
       }
     },
   };

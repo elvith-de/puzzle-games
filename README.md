@@ -14,7 +14,7 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 - T-7 ist umgesetzt: Die deutsche App-Shell bietet alle 25 Formate als responsive Darstellung, unterscheidbare Vorgaben sowie System- und manuelle Themes.
 - T-8 ist umgesetzt: Der Spiel-Controller bietet Eingabezyklus, gesperrte Vorgaben, verzögerte Konflikte und eine Abschlussmeldung.
 - T-9 ist umgesetzt: Das Freie Spiel lädt und validiert alle 75 Kataloggruppen, wählt deterministisch testbar ohne direkte Wiederholung und meldet Lade-, Leer- und Fehlerzustände auf Deutsch.
-- T-10 ist umgesetzt: Das Freie Spiel bietet wiederholbares Undo, Reset, Zugzählung und eine aktive Spielzeit, die bei ausgeblendeter oder verlassener Seite pausiert. Schnelle Mehrfachklicks auf dasselbe Feld mit höchstens 500 ms Abstand zählen als ein Zug und gemeinsamer Undo-Schritt.
+- T-10 ist umgesetzt: Das Freie Spiel bietet wiederholbares Undo, Reset, Zugzählung und eine aktive Spielzeit, die bei ausgeblendeter oder verlassener Seite pausiert. Schnelle Mehrfachklicks auf dasselbe Feld mit höchstens 500 ms Abstand zählen als ein Zug und gemeinsamer Undo-Schritt. Der Reset erfordert eine Inline-Bestätigung mit Abbruchmöglichkeit.
 - Als Nächstes ist T-11 mit Hinweisen, Abschlussstatistik und Feieranimation vorgesehen.
 
 ## Technik
