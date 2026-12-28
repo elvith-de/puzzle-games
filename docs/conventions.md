@@ -11,7 +11,7 @@
 
 ## Git und Pull Requests
 
-- Der aktuelle Grundlagen- und Dokumentationsstand wird auf `vibe/binairo-spec-fb1a0f` in PR #1 weitergeführt, solange der Nutzer diesen Zielort bestätigt.
+- Innerhalb eines aktiven Tasks bleibt der vom Nutzer bestätigte Branch und PR Zielort. Nach einem Merge wird für den nächsten Task ein neuer `vibe/`-Branch vom aktuellen `main` erstellt.
 - Commits sind fokussiert und folgen der bisherigen Form, beispielsweise `docs:`, `feat:`, `test:` oder `chore:`.
 - Ausschließlich taskbezogene Dateien werden ausdrücklich per Pfad gestaged. `node_modules/`, `dist/` und andere Build-Artefakte werden nicht committed.
 - Vor jedem Commit werden Status und staged Diff geprüft.

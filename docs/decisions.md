@@ -19,3 +19,9 @@ Die fachlichen Entscheidungen D-1 bis D-8 sind verbindlich im [Implementierungsp
 **Entscheidung:** Unit-Tests laufen mit Vitest in `environment: 'node'`; eine DOM-Testumgebung wird nicht vorzeitig hinzugefügt.
 
 **Begründung:** Fachlogik soll unabhängig vom DOM getestet werden. Browser-Abläufe sind gemäß Plan in T-15 mit Playwright vorgesehen.
+
+## T2-1: Zeilenweise Cell-Arrays und typisierte Konfliktberichte
+
+**Entscheidung:** Spielfelder werden zeilenweise als Cell-Arrays mit `empty`, `caterpillar` und `butterfly` gespeichert. Adjazenzkonflikte liefern eindeutige Positionen; Anzahlkonflikte liefern Linienreferenzen mit Symbol, Anzahl und Limit. `createGameState` arbeitet auf einer Kopie der Ausgangszellen.
+
+**Begründung:** Die Indizierung bleibt für quadratische und rechteckige Formate eindeutig. UI und Solver können dieselben reinen Funktionen verwenden, ohne Konfliktinformationen aus der Darstellung ableiten zu müssen.
