@@ -24,4 +24,15 @@ describe('Stylesheet', () => {
     expect(styles).toContain(".game-status[data-kind='complete']");
     expect(styles).toContain(".grid-region[data-complete='true']");
   });
+
+  it('reserviert im Scrollcontainer Platz für den vollständigen Abschlussrahmen', () => {
+    const scrollRule = styles.match(/\.grid-scroll\s*\{([^}]+)\}/)?.[1];
+    const completionRule = styles.match(
+      /\.grid-region\[data-complete='true'\] \.binairo-grid\s*\{([^}]+)\}/,
+    )?.[1];
+
+    expect(scrollRule).toContain('padding: 0.5rem');
+    expect(completionRule).toContain('outline: 3px solid var(--success)');
+    expect(completionRule).toContain('outline-offset: 4px');
+  });
 });

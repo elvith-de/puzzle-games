@@ -178,7 +178,7 @@ h1 {
   --cell-size: clamp(2.25rem, 4vw, 3rem);
   width: 100%;
   max-width: 100%;
-  padding: 0.25rem 0.25rem 0.75rem;
+  padding: 0.5rem;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
 }

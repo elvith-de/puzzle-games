@@ -166,3 +166,9 @@ Reset setzt die Zeit auf null und lässt sie bei sichtbarem aktivem Spiel ab nul
 **Entscheidung:** `main.ts` ergänzt eine responsive Gruppe mit Zeit, Zugzahl sowie den Buttons `Zug zurücknehmen` und `Zurücksetzen`. Der Free-Game-Controller reicht diese Controls an jeden neuen Game-Controller weiter. Undo startet wie eine Feldänderung die verzögerte Konfliktprüfung neu; Reset bricht sie ab und zeigt den Ausgangszustand. Beim Destroy werden die Anzeigen auf null gesetzt und beide Buttons deaktiviert, damit Lade- und Auswahlzustände keine veralteten Sitzungsdaten zeigen.
 
 **Begründung:** Die vorhandenen Controller-Grenzen bleiben erhalten, und alle neuen Abläufe sind mit DOM-Doubles sowie Fake-Timern prüfbar. Visuelle Browser-Tests bleiben T-15 vorbehalten.
+
+## T10-4: Abschlussrahmen ohne Scroll-Clipping
+
+**Entscheidung:** `.grid-scroll` erhält mit `padding: 0.5rem` rundum genug Platz für den Abschlussrahmen aus 3 px Outline-Stärke und 4 px Outline-Abstand. Der bisherige obere Abstand von 0.25 rem reichte nicht aus, sodass der Scrollcontainer die obere Rahmenlinie abschnitt. Ein Stylesheet-Regressionstest prüft Scroll-Padding und Abschlussrahmen gemeinsam.
+
+**Begründung:** Der Rahmen benötigt insgesamt 7 px außerhalb des Rasters; der neue Abstand verhindert das Clipping auch bei großen, horizontal scrollbaren Feldern. Die visuelle Browser-Matrix bleibt T-15 vorbehalten.
