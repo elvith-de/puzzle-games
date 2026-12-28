@@ -2,7 +2,7 @@
 
 ## Projektüberblick
 
-Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. Der aktuelle Umsetzungsstand ist T-3: Vollständiger und logischer Solver.
+Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. Der aktuelle Umsetzungsstand ist T-4: Generator-Prototyp und Schwierigkeitskalibrierung.
 
 Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](docs/plan.md), die [Conventions](docs/conventions.md) und das [Decision Log](docs/decisions.md). Vor Änderungen sind diese Dokumente sowie die nächstgelegenen vorhandenen Code- und Testmuster zu lesen.
 
@@ -33,7 +33,7 @@ Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](d
 - `src/main.ts`: DOM-Einstiegspunkt.
 - `src/app.ts`: derzeitige testbare Anwendungsdaten.
 - `src/game/`: Domänenmodell, Spielzustand, Regel-Engine und logischer Solver.
-- `tools/`: build-seitiger vollständiger Solver ab T-3 und Generator ab T-4.
+- `tools/`: vollständiger Solver, Generator und Schwierigkeitsmetriken; Katalogpipeline ab T-5.
 - `tests/unit/`: Vitest-Tests.
 - `docs/spec.md`: fachliche Anforderungen mit FR-/NFR-IDs.
 - `docs/plan.md`: Tasks T-1 bis T-17 und Entscheidungen D-1 bis D-8.

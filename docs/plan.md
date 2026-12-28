@@ -77,7 +77,7 @@ Das Freie Spiel wählt zufällig unter den zehn passenden Rätseln. Ein injizier
 - **Mittel:** mindestens eine fortgeschrittene Technik, aber kurze Ableitungsketten.
 - **Schwer:** fortgeschrittene Techniken und längere Ableitungsketten bei weniger Vorgaben.
 
-T-4 kalibriert die genauen Schwellen anhand messbarer Merkmale wie benötigter Technik, Ableitungstiefe und Anzahl der Vorgaben. Der Technikkatalog und seine Schwellen werden in `docs/decisions.md` dokumentiert.
+T-4 kalibriert die genauen Schwellen anhand messbarer Merkmale wie benötigter Technik, Ableitungstiefe und Anzahl der Vorgaben. Der Technikkatalog und seine Schwellen werden in `docs/decisions.md` dokumentiert; die umgesetzte Kalibrierung ist unter [T4-2](decisions.md#t4-2-schwierigkeitskalibrierung) festgehalten.
 
 ### D-4: Tagesrätsel (OQ-4)
 

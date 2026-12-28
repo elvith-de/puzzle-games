@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   getLogicalDeductions,
   getLogicalNextStep,
+  solveInRounds,
   solveLogically,
 } from '../../src/game/logical-solver';
 import type { LogicalTechnique } from '../../src/game/logical-solver';
@@ -150,5 +151,19 @@ describe('logischer Lösungslauf', () => {
     const result = solveLogically(createSolvedCells(format), format);
     expect(result.status).toBe('solved');
     expect(result.steps).toEqual([]);
+  });
+
+  it('misst gleichzeitig verfügbare Zwangszüge als eine Runde', () => {
+    const solved = createSolvedCells(format);
+    const cells = [...solved];
+    setCell(cells, format, 0, 0, 'empty');
+    setCell(cells, format, 1, 1, 'empty');
+
+    const result = solveInRounds(cells, format);
+
+    expect(result.status).toBe('solved');
+    expect(result.steps).toHaveLength(2);
+    expect(result.depth).toBe(1);
+    expect(result.cells).toEqual(solved);
   });
 });

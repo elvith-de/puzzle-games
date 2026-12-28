@@ -31,3 +31,26 @@ Die fachlichen Entscheidungen D-1 bis D-8 sind verbindlich im [Implementierungsp
 **Entscheidung:** `tools/complete-solver.ts` verwendet deterministisches Backtracking mit MRV-Kandidaten und bricht beim vorgegebenen Lösungslimit ab. `src/game/logical-solver.ts` verwendet Anzahl-, Adjazenzpaar- und geteiltes-Paar-Techniken sowie die Kombination aller gültigen Zeilen- und Spaltenergänzungen. Logikschritte enthalten deutsche Erklärungen; ein leeres oder nicht eindeutig weiterführbares Feld führt nicht zu einer geratenen Eingabe.
 
 **Begründung:** Der vollständige Solver bleibt build-seitig, während der logische Solver für Hinweise im Browser wiederverwendet werden kann. Die Trennung entspricht D-8 und hält öffentliche Rätsel-JSON ohne vollständige Lösungen.
+
+## T4-1: Deterministische Generierung und logisch-first Filterung
+
+**Entscheidung:** Ein FNV-1a-Hash und Mulberry32 steuern Lösungsraster und Digging-Reihenfolge deterministisch. Beim Entfernen filtert `measureDifficulty` zuerst nach logischer Lösbarkeit. Ein vollständig aus erzwungenen Schritten aufgebauter Lösungspfad impliziert Eindeutigkeit, weil jedes gesetzte Symbol in jeder gültigen Ergänzung notwendig ist. `findSolutions` prüft den finalen Kandidaten zusätzlich unabhängig.
+
+**Begründung:** Die Reihenfolge vermeidet teueres Backtracking bei jedem Digging-Schritt, ohne die unabhängige Eindeutigkeitsprüfung am Ende zu ersetzen.
+
+## T4-2: Schwierigkeitskalibrierung
+
+**Entscheidung:** Bewertet werden Vorgabenquote, Schrittzahl, Rundentiefe und die Verwendung fortgeschrittener Technik. `solveInRounds` wendet Basis-Techniken zuerst an und verwendet Kreuzelimination nur, wenn keine Basis-Deduktion mehr verfügbar ist. Die maximale flache Tiefe ist `max(7, rows, columns)`.
+
+- **Schwer:** gelöst, fortgeschrittene Technik, Tiefe mindestens 3 und Vorgabenquote höchstens 0,40; diese Klasse wird vor `mittel` abgegrenzt.
+- **Mittel:** gelöst, fortgeschrittene Technik, Tiefe höchstens `max(7, rows, columns)` und Vorgabenquote zwischen 0,30 und 0,75.
+- **Leicht:** gelöst, mindestens ein Schritt, keine fortgeschrittene Technik, Tiefe höchstens `max(7, rows, columns)` und Vorgabenquote zwischen 0,45 und 0,75.
+- **Kein Level:** ungelöste oder nicht eindeutig klassifizierbare Kandidaten sowie vollständige Raster ohne Lösungsschritte.
+
+**Begründung:** Die Schwellen wurden mit je drei gültigen Rätseln für 6×6, 6×8 und 14×14 kalibriert. Die Formatabhängigkeit berücksichtigt, dass größere Felder natürlich mehr logische Runden benötigen.
+
+## T4-3: Validierung des logischen Lösungspfads
+
+**Entscheidung:** `validateLogicalPath` folgt `getLogicalNextStep` vom Ausgangszustand bis zur vollständigen Lösung. An jedem Präfix muss ein weiterer erzwungener Schritt existieren und dessen Symbol muss mit der eindeutigen Lösung übereinstimmen. `validateGeneratedPuzzle` prüft zusätzlich Eindeutigkeit, logische Lösbarkeit und Schwierigkeit.
+
+**Begründung:** So wird nicht nur das Endergebnis, sondern jeder Zustand des vom logischen Solver erzeugten richtigen Lösungspfads validiert.
