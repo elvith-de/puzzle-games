@@ -6,7 +6,8 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 
 - Die [Spezifikation](docs/spec.md) und der [Implementierungsplan](docs/plan.md) sind abgenommen.
 - T-1 ist umgesetzt: Die Projektgrundlagen mit Vite, TypeScript, Vitest und einer minimalen deutschen Anwendungs-Hülle stehen.
-- Die spielbare Binairo-Logik ist noch nicht implementiert. Als Nächstes ist T-2 mit Domänenmodell und Regel-Engine vorgesehen.
+- T-2 ist umgesetzt: Domänenmodell, Spielzustand, alle 25 Feldformate sowie Adjazenz-, Anzahl- und Abschlussprüfung sind als reine TypeScript-Logik verfügbar.
+- Die spielbare Oberfläche und die Solver sind noch nicht implementiert. Als Nächstes ist T-3 mit dem vollständigen und logischen Solver vorgesehen.
 
 ## Technik
 
@@ -16,7 +17,7 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 - Vitest für Unit-Tests in der Node-Umgebung
 - Kein UI-Framework, kein Backend, kein Tracking und keine externen Laufzeitdienste
 
-Playwright ist für T-15 und GitHub Actions für T-16 vorgesehen; beide sind in T-1 noch nicht eingerichtet.
+Playwright ist für T-15 und GitHub Actions für T-16 vorgesehen; beide sind noch nicht eingerichtet.
 
 ## Installation und Start
 
@@ -45,6 +46,9 @@ Der Dev-Server ist ausschließlich an `127.0.0.1` auf Port `5173` gebunden: [lok
 index.html              Einstiegspunkt der Website
 src/app.ts              Kleine, testbare Anwendungsdaten
 src/main.ts             DOM-Einstiegspunkt
+src/game/types.ts       Feld-, Rätsel- und Konflikttypen
+src/game/rules.ts       Formate, Linienzugriff und Regel-Engine
+src/game/state.ts       Erzeugung des Spielzustands
 src/css.d.ts            Type-Deklaration für CSS-Importe
 src/style.css           Grundlegende Darstellung
 tests/unit/             Vitest-Unit-Tests
