@@ -1,7 +1,8 @@
 import './style.css';
 import { getAppInfo } from './app';
+import { createGameController } from './ui/game-controller';
+import type { GameController } from './ui/game-controller';
 import { createDemoPuzzle, getFormatOptions, parseFormat } from './ui/grid';
-import { renderGrid } from './ui/grid-dom';
 import { installThemeToggle } from './ui/theme-dom';
 
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -50,17 +51,26 @@ const description = document.createElement('p');
 description.id = 'grid-description';
 description.className = 'grid-description';
 description.textContent =
-  'Vorgaben sind fett, doppelt umrandet und mit einem Punkt markiert. Bei großen Formaten lässt sich das Feld horizontal scrollen.';
+  'Eigene Felder: leer → 🐛 → 🦋 → leer. Vorgaben sind fett, doppelt umrandet und gesperrt. Konflikte erscheinen zwei Sekunden nach der letzten Eingabe.';
 const gridRegion = document.createElement('section');
 gridRegion.className = 'grid-region';
-gridRegion.setAttribute('aria-label', 'Binairo-Darstellungsvorschau');
+gridRegion.setAttribute('aria-label', 'Binairo-Spielfeld');
 gridRegion.setAttribute('aria-describedby', description.id);
+const gameStatus = document.createElement('p');
+gameStatus.id = 'game-status';
+gameStatus.className = 'game-status';
 
-main.append(header, controls, description, gridRegion);
+main.append(header, controls, description, gridRegion, gameStatus);
 app.replaceChildren(main);
 
+let controller: GameController | undefined;
 const render = (): void => {
-  renderGrid(gridRegion, createDemoPuzzle(parseFormat(formatSelect.value)));
+  controller?.destroy();
+  controller = createGameController({
+    container: gridRegion,
+    status: gameStatus,
+    puzzle: createDemoPuzzle(parseFormat(formatSelect.value)),
+  });
 };
 formatSelect.addEventListener('change', render);
 render();

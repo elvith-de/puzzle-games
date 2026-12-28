@@ -1,11 +1,14 @@
 import type { CellValue, Puzzle } from '../game/types';
 import { createGridCellViews } from './grid';
 
+export type CellClickHandler = (index: number) => void;
+
 export function renderGrid(
   container: HTMLElement,
   puzzle: Puzzle,
   cells: readonly CellValue[] = puzzle.initialCells,
-): void {
+  onCellClick?: CellClickHandler,
+): HTMLButtonElement[] {
   const scroll = document.createElement('div');
   scroll.className = 'grid-scroll';
   scroll.setAttribute('role', 'region');
@@ -21,6 +24,7 @@ export function renderGrid(
   );
   grid.style.setProperty('--grid-rows', String(puzzle.rows));
   grid.style.setProperty('--grid-columns', String(puzzle.columns));
+  const elements: HTMLButtonElement[] = [];
 
   for (const view of createGridCellViews(puzzle, cells)) {
     const cell = document.createElement('button');
@@ -36,6 +40,9 @@ export function renderGrid(
     if (view.given) {
       cell.setAttribute('aria-disabled', 'true');
     }
+    if (onCellClick) {
+      cell.addEventListener('click', () => onCellClick(view.index));
+    }
 
     const symbol = document.createElement('span');
     symbol.className = 'cell-symbol';
@@ -49,8 +56,10 @@ export function renderGrid(
 
     cell.append(symbol, marker);
     grid.append(cell);
+    elements.push(cell);
   }
 
   scroll.append(grid);
   container.replaceChildren(scroll);
+  return elements;
 }

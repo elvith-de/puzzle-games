@@ -17,4 +17,11 @@ describe('Stylesheet', () => {
     expect(styles).toContain('border: 3px double var(--text)');
     expect(styles).toContain(':focus-visible');
   });
+
+  it('enthält Konflikt- und Abschlussdarstellung', () => {
+    expect(styles).toContain(".grid-cell[data-conflict='true']");
+    expect(styles).toContain(".game-status[data-kind='conflict']");
+    expect(styles).toContain(".game-status[data-kind='complete']");
+    expect(styles).toContain(".grid-region[data-complete='true']");
+  });
 });
