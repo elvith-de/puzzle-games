@@ -2,7 +2,7 @@
 
 ## Projektüberblick
 
-Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. Der aktuelle Umsetzungsstand ist T-4: Generator-Prototyp und Schwierigkeitskalibrierung.
+Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. Der aktuelle Umsetzungsstand ist T-5: Katalogproduktion und JSON-Pipeline.
 
 Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](docs/plan.md), die [Conventions](docs/conventions.md) und das [Decision Log](docs/decisions.md). Vor Änderungen sind diese Dokumente sowie die nächstgelegenen vorhandenen Code- und Testmuster zu lesen.
 
@@ -15,7 +15,9 @@ Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](d
 - `npm run preview`: Build auf `127.0.0.1:4173` prüfen.
 - `npm test`: Unit-Tests.
 - `npm run typecheck`: Strikte TypeScript-Prüfung.
-- `npm run check`: Typecheck, Tests und Build.
+- `npm run generate:catalog`: Katalog unter `public/catalog/` deterministisch neu erzeugen.
+- `npm run check:catalog`: Katalog byteweise auf veraltete Ausgaben prüfen.
+- `npm run check`: Typecheck, Tests, Build und Katalog-Freshness.
 - Ein Linter oder Formatter ist derzeit nicht eingerichtet.
 
 ## Regeln für Agenten
@@ -33,7 +35,8 @@ Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](d
 - `src/main.ts`: DOM-Einstiegspunkt.
 - `src/app.ts`: derzeitige testbare Anwendungsdaten.
 - `src/game/`: Domänenmodell, Spielzustand, Regel-Engine und logischer Solver.
-- `tools/`: vollständiger Solver, Generator und Schwierigkeitsmetriken; Katalogpipeline ab T-5.
+- `tools/`: vollständiger Solver, Generator, Schwierigkeitsmetriken und Katalogpipeline.
+- `public/catalog/`: generiert und versioniert; ausschließlich über `npm run generate:catalog` ändern.
 - `tests/unit/`: Vitest-Tests.
 - `docs/spec.md`: fachliche Anforderungen mit FR-/NFR-IDs.
 - `docs/plan.md`: Tasks T-1 bis T-17 und Entscheidungen D-1 bis D-8.
