@@ -1,0 +1,32 @@
+# Conventions
+
+## Code und Sprache
+
+- TypeScript wird mit `strict`, `noUnusedLocals` und `noUnusedParameters` verwendet.
+- ES Modules und die vorhandene Vite-Struktur sind verbindlich.
+- Einrückung ist zwei Leerzeichen; Strings verwenden einfache Anführungszeichen und Anweisungen enden mit Semikolon.
+- Oberflächentexte sind Deutsch. Technische Begriffe bleiben in ihrer etablierten Form, beispielsweise `Deployments`, `Backend` und `Screenreader`.
+- Fachlogik wird von DOM-Zugriffen getrennt, damit sie mit Vitest in der Node-Umgebung testbar bleibt.
+- Ein Linter oder Formatter ist derzeit nicht eingerichtet. Ein späteres Setup wird gesondert entschieden und dokumentiert.
+
+## Git und Pull Requests
+
+- Der aktuelle Grundlagen- und Dokumentationsstand wird auf `vibe/binairo-spec-fb1a0f` in PR #1 weitergeführt, solange der Nutzer diesen Zielort bestätigt.
+- Commits sind fokussiert und folgen der bisherigen Form, beispielsweise `docs:`, `feat:`, `test:` oder `chore:`.
+- Ausschließlich taskbezogene Dateien werden ausdrücklich per Pfad gestaged. `node_modules/`, `dist/` und andere Build-Artefakte werden nicht committed.
+- Vor jedem Commit werden Status und staged Diff geprüft.
+- PR-Beschreibungen enthalten `Summary` und `Verification`. Ein vorhandenes Template hat Vorrang.
+- Force-Pushes, das Löschen von Branches und Änderungen am Default-Branch sind nicht Teil der normalen Aufgabe.
+
+## Tests und Reviews
+
+- Reine TypeScript-Logik erhält Vitest-Unit-Tests unter `tests/unit/`.
+- Vor dem Abschluss werden die für die Änderung relevanten Tests, `npm run typecheck` und bei Anwendungen oder Konfigurationen `npm run build` ausgeführt.
+- Playwright-End-to-End-Tests werden in T-15 eingerichtet; bis dahin werden zentrale Browser-Abläufe manuell und mit ihrem Ergebnis dokumentiert.
+- Fehler werden anhand der konkreten Ausgabe behoben, nicht durch Raten an Symptomen.
+
+## Dokumentationspflicht
+
+Dokumentation ist Teil jedes Tasks. Ein Task ist erst fertig, wenn seine Änderungen in der README oder in einem verlinkten Dokument unter `docs/` beschrieben sind und betroffene Agent-Regeln aktualisiert wurden.
+
+Am Ende jedes Tasks wird der Nutzer gefragt, ob die Commit-History auf manuelle Änderungen geprüft werden soll und ob diese Änderungen in der Dokumentation reflektiert sind. Fehlende Dokumentationsergänzungen werden vor dem Abschluss nachgezogen.

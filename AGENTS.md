@@ -1,0 +1,50 @@
+# AGENTS.md
+
+## Projektüberblick
+
+Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. Der aktuelle Umsetzungsstand ist T-1: Projekt- und Repo-Grundlagen.
+
+Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](docs/plan.md), die [Conventions](docs/conventions.md) und das [Decision Log](docs/decisions.md). Vor Änderungen sind diese Dokumente sowie die nächstgelegenen vorhandenen Code- und Testmuster zu lesen.
+
+## Stack und Kommandos
+
+- Node.js `>=22.12.0`, npm, TypeScript, Vite und Vitest.
+- Kein UI-Framework und keine externen Laufzeitdienste.
+- `npm run dev`: Dev-Server auf `127.0.0.1:5173`.
+- `npm run build`: Produktions-Build.
+- `npm run preview`: Build auf `127.0.0.1:4173` prüfen.
+- `npm test`: Unit-Tests.
+- `npm run typecheck`: Strikte TypeScript-Prüfung.
+- `npm run check`: Typecheck, Tests und Build.
+- Ein Linter oder Formatter ist derzeit nicht eingerichtet.
+
+## Regeln für Agenten
+
+- Arbeite auf dem vom Nutzer bezeichneten Branch und in dessen vorhandenem PR. Pushe nicht auf `main`.
+- Halte Änderungen klein und im Umfang des freigegebenen Tasks.
+- Neue Abhängigkeiten benötigen eine Grundlage im freigegebenen Plan oder eine ausdrückliche Zustimmung des Nutzers.
+- Deployments, produktive Konfiguration und veröffentlichende Änderungen erfordern vorherige ausdrückliche Zustimmung.
+- Starte Dev- oder Preview-Server nur auf Loopback und beende sie nach dem Smoke-Test.
+- Generierte Dateien niemals manuell bearbeiten. Build-Artefakte und `node_modules/` nicht committen.
+- Stage Dateien ausdrücklich per Pfad und prüfe vor jedem Commit `git status --short` sowie den staged Diff.
+
+## Wichtige Pfade
+
+- `src/main.ts`: DOM-Einstiegspunkt.
+- `src/app.ts`: derzeitige testbare Anwendungsdaten.
+- `src/game/`: für Spiellogik ab T-2 vorgesehen.
+- `tools/`: für Generator und Solver ab T-3 vorgesehen.
+- `tests/unit/`: Vitest-Tests.
+- `docs/spec.md`: fachliche Anforderungen mit FR-/NFR-IDs.
+- `docs/plan.md`: Tasks T-1 bis T-17 und Entscheidungen D-1 bis D-8.
+
+## Dokumentationspflicht
+
+Dokumentation ist Bestandteil jedes Tasks und kein nachgelagerter Schritt. Ein Task ist erst abgeschlossen, wenn seine Änderungen in der Dokumentation reflektiert sind.
+
+- Kurze Dokumentation gehört in die `README.md`.
+- Umfangreichere Dokumentation gehört nach `docs/` und wird von der README verlinkt.
+- Betroffene Regeln in diesem Dokument und in `docs/conventions.md` werden ebenfalls aktualisiert.
+- Vor dem Abschluss wird geprüft, ob Code, Tests und Dokumentation übereinstimmen.
+
+Am Ende jedes Tasks ist der Nutzer zu fragen, ob die Commit-History auf manuelle Änderungen geprüft werden soll und ob diese Änderungen in der Dokumentation reflektiert sind.
