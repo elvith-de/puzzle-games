@@ -24,6 +24,10 @@ export interface LogicalSolutionResult {
   steps: readonly LogicalDeduction[];
 }
 
+export interface LogicalProgressResult extends LogicalSolutionResult {
+  depth: number;
+}
+
 interface LineEntry {
   position: Position;
   value: CellValue;
@@ -345,5 +349,55 @@ export function solveLogically(
     status: isSolved(working, format) ? 'solved' : 'invalid',
     cells: working,
     steps,
+  };
+}
+
+export function solveInRounds(
+  cells: readonly CellValue[],
+  format: GridFormat,
+): LogicalProgressResult {
+  const working = [...cells];
+  const steps: LogicalDeduction[] = [];
+  let depth = 0;
+
+  while (true) {
+    const analysis = analyzeLogicalState(working, format);
+    if (analysis.contradiction) {
+      return { status: 'invalid', cells: working, steps, depth };
+    }
+
+    const basicDeductions = analysis.deductions.filter(
+      (next) => next.technique !== 'cross-elimination',
+    );
+    const availableDeductions =
+      basicDeductions.length > 0 ? basicDeductions : analysis.deductions;
+    const uniqueDeductions = new Map<string, LogicalDeduction>();
+    for (const next of availableDeductions) {
+      const key = `${next.position.row}:${next.position.column}`;
+      if (!uniqueDeductions.has(key)) {
+        uniqueDeductions.set(key, next);
+      }
+    }
+
+    if (uniqueDeductions.size === 0) {
+      break;
+    }
+
+    for (const next of uniqueDeductions.values()) {
+      working[getCellIndex(format, next.position)] = next.symbol;
+      steps.push(next);
+    }
+    depth += 1;
+  }
+
+  if (working.some((value) => value === 'empty')) {
+    return { status: 'stuck', cells: working, steps, depth };
+  }
+
+  return {
+    status: isSolved(working, format) ? 'solved' : 'invalid',
+    cells: working,
+    steps,
+    depth,
   };
 }
