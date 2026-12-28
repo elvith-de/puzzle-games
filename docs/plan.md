@@ -1,6 +1,6 @@
 # Implementierungsplan: Puzzle Games – Binairo (Version 1)
 
-Status: Entwurf zur Review
+Status: Abgenommen
 
 Grundlage: [Spezifikation](spec.md)
 
@@ -57,9 +57,9 @@ docs/
 
 Die finale Struktur darf während der Umsetzung vereinfacht werden, solange die fachliche Trennung und die Anforderungsabdeckung erhalten bleiben.
 
-## 2. Konkretisierungen der offenen Spec-Punkte
+## 2. Verbindliche Konkretisierungen der ursprünglichen Spec-Punkte
 
-Die folgenden Entscheidungen sind Vorschläge dieses Plan-Entwurfs und werden mit der Plan-Freigabe verbindlich.
+Die folgenden Entscheidungen konkretisieren die ursprünglichen offenen Spec-Punkte und sind mit dieser Freigabe verbindlich.
 
 ### D-1: Anzahl-Konflikte (OQ-1)
 

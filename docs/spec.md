@@ -76,42 +76,42 @@ Die Eindeutigkeit wird mit einem vollständigen Solver geprüft. Die logische L�
 
 ### FR-6: Freies Spiel
 
-Spielerinnen und Spieler können im Freien Spiel jedes der 25 Feldformate und jeden der drei Schwierigkeitsgrade auswählen und ein passendes Katalogrätsel starten. Die Auswahl unter den zehn Rätseln einer Kombination ist in OQ-2 offen.
+Spielerinnen und Spieler können im Freien Spiel jedes der 25 Feldformate und jeden der drei Schwierigkeitsgrade auswählen und ein passendes Katalogrätsel starten. Die Auswahl unter den zehn Rätseln einer Kombination ist durch D-2 im [Implementierungsplan](plan.md) verbindlich festgelegt.
 
 ### FR-7: Tagesrätsel
 
 - Das Tagesrätsel ist zur gleichen Zeit für alle Spielerinnen und Spieler gleich.
 - Es wechselt um Mitternacht in der Zeitzone `Europe/Berlin`.
 - Feldformat, Schwierigkeit und Katalogeintrag wechseln täglich und werden deterministisch aus dem Datum in `Europe/Berlin` abgeleitet.
-- Die genaue Abbildungs- und Versionierungsregel ist in OQ-4 offen.
+- Die Abbildungs- und Versionierungsregel ist durch D-4 im [Implementierungsplan](plan.md) verbindlich festgelegt.
 
 ### FR-8: Konflikte
 
 - Eigene Eingaben werden auch dann übernommen, wenn sie einen Regelkonflikt erzeugen; sie werden nicht verhindert.
 - Adjazenz- und Anzahl-Konflikte werden sichtbar markiert.
 - Die Prüfung und Markierung erfolgt jeweils zwei Sekunden nach der letzten Eingabe. Weitere Eingaben innerhalb dieses Zeitraums verschieben die Prüfung.
-- Der fachliche Auslösezeitpunkt für Anzahl-Konflikte ist in OQ-1 offen.
+- Der fachliche Auslösezeitpunkt für Anzahl-Konflikte ist durch D-1 im [Implementierungsplan](plan.md) verbindlich festgelegt.
 
 ### FR-9: Zurücknehmen und Neustart
 
 - Spielerinnen und Spieler können den letzten eigenen Zug zurücknehmen.
 - Sie können das aktuelle Rätsel auf seinen Ausgangszustand zurücksetzen.
-- Der genaue Umgang mit Historie, Hinweise-Zähler und Timer dabei wird im Implementierungsplan festgelegt.
+- Der Umgang mit Historie, Hinweise-Zähler und Timer ist durch D-6 im [Implementierungsplan](plan.md) verbindlich festgelegt.
 
 ### FR-10: Hinweise
 
 - Es gibt unbegrenzt viele Hinweise.
 - Die Anzahl verwendeter Hinweise wird pro Rätsel mitgezählt.
 - Ein Hinweis zeigt einen logisch erzwungenen nächsten Zug, ohne die restliche Lösung zu verraten.
-- Die genaue Darstellung des Hinweises ist in OQ-5 offen.
+- Die Darstellung des Hinweises ist durch D-5 im [Implementierungsplan](plan.md) verbindlich festgelegt.
 
 ### FR-11: Timer und Zugzähler
 
-Während des Spiels werden die benötigte Zeit und die Anzahl eigener Einträge angezeigt. Beim Abschluss werden außerdem die verwendete Hinweise-Anzahl ausgewertet. Details zu Pausieren und Persistieren des Timers werden im Implementierungsplan festgelegt.
+Während des Spiels werden die benötigte Zeit und die Anzahl eigener Einträge angezeigt. Beim Abschluss werden außerdem die verwendete Hinweise-Anzahl ausgewertet. Details zu Pausieren und Persistieren des Timers sind durch D-6 im [Implementierungsplan](plan.md) verbindlich festgelegt.
 
 ### FR-12: Lokaler Fortschritt
 
-Einstellungen und begonnene Rätsel werden lokal mit IndexedDB gespeichert und können auf demselben Gerät fortgesetzt werden. Das genaue Schema und der vollständige Speicherumfang sind in OQ-6 offen.
+Einstellungen und begonnene Rätsel werden lokal mit IndexedDB gespeichert und können auf demselben Gerät fortgesetzt werden. Schema und Speicherumfang sind durch D-6 im [Implementierungsplan](plan.md) verbindlich festgelegt.
 
 ### FR-13: Lösungsabschluss
 
@@ -122,7 +122,7 @@ Sobald das Feld vollständig und regelkonform gefüllt ist, zeigt die Anwendung:
 - die Zahl eigener Einträge,
 - die Zahl verwendeter Hinweise.
 
-Die konkrete Animation ist in OQ-7 offen.
+Die konkrete Animation ist durch D-7 im [Implementierungsplan](plan.md) verbindlich festgelegt.
 
 ### FR-14: Darstellung und Sprache
 
@@ -145,7 +145,7 @@ Die Anwendung wird als statische TypeScript-Anwendung mit Vite und ohne UI-Frame
 - IndexedDB sowie Einstellungen und Farbschema.
 - Build-Zeit-Werkzeuge für Generator und Solver.
 
-Die konkrete Modul- und Dateistruktur wird im Implementierungsplan festgelegt.
+Die konkrete Modul- und Dateistruktur ist im [Implementierungsplan](plan.md) festgelegt.
 
 ### 4.2 Generator und Solver
 
@@ -156,8 +156,8 @@ Generator und Solver laufen in Version 1 vor dem Deployment, nicht im Browser de
 - Die Website liest den Rätselkatalog aus statischen JSON-Dateien.
 - Es gibt keine Backend-API.
 - IndexedDB hält Einstellungen und lokale Spielfortschritte.
-- Puzzle-Metadaten enthalten mindestens ID, Zeilenzahl, Spaltenzahl, Schwierigkeit und Anfangsbelegung. Ob und wie Lösungs- oder Hinweisdaten mitgeliefert werden, wird in OQ-8 entschieden.
-- Die konkrete JSON- und IndexedDB-Struktur wird im Implementierungsplan spezifiziert.
+- Puzzle-Metadaten enthalten mindestens ID, Zeilenzahl, Spaltenzahl, Schwierigkeit und Anfangsbelegung. Der Umgang mit Lösungs- oder Hinweisdaten ist durch D-8 im [Implementierungsplan](plan.md) verbindlich festgelegt.
+- Die konkrete JSON- und IndexedDB-Struktur ist im [Implementierungsplan](plan.md) sowie durch D-6 und D-8 festgelegt.
 
 ### 4.4 Deployment
 
@@ -197,38 +197,40 @@ Spielregeln, Eindeutigkeitsprüfung, logische Lösbarkeit, Katalogvalidierung un
 
 ### NFR-6: Erweiterbarkeit
 
-Die langfristige Erweiterbarkeit um weitere Puzzle Games ist Projektziel. Konkrete Modulgrenzen werden im Implementierungsplan festgelegt, ohne weitere Spiele in Version 1 vorzuziehen.
+Die langfristige Erweiterbarkeit um weitere Puzzle Games ist Projektziel. Konkrete Modulgrenzen sind im [Implementierungsplan](plan.md) festgelegt, ohne weitere Spiele in Version 1 vorzuziehen.
 
-## 7. Offene Fragen und noch zu konkretisierende Entscheidungen
+## 7. Konkretisierung der ursprünglichen offenen Fragen
+
+Alle ursprünglich offenen Punkte sind mit der Freigabe des [Implementierungsplans](plan.md) verbindlich entschieden. Die OQ-IDs bleiben als Verweis erhalten.
 
 ### OQ-1: Auslöser für Anzahl-Konflikte
 
-Noch offen ist, ob ein Anzahl-Konflikt gezeigt wird, sobald ein Ausgleich mit den verbleibenden leeren Feldern unmöglich wird, oder erst wenn eine Zeile/Spalte vollständig gefüllt ist. Die zwei Sekunden Verzögerung nach der letzten Eingabe ist für beide Varianten festgelegt.
+D-1 legt fest, dass ein Anzahl-Konflikt angezeigt wird, sobald ein Ausgleich unmöglich ist. Die Verzögerung nach der letzten Eingabe bleibt durch FR-8 geregelt.
 
 ### OQ-2: Auswahl im Freien Spiel
 
-Noch offen ist, wie aus den zehn Rätseln einer Format-/Schwierigkeitskombination ausgewählt wird: zufällig, der Reihe nach oder durch eine ausdrückliche Rätselauswahl.
+D-2 legt eine zufällige Auswahl unter den zehn passenden Rätseln ohne direkte Wiederholung des zuletzt gespielten Rätsels fest.
 
 ### OQ-3: Lösungstechniken und Schwierigkeit
 
-Der konkrete Katalog der Basis- und fortgeschrittenen Techniken sowie ihre Zuordnung zu `leicht`, `mittel` und `schwer` müssen noch festgelegt werden.
+D-3 definiert die Technikklassen und Schwierigkeitsrichtungen. T-4 kalibriert die messbaren Schwellen und dokumentiert sie in `docs/decisions.md`.
 
 ### OQ-4: Tagesrätsel-Abbildung
 
-Der konkrete datumsbasierte Algorithmus, die Behandlung des Kalenders und die Katalogversionierung müssen so festgelegt werden, dass alle Clients dauerhaft dasselbe Tagesrätsel erhalten.
+D-4 legt Epoch, Berliner Kalenderdatum, Format- und Schwierigkeitsindizes, die FNV-1a-Auswahl sowie Versionierung und Migration verbindlich fest.
 
 ### OQ-5: Hinweisdarstellung
 
-Noch offen ist, ob ein Hinweis Feld und Symbol markiert, eine textuelle Erklärung liefert oder beides kombiniert.
+D-5 legt die Markierung von Zielfeld und Symbol sowie eine deutsche Erklärung ohne automatische Eingabe fest.
 
 ### OQ-6: IndexedDB-Umfang
 
-Schema, Versionierung und der genaue Umfang gespeicherter Daten – insbesondere Historie, Timerstand, Tagesrätsel und Einstellungen – müssen noch festgelegt werden.
+D-6 legt Schema-Version, Object Stores, Speicherumfang, Historie und Timerverhalten verbindlich fest.
 
 ### OQ-7: Feieranimation
 
-Art, Dauer und eine reduzierte Darstellung für Nutzerinnen und Nutzer mit verminderter Bewegung sind noch festzulegen.
+D-7 legt eine kurze CSS-Animation und eine vollständige Alternative bei reduzierter Bewegung fest.
 
 ### OQ-8: Lösungs- und Hinweisdaten
 
-Es ist noch zu entscheiden, ob Lösungen oder Hinweisinformationen Teil der statischen JSON-Daten sind oder zur Laufzeit aus den Rätseldaten abgeleitet werden.
+D-8 schließt vollständige Lösungen aus den öffentlichen JSON-Daten aus und legt die Verwendung des logischen Solvers zur Laufzeit für Hinweise fest.
