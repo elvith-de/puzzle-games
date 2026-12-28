@@ -6,6 +6,6 @@ export interface AppInfo {
 export function getAppInfo(): AppInfo {
   return {
     title: 'Puzzle Games',
-    status: 'Binairo-Spielwiese',
+    status: 'Binairo – Freies Spiel',
   };
 }

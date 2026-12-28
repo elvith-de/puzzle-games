@@ -88,7 +88,9 @@ h1 {
 }
 
 .theme-toggle,
-.format-select {
+.format-select,
+.difficulty-select,
+.start-button {
   min-height: 2.75rem;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
@@ -96,13 +98,20 @@ h1 {
   background: var(--button-background);
 }
 
-.theme-toggle {
+.theme-toggle,
+.start-button {
   padding: 0.65rem 1rem;
   cursor: pointer;
 }
 
-.theme-toggle:hover {
+.theme-toggle:hover,
+.start-button:hover:not(:disabled) {
   background: var(--given-background);
+}
+
+.start-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 .controls {
@@ -117,7 +126,8 @@ h1 {
   font-weight: 650;
 }
 
-.format-select {
+.format-select,
+.difficulty-select {
   max-width: 100%;
   padding: 0.55rem 0.75rem;
 }
@@ -211,6 +221,12 @@ h1 {
   font-weight: 650;
 }
 
+.game-status[data-kind='error'],
+.game-status[data-kind='empty'] {
+  color: var(--conflict);
+  font-weight: 650;
+}
+
 .game-status[data-kind='complete'] {
   color: var(--success);
   font-weight: 750;
@@ -261,7 +277,9 @@ h1 {
     align-items: stretch;
   }
 
-  .format-select {
+  .format-select,
+  .difficulty-select,
+  .start-button {
     width: 100%;
   }
 }

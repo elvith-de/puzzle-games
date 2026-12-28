@@ -1,3 +1,4 @@
+import { getGroupStem, getPuzzleId } from './catalog';
 import { fnv1a } from './fnv1a';
 import { getGridFormats } from './rules';
 import type { Difficulty, GridFormat } from './types';
@@ -65,12 +66,6 @@ function parseUtcCalendarDate(value: string): Date {
   return date;
 }
 
-function getGroupStem(format: GridFormat, difficulty: Difficulty): string {
-  const rows = String(format.rows).padStart(2, '0');
-  const columns = String(format.columns).padStart(2, '0');
-  return `r${rows}-c${columns}-${difficulty}`;
-}
-
 export function getBerlinCalendarDate(instant: Date): string {
   if (Number.isNaN(instant.getTime())) {
     throw new RangeError('Ungültiger Zeitpunkt.');
@@ -114,7 +109,7 @@ export function getDailySelectionForDate(date: string): DailySelection {
     format: { rows: format.rows, columns: format.columns },
     difficulty,
     puzzleIndex,
-    puzzleId: `${stem}-${String(puzzleIndex).padStart(2, '0')}`,
+    puzzleId: getPuzzleId(stem, puzzleIndex),
     groupFile: `${stem}.json`,
   };
 }
