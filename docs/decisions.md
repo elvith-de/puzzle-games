@@ -206,3 +206,27 @@ Ein neuer Hinweis ersetzt den vorherigen Marker vollständig. Eigene Eingaben, U
 Der Übergang zu einem ungelösten Spiel sowie Reset und Destroy blenden das Span aus; ein erneuter Abschluss zeigt es erneut. Bei `prefers-reduced-motion: reduce` wird `animation: none` gesetzt; das statische Symbol und die vollständige textliche Auswertung bleiben ohne Bewegung nutzbar. DOM-Tests prüfen Statistik und Sichtbarkeit, Stylesheet-Tests Dauer und Reduced-Motion-Regel. Die visuelle Browser-Matrix bleibt T-15 vorbehalten.
 
 **Begründung:** Die Auswertung ist unabhängig von der Animation vollständig und screenreadertauglich. Die reduzierte Bewegungsvariante entfernt nur die Bewegung, nicht die Information oder die Rückmeldung des Abschlusses.
+
+## T12-1: Eigenständiger Daily-Modus und exakte Katalog-ID
+
+**Entscheidung:** `main.ts` bietet einen Moduswähler für `Freies Spiel` und `Tagesrätsel`. Im Daily-Modus werden Format-, Schwierigkeits- und Start-Auswahl ausgeblendet; ein Daily-Panel zeigt Berliner Datum, Format und Schwierigkeit. Beide Modi verwenden denselben Katalog-Loader und dieselben Sitzungscontrols. Beim Moduswechsel wird der aktive Controller zerstört, sodass Listener, Timer und späte Responses nicht in den anderen Modus wirken.
+
+`createDailyGameController` bestimmt die Selection aus dem injizierten absoluten Zeitpunkt, lädt deren Gruppe und sucht explizit nach `selection.puzzleId`. Eine fehlende ID erzeugt eine deutsche `CatalogEmptyError`-Meldung. Request-IDs verwerfen Antworten nach Destroy oder einem neueren Start. Der Spiel-Controller erhält über `onComplete` einen Callback für den Daily-Abschluss.
+
+**Begründung:** Die Oberfläche startet das Tagesrätsel ohne zusätzliche Auswahl und verhindert, dass eine andere Gruppe oder eine zufällige Puzzle-ID angezeigt wird. Die vorhandene Free-Game-Logik bleibt unverändert wiederverwendbar.
+
+## T12-2: DST-sicherer Mitternachtswechsel
+
+**Entscheidung:** `getNextBerlinMidnight` bestimmt das nächste Berliner Kalenderdatum und bildet dessen Mitternacht über iterativ bestimmte `Intl`-Offsetdaten auf einen UTC-Zeitpunkt ab. Das Ergebnis wird gegen das Berliner Kalenderdatum validiert. `getMillisecondsUntilNextBerlinDay` liefert den positiven Abstand für den Scheduler.
+
+Der Daily-Controller plant den nächsten Wechsel bereits vor dem Katalog-Laden. Dadurch invalidiert ein Mitternachts-Reload eine noch laufende alte Ladung über die Request-ID, statt einen veralteten Vortag anzuzeigen. Nach jedem Reload wird die nächste Mitternacht neu berechnet; 23- und 25-Stunden-Tage werden dadurch nicht mit festen 24-Stunden-Intervallen angenähert.
+
+**Begründung:** Lokale Zeitzonen des Browsers beeinflussen weder ID noch Wechselzeitpunkt. Die Kalender- und Offsetberechnung berücksichtigt DST, und die frühe Timer-Registrierung schließt die Lücke zwischen Mitternacht und langsamen Netzwerkantworten.
+
+## T12-3: Abschlussmerker nur für die aktuelle Sitzung
+
+**Entscheidung:** `main.ts` besitzt ein geteiltes `Set<string>` für abgeschlossene Berliner Kalenderdaten. Der Abschluss-Callback trägt das Datum ein; das Daily-Panel zeigt `Heute bereits gelöst ✓` beziehungsweise `Noch nicht gelöst` und setzt zusätzlich `data-completed`. Beim Moduswechsel bleibt die Menge erhalten, ein neuer Daily-Controller liest sie beim Start aus. Ein neuer Tag beginnt ohne Markierung.
+
+Der Moduswechsel startet das Rätsel erneut und übernimmt keinen Spielfortschritt. Ein bereits gelöstes Tagesrätsel darf zur Übung erneut gespielt werden, während das Abschlussmerkmal sichtbar bleibt. IndexedDB, Historie, Timer und dauerhafter Abschlussstatus folgen in T-13.
+
+**Begründung:** Die Anforderung nach einem sichtbaren Abschluss ist bereits vor der Persistenz erfüllbar, ohne einen unvollständigen Speicherstand vorzutäuschen. Tests decken Controller-Wechsel, Tageswechsel, alle 365 realen Daily-IDs aus 2026, Zeitzonen, DST und Mitternachts-Reloads ab.

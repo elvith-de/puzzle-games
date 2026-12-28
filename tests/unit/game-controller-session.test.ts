@@ -24,7 +24,7 @@ function createPuzzle(initialCells: readonly CellValue[]): Puzzle {
   };
 }
 
-function setup(puzzle: Puzzle): {
+function setup(puzzle: Puzzle, onComplete?: () => void): {
   controller: GameController;
   container: FakeElement;
   status: FakeElement;
@@ -73,6 +73,7 @@ function setup(puzzle: Puzzle): {
     container: container as unknown as HTMLElement,
     status: status as unknown as HTMLElement,
     puzzle,
+    onComplete,
     controls,
     now: () => Date.now(),
     visibilityTarget: visibility as unknown as Document,
@@ -405,8 +406,10 @@ describe('Game-Controller mit Sitzungskontrolle', () => {
   it('zeigt Abschlussstatistik und Animation und beendet die Animation bei weiterem Spiel', () => {
     const initialCells = createSolvedCells({ rows: 6, columns: 6 });
     initialCells[0] = 'empty';
+    const onComplete = vi.fn();
     const { controller, container, status, hintButton, celebration } = setup(
       createPuzzle(initialCells),
+      onComplete,
     );
     vi.advanceTimersByTime(2000);
     hintButton.dispatch('click');
@@ -415,6 +418,7 @@ describe('Game-Controller mit Sitzungskontrolle', () => {
     getCells(container)[0].dispatch('click');
 
     expect(status.textContent).toBe('Gelöst! Zeit: 00:02, Züge: 1, Hinweise: 1.');
+    expect(onComplete).toHaveBeenCalledTimes(1);
     expect(celebration.hidden).toBe(false);
     expect(hintButton.disabled).toBe(true);
     expect(getCells(container)[0].dataset.hint).toBeUndefined();
@@ -422,6 +426,7 @@ describe('Game-Controller mit Sitzungskontrolle', () => {
     getCells(container)[0].dispatch('click');
     expect(celebration.hidden).toBe(true);
     expect(hintButton.disabled).toBe(false);
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
   it('stoppt den Timer beim Abschluss und setzt ihn nach Undo fort', () => {

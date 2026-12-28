@@ -41,6 +41,7 @@ export interface GameControllerOptions {
   status: HTMLElement;
   puzzle: Puzzle;
   controls?: GameControllerControls;
+  onComplete?: () => void;
   now?: () => number;
   setTimeout?: (handler: () => void, delay: number) => unknown;
   clearTimeout?: (handle: unknown) => void;
@@ -192,6 +193,7 @@ export function createGameController(options: GameControllerOptions): GameContro
     if (controls) {
       controls.celebration.hidden = false;
     }
+    options.onComplete?.();
   }
 
   function renderConflictCheck(): void {

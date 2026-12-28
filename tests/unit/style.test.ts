@@ -31,6 +31,12 @@ describe('Stylesheet', () => {
     expect(hiddenRule).toContain('display: none');
   });
 
+  it('blendet inaktive Modusbereiche vollständig aus', () => {
+    expect(styles).toContain('.controls[hidden]');
+    expect(styles).toContain('.daily-panel[hidden]');
+    expect(styles).toContain('.mode-select');
+  });
+
   it('begrenzt die Feieranimation und schaltet sie bei reduzierter Bewegung ab', () => {
     expect(styles).toContain('animation: celebration 1.2s ease-out both');
     expect(styles).toContain('@keyframes celebration');

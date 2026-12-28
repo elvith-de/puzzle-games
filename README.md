@@ -16,7 +16,8 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 - T-9 ist umgesetzt: Das Freie Spiel lädt und validiert alle 75 Kataloggruppen, wählt deterministisch testbar ohne direkte Wiederholung und meldet Lade-, Leer- und Fehlerzustände auf Deutsch.
 - T-10 ist umgesetzt: Das Freie Spiel bietet wiederholbares Undo, Reset, Zugzählung und eine aktive Spielzeit, die bei ausgeblendeter oder verlassener Seite pausiert. Schnelle Mehrfachklicks auf dasselbe Feld mit höchstens 500 ms Abstand zählen als ein Zug und gemeinsamer Undo-Schritt. Der Reset erfordert eine Inline-Bestätigung mit Abbruchmöglichkeit.
 - T-11 ist umgesetzt: Unbegrenzte logische Hinweise markieren Ziel und Symbol ohne automatisches Ausfüllen, jeder Abruf wird gezählt, und der Abschluss zeigt Zeit, Züge und Hinweise mit einer Reduced-Motion-fähigen CSS-Animation.
-- Als Nächstes ist T-12 mit der Tagesrätsel-Oberfläche vorgesehen.
+- T-12 ist umgesetzt: Ein eigener Tagesrätsel-Modus lädt die datumsabhängige ID ohne Format- oder Schwierigkeitsauswahl, wechselt DST-sicher um Berliner Mitternacht und hält abgeschlossene Daten sitzungsintern sichtbar.
+- Als Nächstes ist T-13 mit IndexedDB und Wiederaufnahme vorgesehen.
 
 ## Technik
 
@@ -70,12 +71,13 @@ src/game/catalog.ts     Gemeinsame Katalogverträge und stabile IDs
 src/game/catalog-loader.ts Katalog-Laden und Promise-Caching
 src/game/catalog-validation.ts Runtime-Prüfung der JSON-Daten
 src/game/random-selection.ts Deterministisch testbare Rätselauswahl
-src/game/daily.ts       Berliner Datum und deterministische Daily-Auswahl
+src/game/daily.ts       Berliner Datum, Daily-Auswahl und Mitternachtsplanung
 src/game/fnv1a.ts       Gemeinsame 32-Bit-FNV-1a-Hash-Funktion
 src/ui/grid.ts          Format- und Zell-View-Models
 src/ui/grid-dom.ts      DOM-Raster und ARIA-Attribute
 src/ui/game-controller.ts Eingaben, Hinweise, Sitzungskontrolle, Debounce und Abschluss
 src/ui/hint-marker.ts   Hint-Marker, Symbolanzeige und ARIA-Labels
+src/ui/daily-game.ts    Daily-Ladevorgang, Abschlussmerker und Mitternachts-Reload
 src/ui/free-game.ts     Katalogstart, Auswahl und asynchrone Zustände
 src/ui/theme.ts         Theme-Zustandsmaschine
 src/ui/theme-dom.ts     DOM-Theme-Controller

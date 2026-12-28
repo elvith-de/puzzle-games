@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   getBerlinCalendarDate,
+  getMillisecondsUntilNextBerlinDay,
+  getNextBerlinMidnight,
   getDailySelection,
   getDailySelectionForDate,
 } from '../../src/game/daily';
@@ -141,6 +143,37 @@ describe('Daily-Auswahl', () => {
       expect(midnightHours).toBe(hours);
     },
   );
+
+  it('berechnet die nächste Berliner Mitternacht im Winter', () => {
+    const instant = new Date('2026-01-15T12:00:00Z');
+
+    expect(getNextBerlinMidnight(instant).toISOString()).toBe('2026-01-15T23:00:00.000Z');
+    expect(getMillisecondsUntilNextBerlinDay(instant)).toBe(11 * 60 * 60 * 1000);
+  });
+
+  it.each([
+    {
+      name: 'Frühling',
+      instant: '2026-03-29T12:00:00Z',
+      nextMidnight: '2026-03-29T22:00:00.000Z',
+      hours: 10,
+    },
+    {
+      name: 'Herbst',
+      instant: '2026-10-25T12:00:00Z',
+      nextMidnight: '2026-10-25T23:00:00.000Z',
+      hours: 11,
+    },
+  ])('berechnet die nächste Mitternacht über den DST-Wechsel im $name', ({
+    instant,
+    nextMidnight,
+    hours,
+  }) => {
+    const current = new Date(instant);
+
+    expect(getNextBerlinMidnight(current).toISOString()).toBe(nextMidnight);
+    expect(getMillisecondsUntilNextBerlinDay(current)).toBe(hours * 60 * 60 * 1000);
+  });
 
   it('weist ungültige Kalenderdaten und Zeitpunkte zurück', () => {
     expect(() => getDailySelectionForDate('2026-02-30')).toThrow(RangeError);
