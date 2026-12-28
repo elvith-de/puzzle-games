@@ -74,3 +74,19 @@ Die fachlichen Entscheidungen D-1 bis D-8 sind verbindlich im [Implementierungsp
 **Entscheidung:** Vollständige Lösungsraster werden zeilenweise aus Mustern mit gleicher Symbolanzahl und höchstens zwei gleichen Nachbarn aufgebaut. Die Zufallsauswahl prüft dieselbe Adjazenzregel vertikal sowie Spaltenzahlen und verbleibende Ergänzungsmöglichkeiten. Nach höchstens 5.000 Platzierungen wird der Attempt verlassen und deterministisch mit dem nächsten Seed fortgesetzt.
 
 **Begründung:** Die vorherige unbegrenzte zellweise Rückverfolgung konnte bei einzelnen gültigen Seeds sehr lange laufen. Die begrenzte Konstruktion hält die Produktion aller 750 Rätsel planbar; ein Regressionstest deckt die zuvor problematische 10×14-Gruppe ab.
+
+## T6-1: Kanonische Daily-Abbildung
+
+**Entscheidung:** `src/game/daily.ts` verwendet Algorithmusversion 1 und die Epoch `2026-01-01`. Die Formatreihenfolge entspricht `getGridFormats`: Zeilen durchlaufen `[6, 8, 10, 12, 14]` außen, Spalten dieselbe Reihe innen; die Schwierigkeiten folgen `leicht`, `mittel`, `schwer`. Der Tagesindex zählt Kalendertage seit der Epoch; vor der Epoch wird mathematisch positives Modulo verwendet. Formatindex ist `Tagesindex mod 25`, Schwierigkeitsindex `Tagesindex mod 3`.
+
+Die FNV-1a-Eingabe ist exakt `v1|YYYY-MM-DD|<rows>x<columns>|<difficulty>`, beispielsweise `v1|2026-01-01|6x6|leicht`. `src/game/fnv1a.ts` hasht die UTF-8-Bytes mit 32 Bit; `Hash mod 10` bestimmt den Rätselindex. ID und `groupFile` folgen dem Katalogformat. Dieselbe Hash-Implementierung wird auch vom Generator verwendet.
+
+**Begründung:** Die Abbildung ist vollständig dokumentiert und auch vor der Epoch definiert. Die gemeinsame Hash-Funktion verändert keine bisherigen Katalogzuordnungen.
+
+## T6-2: Berliner Kalenderdaten und Versionierung
+
+**Entscheidung:** Das Berliner Datum wird mit `Intl.DateTimeFormat.formatToParts`, `Europe/Berlin`, gregorianischem Kalender und lateinischen Ziffern bestimmt. Für den Tagesindex werden validierte Kalenderdaten als UTC-Mitternachte subtrahiert, niemals lokale Mitternachtsabstände mit festen Zeitzonen-Offsets. Ungültige Daten und Zeitpunkte werden mit `RangeError` abgelehnt. Die Auswahl liefert neben der ID auch `groupFile` für das spätere Laden.
+
+Algorithmusversion ist Bestandteil von Hash und Auswahlresultat. Änderungen an der Abbildung erfordern eine neue Version und einen dokumentierten Migrationsfall, damit veröffentlichte Datumszuordnungen nicht stillschweigend wechseln.
+
+**Begründung:** Gleiche Zeitpunkte liefern in allen lokalen Zeitzonen dieselbe ID. Berliner Mitternacht und DST-Wechseln mit 23 oder 25 Stunden werden über Kalenderdaten statt über feste Millisekunden-Offsets abgebildet.

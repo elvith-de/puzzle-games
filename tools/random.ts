@@ -1,16 +1,9 @@
+import { fnv1a } from '../src/game/fnv1a';
+
 export type SeededRandom = () => number;
 
-function hashSeed(seed: string): number {
-  let hash = 2166136261;
-  for (const byte of new TextEncoder().encode(seed)) {
-    hash ^= byte;
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
-}
-
 export function createSeededRandom(seed: string): SeededRandom {
-  let state = hashSeed(seed);
+  let state = fnv1a(seed);
 
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
