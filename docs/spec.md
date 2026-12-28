@@ -94,8 +94,9 @@ Spielerinnen und Spieler können im Freien Spiel jedes der 25 Feldformate und je
 
 ### FR-9: Zurücknehmen und Neustart
 
-- Spielerinnen und Spieler können den letzten eigenen Zug zurücknehmen.
+- Spielerinnen und Spieler können die letzte Eingabegruppe nach D-6 zurücknehmen.
 - Sie können das aktuelle Rätsel auf seinen Ausgangszustand zurücksetzen.
+- Das Zurücksetzen erfordert eine vorherige ausdrückliche Bestätigung; ein Abbruch lässt den Spielstand unverändert.
 - Der Umgang mit Historie, Hinweise-Zähler und Timer ist durch D-6 im [Implementierungsplan](plan.md) verbindlich festgelegt.
 
 ### FR-10: Hinweise
@@ -107,7 +108,7 @@ Spielerinnen und Spieler können im Freien Spiel jedes der 25 Feldformate und je
 
 ### FR-11: Timer und Zugzähler
 
-Während des Spiels werden die benötigte Zeit und die Anzahl eigener Einträge angezeigt. Beim Abschluss werden außerdem die verwendete Hinweise-Anzahl ausgewertet. Details zu Pausieren und Persistieren des Timers sind durch D-6 im [Implementierungsplan](plan.md) verbindlich festgelegt.
+Während des Spiels werden die benötigte Zeit und die Zugzahl nach D-6 angezeigt. Beim Abschluss werden außerdem die verwendete Hinweise-Anzahl ausgewertet. Details zu Pausieren und Persistieren des Timers sind durch D-6 im [Implementierungsplan](plan.md) verbindlich festgelegt.
 
 ### FR-12: Lokaler Fortschritt
 

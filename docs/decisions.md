@@ -115,7 +115,7 @@ Vitest verarbeitet CSS für Raw-Import-Tests. DOM-Tests verwenden kleine lokale 
 
 ## T8-2: Debounce, Konfliktmarkierung und Abschluss
 
-**Entscheidung:** Jede eigene Eingabe löscht alte Konfliktmarkierungen, zeigt einen Pending-Status und startet einen Timer über 2.000 ms neu. Vorgaben starten keinen Timer. Adjazenzkonflikte markieren alle Positionen der betroffenen Gruppe; Anzahl-Konflikte markieren nur Zellen mit dem überzähligen Symbol in der betroffenen Zeile oder Spalte. Attribute und `aria-description` werden an vorhandenen Buttons aktualisiert, damit der Fokus erhalten bleibt. Eine Live-Statusregion kündigt Konflikte an.
+**Entscheidung:** Jede eigene Eingabe löscht alte Konfliktmarkierungen, zeigt einen Pending-Status und startet einen Timer über 2.000 ms neu. Vorgaben starten keinen Konflikt-Timer. Adjazenzkonflikte markieren alle Positionen der betroffenen Gruppe; Anzahl-Konflikte markieren nur Zellen mit dem überzähligen Symbol in der betroffenen Zeile oder Spalte. Attribute und `aria-description` werden an vorhandenen Buttons aktualisiert, damit der Fokus erhalten bleibt. Eine Live-Statusregion kündigt Konflikte an.
 
 Ein vollständiger regelkonformer Stand zeigt sofort die Abschlussmeldung, bricht ausstehende Timer ab und startet keinen neuen Konflikt-Timer. Konflikt- und Abschlussfarben werden durch Outline beziehungsweise Ausrufezeichen ergänzt. Timer, Zugzähler, Hinweise-Zähler, Statistiken und Feieranimation folgen in T-10 und T-11.
 
@@ -144,3 +144,47 @@ Ein Integrationstest lädt über den neuen Loader alle 75 echten Gruppen und pr�
 Eine Auswahländerung beendet das angezeigte Spiel und invalidiert über eine Request-ID alle noch laufenden Ladungen. Späte Antworten oder Fehler veralteter Requests verändern DOM und Status nicht mehr. `destroy()` entfernt Listener, Spiel-DOM und Status und verhindert auch nachträglich abgeschlossene Ladungen. Die vorhandenen DOM-Test-Doubles decken diese Abläufe ab; visuelle Browser-Tests bleiben T-15 vorbehalten.
 
 **Begründung:** Die Request-Invalidierung verhindert Rennen zwischen schnellen Auswahländerungen und langsamen Katalogantworten. Die feste Reihenfolge beim Start erhält die Lademeldung, und der vollständige Abbau vermeidet veraltete Timer, Eingaben und Statusanzeigen.
+
+## T10-1: Unveränderliche Historie, Undo und Reset
+
+**Entscheidung:** `GameState` enthält zusätzlich eine Historie von Eingabegruppen mit Zellindex, erstem vorherigem und letztem nächstem Wert sowie `moveCount` und `hintCount`. `playCell` beginnt standardmäßig einen neuen Eintrag und erhöht die Zugzahl um eins. Mit `groupWithPrevious` und demselben Zellindex wird stattdessen nur der Endwert des letzten Eintrags unveränderlich aktualisiert; Ausgangswert und Zugzahl bleiben erhalten. Vorgaben liefern weiterhin denselben Zustandsverweis. `undoLastMove` entfernt genau eine Eingabegruppe, stellt deren Ausgangswert wieder her und verringert die Zugzahl um eins. Wiederholtes Undo ist möglich; ohne Historie bleibt der Zustandsverweis unverändert.
+
+`resetGameState` erzeugt aus demselben Puzzle einen frischen Zustand und setzt damit Feld, Historie, Züge und Hinweise zurück. Undo erhält den Hinweise-Zähler und verändert den bereits verstrichenen Zeitwert nicht. Historie und Zähler sind damit bereits in der Form für die geplante IndexedDB-Persistenz in T-13 verfügbar.
+
+**Begründung:** Die unveränderlichen Übergänge halten vorige Zustände für Tests und eine spätere Wiederaufnahme intakt. Die Trennung von Historie und Timer verhindert, dass Undo die aktive Spielzeit versehentlich zurücksetzt.
+
+## T10-2: Sichtbare aktive Spielzeit
+
+**Entscheidung:** `createActiveTimer` verwaltet verstrichene Millisekunden und einen optionalen Startzeitpunkt mit injizierbarer Uhr. `start()` ist idempotent, `pause()` addiert das laufende Intervall, und `reset()` setzt auf null, ohne den bisherigen Laufend- oder Pausiert-Zustand zu wechseln. Der Controller startet die Zeit mit der sichtbaren Bereitstellung eines ungelösten Rätsels; Katalog-Ladezeiten zählen nicht. Abschluss, `destroy()`, `visibilitychange` auf `hidden` und `pagehide` pausieren. Sichtbarkeit beziehungsweise `pageshow` setzt ein ungelöstes Spiel fort.
+
+Reset setzt die Zeit auf null und lässt sie bei sichtbarem aktivem Spiel ab null weiterlaufen. Undo verändert den bisherigen Zeitwert nicht; nur ein durch Undo neu entstehender oder entfallender Abschluss stoppt beziehungsweise startet das weitere Zählen. Die Anzeige wird nur mit vorhandenen Controls und nur während des Laufens einmal pro Sekunde aktualisiert. Sie verwendet `MM:SS`, ab einer Stunde `H:MM:SS`, und ist mit `aria-live='off'` nicht fortlaufend ansageaktiv. Sämtliche Intervalle und Visibility-/Page-Listener werden beim Destroy entfernt.
+
+**Begründung:** Die Zeitmessung basiert auf Zeitstempeln statt auf der Zahl der Intervall-Callbacks und verliert daher keine Zeit durch verzögerte Callbacks. Die expliziten Visibility- und Page-Übergänge entsprechen D-6; das dauerhafte Speichern beim Verlassen bleibt T-13 vorbehalten.
+
+## T10-3: Sitzungscontrols im Freien Spiel
+
+**Entscheidung:** `main.ts` ergänzt eine responsive Gruppe mit Zeit, Zugzahl sowie den Buttons `Zug zurücknehmen` und `Zurücksetzen`. Der Free-Game-Controller reicht diese Controls an jeden neuen Game-Controller weiter. Undo startet wie eine Feldänderung die verzögerte Konfliktprüfung neu; ein bestätigter Reset bricht sie ab und zeigt den Ausgangszustand. Beim Destroy werden die Anzeigen auf null gesetzt und beide Buttons deaktiviert, damit Lade- und Auswahlzustände keine veralteten Sitzungsdaten zeigen.
+
+**Begründung:** Die vorhandenen Controller-Grenzen bleiben erhalten, und alle neuen Abläufe sind mit DOM-Doubles sowie Fake-Timern prüfbar. Visuelle Browser-Tests bleiben T-15 vorbehalten.
+
+## T10-4: Abschlussrahmen ohne Scroll-Clipping
+
+**Entscheidung:** `.grid-scroll` erhält mit `padding: 0.5rem` rundum genug Platz für den Abschlussrahmen aus 3 px Outline-Stärke und 4 px Outline-Abstand. Der bisherige obere Abstand von 0.25 rem reichte nicht aus, sodass der Scrollcontainer die obere Rahmenlinie abschnitt. Ein Stylesheet-Regressionstest prüft Scroll-Padding und Abschlussrahmen gemeinsam.
+
+**Begründung:** Der Rahmen benötigt insgesamt 7 px außerhalb des Rasters; der neue Abstand verhindert das Clipping auch bei großen, horizontal scrollbaren Feldern. Die visuelle Browser-Matrix bleibt T-15 vorbehalten.
+
+## T10-5: Schnelle Mehrfachklicks als eine Eingabe
+
+**Entscheidung:** Der Game-Controller merkt sich Zellindex und Zeitstempel der letzten tatsächlichen eigenen Eingabe mit derselben injizierbaren Uhr wie der Timer. Ein weiterer eigener Klick auf dasselbe Feld wird bei einem nicht negativen Abstand von höchstens 500 ms mit der bisherigen Gruppe zusammengefasst; genau 500 ms sind eingeschlossen. Ein Feldwechsel, ein größerer Abstand, Undo oder Reset beginnt eine neue Gruppe. Die Gruppe zählt als ein Zug, und Undo stellt direkt den Wert vor ihrer ersten Änderung wieder her.
+
+Die Zeitmetadaten bleiben im Controller und nicht im persistierten `GameState`; die Historie enthält bereits die zusammengefassten Ausgangs- und Endwerte. Nach einem späteren Reload in T-13 beginnt die nächste Eingabe daher eine neue Gruppe, während vorhandene Gruppen und ihre Zugzahl erhalten bleiben. D-6 wurde für diese vom Nutzer gewählte Gesten-Semantik angepasst.
+
+**Begründung:** Ein gezielt doppelter Klick auf `leer → Raupe → Schmetterling` wird als eine beabsichtigte Eingabe behandelt. Das zuvor unintuitive Undo über die zwischenzeitliche Raupe entfällt, während langsamere oder feldübergreifende Eingaben weiterhin einzeln zurückgenommen werden. Die reine Option `groupWithPrevious` hält die Fachlogik deterministisch testbar.
+
+## T10-6: Inline-Bestätigung vor dem Reset
+
+**Entscheidung:** Der erste Klick auf `Zurücksetzen` öffnet ausschließlich einen Inline-Bereich mit deutscher Warnung sowie den Buttons `Abbrechen` und `Wirklich zurücksetzen`. Erst letzterer führt den bisherigen Reset aus. `Abbrechen` und Escape schließen den Bereich ohne Änderung von Feld, Historie, Zählern oder Timer. Der Fokus liegt beim Öffnen auf `Abbrechen` und kehrt beim Schließen zum Reset-Button zurück.
+
+Während der Bestätigung sind Spielfeld, Undo und der normale Reset-Button gesperrt; die aktive Spielzeit läuft nach den sichtbaren Aktivitätsregeln weiter. `aria-controls` und `aria-expanded` am Reset-Button sowie eine Alert-Textzeile machen den Zustand für Screenreader erkennbar. Eine eigene `[hidden]`-CSS-Regel verhindert, dass das Flex-Layout den ausgeblendeten Bereich weiterhin anzeigt. `destroy()` blendet die Bestätigung aus und entfernt alle zugehörigen Listener.
+
+**Begründung:** Die Bestätigung verhindert den versehentlichen Verlust des gesamten Spielstands, ohne ein blockierendes natives `window.confirm` zu verwenden. Fokusführung, Escape und die unveränderte Zeit beim Abbruch sind mit den vorhandenen DOM-Doubles und Fake-Timern nachprüfbar.

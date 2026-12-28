@@ -70,6 +70,69 @@ description.id = 'grid-description';
 description.className = 'grid-description';
 description.textContent =
   'Eigene Felder: leer → 🐛 → 🦋 → leer. Vorgaben sind fett, doppelt umrandet und gesperrt. Konflikte erscheinen zwei Sekunden nach der letzten Eingabe.';
+
+const sessionControls = document.createElement('div');
+sessionControls.className = 'session-controls';
+const metrics = document.createElement('div');
+metrics.className = 'game-metrics';
+metrics.setAttribute('role', 'group');
+metrics.setAttribute('aria-label', 'Spielstand');
+const timer = document.createElement('span');
+timer.id = 'game-timer';
+timer.className = 'game-timer';
+timer.setAttribute('role', 'timer');
+timer.setAttribute('aria-live', 'off');
+timer.textContent = 'Zeit: 00:00';
+const moveCount = document.createElement('span');
+moveCount.id = 'game-move-count';
+moveCount.className = 'game-move-count';
+moveCount.textContent = 'Züge: 0';
+metrics.append(timer, moveCount);
+
+const gameActions = document.createElement('div');
+gameActions.className = 'game-actions';
+gameActions.setAttribute('role', 'group');
+gameActions.setAttribute('aria-label', 'Spielaktionen');
+const undoButton = document.createElement('button');
+undoButton.type = 'button';
+undoButton.className = 'game-button';
+undoButton.textContent = 'Zug zurücknehmen';
+undoButton.disabled = true;
+const resetButton = document.createElement('button');
+resetButton.type = 'button';
+resetButton.className = 'game-button';
+resetButton.textContent = 'Zurücksetzen';
+resetButton.disabled = true;
+resetButton.setAttribute('aria-controls', 'reset-confirmation');
+resetButton.setAttribute('aria-expanded', 'false');
+gameActions.append(undoButton, resetButton);
+sessionControls.append(metrics, gameActions);
+
+const resetConfirmation = document.createElement('div');
+resetConfirmation.id = 'reset-confirmation';
+resetConfirmation.className = 'reset-confirmation';
+resetConfirmation.hidden = true;
+resetConfirmation.setAttribute('role', 'group');
+resetConfirmation.setAttribute('aria-label', 'Reset bestätigen');
+const resetConfirmationText = document.createElement('p');
+resetConfirmationText.id = 'reset-confirmation-text';
+resetConfirmationText.setAttribute('role', 'alert');
+resetConfirmationText.textContent =
+  'Wirklich zurücksetzen? Eigene Einträge und Historie werden gelöscht; Zugzahl, Hinweise und Spielzeit werden auf null gesetzt.';
+resetConfirmation.setAttribute('aria-describedby', resetConfirmationText.id);
+const resetConfirmationActions = document.createElement('div');
+resetConfirmationActions.className = 'game-actions';
+const resetCancelButton = document.createElement('button');
+resetCancelButton.type = 'button';
+resetCancelButton.className = 'game-button';
+resetCancelButton.textContent = 'Abbrechen';
+const resetConfirmButton = document.createElement('button');
+resetConfirmButton.type = 'button';
+resetConfirmButton.className = 'game-button reset-confirm-button';
+resetConfirmButton.textContent = 'Wirklich zurücksetzen';
+resetConfirmationActions.append(resetCancelButton, resetConfirmButton);
+resetConfirmation.append(resetConfirmationText, resetConfirmationActions);
+
 const gridRegion = document.createElement('section');
 gridRegion.className = 'grid-region';
 gridRegion.setAttribute('aria-label', 'Binairo-Spielfeld');
@@ -78,7 +141,15 @@ const gameStatus = document.createElement('p');
 gameStatus.id = 'game-status';
 gameStatus.className = 'game-status';
 
-main.append(header, controls, description, gridRegion, gameStatus);
+main.append(
+  header,
+  controls,
+  description,
+  sessionControls,
+  resetConfirmation,
+  gridRegion,
+  gameStatus,
+);
 app.replaceChildren(main);
 
 const freeGame = createFreeGameController({
@@ -87,6 +158,17 @@ const freeGame = createFreeGameController({
   startButton,
   container: gridRegion,
   status: gameStatus,
+  controls: {
+    timer,
+    moveCount,
+    undoButton,
+    resetButton,
+    resetConfirmation: {
+      container: resetConfirmation,
+      confirmButton: resetConfirmButton,
+      cancelButton: resetCancelButton,
+    },
+  },
   loader: createCatalogLoader(),
 });
 void freeGame.start();
