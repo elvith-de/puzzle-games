@@ -5,7 +5,7 @@ describe('getAppInfo', () => {
   it('stellt Titel und aktuellen Projektstatus bereit', () => {
     expect(getAppInfo()).toEqual({
       title: 'Puzzle Games',
-      status: 'Projektgrundlagen bereit',
+      status: 'Responsive Binairo-Vorschau',
     });
   });
 });

@@ -6,6 +6,6 @@ export interface AppInfo {
 export function getAppInfo(): AppInfo {
   return {
     title: 'Puzzle Games',
-    status: 'Projektgrundlagen bereit',
+    status: 'Responsive Binairo-Vorschau',
   };
 }

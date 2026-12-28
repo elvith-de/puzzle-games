@@ -1,38 +1,238 @@
 :root {
-  font-family: system-ui, sans-serif;
-  color: #17202a;
-  background: #f7f7f5;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: light;
+  --background: #f7f7f5;
+  --text: #17202a;
+  --muted: #4b5563;
+  --border: #6b7280;
+  --cell-background: #ffffff;
+  --given-background: #e5e7eb;
+  --focus: #075db7;
+  --button-background: #ffffff;
+  color: var(--text);
+  background: var(--background);
   font-synthesis: none;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #17202a;
+  --text: #f3f3f0;
+  --muted: #c5cdd6;
+  --border: #9aa8b8;
+  --cell-background: #222f3d;
+  --given-background: #3b4a5a;
+  --focus: #8bc5ff;
+  --button-background: #222f3d;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  min-width: 320px;
+  background: var(--background);
+}
+
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  color: var(--text);
+  background: var(--background);
+}
+
+button,
+select {
+  font: inherit;
+}
+
+button {
+  color: inherit;
 }
 
 .app-shell {
   width: min(calc(100% - 2rem), 60rem);
   margin: 0 auto;
-  padding: 4rem 0;
+  padding: clamp(1rem, 4vw, 3rem) 0;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.heading-group {
+  min-width: min(100%, 18rem);
 }
 
 h1 {
-  margin-bottom: 0.5rem;
+  margin: 0 0 0.35rem;
   font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.05;
 }
 
-p {
+.app-status {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.theme-toggle,
+.format-select {
+  min-height: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  color: var(--text);
+  background: var(--button-background);
+}
+
+.theme-toggle {
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--given-background);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.controls label {
+  font-weight: 650;
+}
+
+.format-select {
+  max-width: 100%;
+  padding: 0.55rem 0.75rem;
+}
+
+.grid-description {
+  max-width: 65ch;
+  margin: 0 0 1rem;
+  color: var(--muted);
   line-height: 1.6;
 }
 
+.grid-region {
+  min-width: 0;
+}
+
+.grid-scroll {
+  --cell-size: clamp(2.25rem, 4vw, 3rem);
+  width: 100%;
+  max-width: 100%;
+  padding: 0.25rem 0.25rem 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.binairo-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), var(--cell-size));
+  grid-template-rows: repeat(var(--grid-rows), var(--cell-size));
+  width: max-content;
+  margin-inline: auto;
+  border: 2px solid var(--border);
+  background: var(--border);
+}
+
+.grid-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  color: var(--text);
+  background: var(--cell-background);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.grid-cell:hover {
+  background: var(--given-background);
+}
+
+.grid-cell[data-given='true'] {
+  z-index: 1;
+  border: 3px double var(--text);
+  font-weight: 800;
+  background: var(--given-background);
+  cursor: default;
+}
+
+.cell-symbol {
+  font-size: clamp(1rem, 2.5vw, 1.75rem);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.cell-marker {
+  position: absolute;
+  right: 0.15rem;
+  bottom: 0.05rem;
+  font-size: 0.65rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.grid-cell[data-given='false'] .cell-marker {
+  display: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.grid-scroll:focus-visible {
+  outline-offset: 0;
+}
+
+@media (max-width: 40rem) {
+  .app-header {
+    flex-direction: column;
+  }
+
+  .theme-toggle {
+    width: 100%;
+  }
+
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .format-select {
+    width: 100%;
+  }
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
-    color: #f3f3f0;
-    background: #17202a;
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --background: #17202a;
+    --text: #f3f3f0;
+    --muted: #c5cdd6;
+    --border: #9aa8b8;
+    --cell-background: #222f3d;
+    --given-background: #3b4a5a;
+    --focus: #8bc5ff;
+    --button-background: #222f3d;
   }
 }
