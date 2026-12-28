@@ -1,5 +1,5 @@
 import { getCandidateSymbols } from '../src/game/candidates';
-import { getLogicalNextStep, solveLogically } from '../src/game/logical-solver';
+import { getLogicalNextStep } from '../src/game/logical-solver';
 import { getCellIndex, isSolved } from '../src/game/rules';
 import type { CellSymbol, CellValue, Difficulty, GridFormat, Puzzle } from '../src/game/types';
 import { findSolutions } from './complete-solver';
@@ -163,10 +163,6 @@ export function validateGeneratedPuzzle(
 
   const solutions = findSolutions(puzzle.initialCells, format, 2);
   if (solutions.length !== 1 || !arraysEqual(solutions[0], solution)) {
-    return false;
-  }
-
-  if (solveLogically(puzzle.initialCells, format).status !== 'solved') {
     return false;
   }
 
