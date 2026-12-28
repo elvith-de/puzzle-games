@@ -4,7 +4,11 @@ import type { CatalogLoader } from '../game/catalog-loader';
 import { selectPuzzle } from '../game/random-selection';
 import type { Difficulty } from '../game/types';
 import { createGameController } from './game-controller';
-import type { GameController, GameControllerOptions } from './game-controller';
+import type {
+  GameController,
+  GameControllerControls,
+  GameControllerOptions,
+} from './game-controller';
 import { parseFormat } from './grid';
 
 export type GameControllerFactory = (options: GameControllerOptions) => GameController;
@@ -15,6 +19,7 @@ export interface FreeGameControllerOptions {
   startButton: HTMLButtonElement;
   container: HTMLElement;
   status: HTMLElement;
+  controls?: GameControllerControls;
   loader: Pick<CatalogLoader, 'loadGroup'>;
   random?: () => number;
   createController?: GameControllerFactory;
@@ -83,7 +88,7 @@ export function createFreeGameController(
 
       const key = `${format.rows}x${format.columns}:${difficulty}`;
       const puzzle = selectPuzzle(puzzles, random, lastPlayed.get(key));
-      gameController = createController({ container, status, puzzle });
+      gameController = createController({ container, status, puzzle, controls: options.controls });
       lastPlayed.set(key, puzzle.id);
     } catch (error) {
       if (destroyed || currentRequest !== requestId) {

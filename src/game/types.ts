@@ -23,9 +23,18 @@ export interface Puzzle extends GridFormat {
   initialCells: readonly CellValue[];
 }
 
+export interface CellHistoryEntry {
+  index: number;
+  previousValue: CellValue;
+  nextValue: CellValue;
+}
+
 export interface GameState {
   puzzle: Puzzle;
   cells: readonly CellValue[];
+  history: readonly CellHistoryEntry[];
+  moveCount: number;
+  hintCount: number;
 }
 
 export interface CountConflict {

@@ -1,37 +1,125 @@
+import { createActiveTimer, formatElapsedTime } from '../game/active-timer';
 import { getCellIndex, getConflictReport, isSolved } from '../game/rules';
-import { createGameState, playCell } from '../game/state';
+import { createGameState, playCell, resetGameState, undoLastMove } from '../game/state';
 import type { ConflictReport, GameState, Puzzle } from '../game/types';
 import { renderGrid } from './grid-dom';
 
 const CONFLICT_DELAY_IN_MILLISECONDS = 2000;
+const TIMER_UPDATE_INTERVAL_IN_MILLISECONDS = 1000;
 const DEFAULT_STATUS =
   'Eigene Felder aktivieren. Konflikte erscheinen zwei Sekunden nach der letzten Eingabe.';
+
+export interface GameControllerControls {
+  timer: HTMLElement;
+  moveCount: HTMLElement;
+  undoButton: HTMLButtonElement;
+  resetButton: HTMLButtonElement;
+}
 
 export interface GameControllerOptions {
   container: HTMLElement;
   status: HTMLElement;
   puzzle: Puzzle;
+  controls?: GameControllerControls;
+  now?: () => number;
   setTimeout?: (handler: () => void, delay: number) => unknown;
   clearTimeout?: (handle: unknown) => void;
+  setInterval?: (handler: () => void, delay: number) => unknown;
+  clearInterval?: (handle: unknown) => void;
+  visibilityTarget?: Pick<
+    Document,
+    'visibilityState' | 'addEventListener' | 'removeEventListener'
+  >;
+  pageTarget?: Pick<Window, 'addEventListener' | 'removeEventListener'>;
 }
 
 export interface GameController {
   getState: () => GameState;
+  getElapsedMilliseconds: () => number;
   destroy: () => void;
 }
 
 export function createGameController(options: GameControllerOptions): GameController {
-  const { container, status, puzzle } = options;
+  const { container, status, puzzle, controls } = options;
   const schedule =
-    options.setTimeout ?? ((handler: () => void, delay: number) => globalThis.setTimeout(handler, delay));
+    options.setTimeout ??
+    ((handler: () => void, delay: number) => globalThis.setTimeout(handler, delay));
   const cancel =
     options.clearTimeout ?? ((handle: unknown) => globalThis.clearTimeout(handle as number));
+  const scheduleInterval =
+    options.setInterval ??
+    ((handler: () => void, delay: number) => globalThis.setInterval(handler, delay));
+  const cancelInterval =
+    options.clearInterval ?? ((handle: unknown) => globalThis.clearInterval(handle as number));
+  const visibilityTarget =
+    options.visibilityTarget ?? (typeof document === 'undefined' ? undefined : document);
+  const pageTarget = options.pageTarget ?? (typeof window === 'undefined' ? undefined : window);
+  const timer = createActiveTimer(options.now);
   let state = createGameState(puzzle);
+  let completed = isSolved(state.cells, state.puzzle);
   let cellElements: HTMLButtonElement[] = [];
   let conflictTimer: unknown;
+  let timerInterval: unknown;
+  let pageActive = true;
+  let destroyed = false;
 
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
+
+  function updateTimerDisplay(): void {
+    if (controls) {
+      controls.timer.textContent = `Zeit: ${formatElapsedTime(timer.getElapsedMilliseconds())}`;
+    }
+  }
+
+  function updateControls(): void {
+    if (!controls) {
+      return;
+    }
+    updateTimerDisplay();
+    controls.moveCount.textContent = `Züge: ${state.moveCount}`;
+    controls.undoButton.disabled = state.history.length === 0;
+    controls.resetButton.disabled = false;
+  }
+
+  function clearTimerInterval(): void {
+    if (timerInterval !== undefined) {
+      cancelInterval(timerInterval);
+      timerInterval = undefined;
+    }
+  }
+
+  function syncTimer(): void {
+    const visible = (visibilityTarget?.visibilityState ?? 'visible') === 'visible';
+    const shouldRun = !destroyed && !completed && pageActive && visible;
+    if (shouldRun) {
+      timer.start();
+      if (controls && timerInterval === undefined) {
+        timerInterval = scheduleInterval(
+          updateTimerDisplay,
+          TIMER_UPDATE_INTERVAL_IN_MILLISECONDS,
+        );
+      }
+    } else {
+      timer.pause();
+      clearTimerInterval();
+    }
+    updateTimerDisplay();
+  }
+
+  function handleVisibilityChange(): void {
+    syncTimer();
+  }
+
+  function handlePageHide(): void {
+    pageActive = false;
+    syncTimer();
+  }
+
+  function handlePageShow(): void {
+    pageActive = true;
+    syncTimer();
+  }
 
   function cancelConflictCheck(): void {
     if (conflictTimer !== undefined) {
@@ -136,42 +224,114 @@ export function createGameController(options: GameControllerOptions): GameContro
 
   function render(focusIndex?: number): void {
     cellElements = renderGrid(container, state.puzzle, state.cells, handleCellClick);
+    updateControls();
     if (focusIndex !== undefined) {
       cellElements[focusIndex]?.focus({ preventScroll: true });
     }
   }
 
   function handleCellClick(index: number): void {
+    if (destroyed) {
+      return;
+    }
     const next = playCell(state, index);
     if (next === state) {
       return;
     }
 
     state = next;
+    completed = isSolved(state.cells, state.puzzle);
     render(index);
-    if (isSolved(state.cells, state.puzzle)) {
+    if (completed) {
       cancelConflictCheck();
       showCompletion();
     } else {
       scheduleConflictCheck();
     }
+    syncTimer();
   }
 
+  function handleUndo(): void {
+    if (destroyed) {
+      return;
+    }
+    const next = undoLastMove(state);
+    if (next === state) {
+      return;
+    }
+
+    state = next;
+    completed = isSolved(state.cells, state.puzzle);
+    render();
+    if (completed) {
+      cancelConflictCheck();
+      showCompletion();
+    } else {
+      scheduleConflictCheck();
+      status.textContent = 'Zug zurückgenommen. Konflikte werden in zwei Sekunden geprüft.';
+    }
+    syncTimer();
+  }
+
+  function handleReset(): void {
+    if (destroyed) {
+      return;
+    }
+    cancelConflictCheck();
+    clearConflictMarks();
+    state = resetGameState(state);
+    completed = isSolved(state.cells, state.puzzle);
+    timer.reset();
+    render();
+    if (completed) {
+      showCompletion();
+    } else {
+      showDefaultStatus();
+      status.textContent = 'Rätsel zurückgesetzt. Eigene Felder aktivieren.';
+    }
+    syncTimer();
+  }
+
+  controls?.undoButton.addEventListener('click', handleUndo);
+  controls?.resetButton.addEventListener('click', handleReset);
+  visibilityTarget?.addEventListener?.('visibilitychange', handleVisibilityChange);
+  pageTarget?.addEventListener?.('pagehide', handlePageHide);
+  pageTarget?.addEventListener?.('pageshow', handlePageShow);
+
   render();
-  if (isSolved(state.cells, state.puzzle)) {
+  if (completed) {
     showCompletion();
   } else {
     showDefaultStatus();
   }
+  syncTimer();
 
   return {
     getState: () => state,
+    getElapsedMilliseconds: () => timer.getElapsedMilliseconds(),
     destroy: () => {
+      if (destroyed) {
+        return;
+      }
+      destroyed = true;
       cancelConflictCheck();
+      clearTimerInterval();
+      timer.pause();
+      controls?.undoButton.removeEventListener('click', handleUndo);
+      controls?.resetButton.removeEventListener('click', handleReset);
+      visibilityTarget?.removeEventListener?.('visibilitychange', handleVisibilityChange);
+      pageTarget?.removeEventListener?.('pagehide', handlePageHide);
+      pageTarget?.removeEventListener?.('pageshow', handlePageShow);
       container.replaceChildren();
       delete container.dataset.complete;
       status.textContent = '';
       delete status.dataset.kind;
+      if (controls) {
+        controls.timer.textContent = 'Zeit: 00:00';
+        controls.moveCount.textContent = 'Züge: 0';
+        controls.undoButton.disabled = true;
+        controls.resetButton.disabled = true;
+      }
     },
   };
 }

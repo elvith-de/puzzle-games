@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { createGameState, playCell } from '../../src/game/state';
+import {
+  createGameState,
+  playCell,
+  resetGameState,
+  undoLastMove,
+} from '../../src/game/state';
 import type { CellValue, Puzzle } from '../../src/game/types';
 
 function createPuzzle(initialCells: readonly CellValue[]): Puzzle {
@@ -23,6 +28,9 @@ describe('createGameState', () => {
     expect(state.puzzle).toBe(puzzle);
     expect(state.cells).toEqual(initialCells);
     expect(state.cells).not.toBe(initialCells);
+    expect(state.history).toEqual([]);
+    expect(state.moveCount).toBe(0);
+    expect(state.hintCount).toBe(0);
   });
 
   it('weist eine falsche Anzahl von Ausgangszellen zurück', () => {
@@ -41,6 +49,12 @@ describe('playCell', () => {
     expect(caterpillar.cells[0]).toBe('caterpillar');
     expect(butterfly.cells[0]).toBe('butterfly');
     expect(empty.cells[0]).toBe('empty');
+    expect(empty.moveCount).toBe(3);
+    expect(empty.history.map((entry) => entry.nextValue)).toEqual([
+      'caterpillar',
+      'butterfly',
+      'empty',
+    ]);
     expect(initial.cells[0]).toBe('empty');
     expect(caterpillar.cells).not.toBe(initial.cells);
   });
@@ -59,5 +73,56 @@ describe('playCell', () => {
     expect(() => playCell(state, -1)).toThrow(RangeError);
     expect(() => playCell(state, 36)).toThrow(RangeError);
     expect(() => playCell(state, 0.5)).toThrow(RangeError);
+  });
+});
+
+describe('undoLastMove', () => {
+  it('nimmt mehrere Züge in umgekehrter Reihenfolge zurück und erhält den Hinweise-Zähler', () => {
+    const initial = createGameState(createPuzzle(Array<CellValue>(36).fill('empty')));
+    const first = playCell({ ...initial, hintCount: 2 }, 0);
+    const second = playCell(first, 1);
+    const third = playCell(second, 0);
+
+    const undoneOnce = undoLastMove(third);
+    expect(undoneOnce.cells[0]).toBe('caterpillar');
+    expect(undoneOnce.cells[1]).toBe('caterpillar');
+    expect(undoneOnce.moveCount).toBe(2);
+    expect(undoneOnce.hintCount).toBe(2);
+
+    const undoneTwice = undoLastMove(undoneOnce);
+    expect(undoneTwice.cells[1]).toBe('empty');
+    expect(undoneTwice.moveCount).toBe(1);
+
+    const undoneThrice = undoLastMove(undoneTwice);
+    expect(undoneThrice.cells).toEqual(initial.cells);
+    expect(undoneThrice.history).toEqual([]);
+    expect(undoneThrice.moveCount).toBe(0);
+    expect(undoneThrice.hintCount).toBe(2);
+    expect(undoLastMove(undoneThrice)).toBe(undoneThrice);
+
+    expect(third.cells[0]).toBe('butterfly');
+    expect(third.moveCount).toBe(3);
+    expect(third.history).toHaveLength(3);
+  });
+});
+
+describe('resetGameState', () => {
+  it('stellt Vorgaben und alle Zähler wieder her, ohne den vorherigen Zustand zu verändern', () => {
+    const initialCells = Array<CellValue>(36).fill('empty');
+    initialCells[0] = 'butterfly';
+    const initial = createGameState(createPuzzle(initialCells));
+    const played = playCell(initial, 1);
+    const withHints = { ...played, hintCount: 4 };
+
+    const reset = resetGameState(withHints);
+
+    expect(reset.cells).toEqual(initialCells);
+    expect(reset.cells).not.toBe(withHints.cells);
+    expect(reset.history).toEqual([]);
+    expect(reset.moveCount).toBe(0);
+    expect(reset.hintCount).toBe(0);
+    expect(withHints.cells[1]).toBe('caterpillar');
+    expect(withHints.moveCount).toBe(1);
+    expect(withHints.hintCount).toBe(4);
   });
 });
