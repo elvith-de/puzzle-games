@@ -5,7 +5,7 @@ describe('getAppInfo', () => {
   it('stellt Titel und aktuellen Projektstatus bereit', () => {
     expect(getAppInfo()).toEqual({
       title: 'Puzzle Games',
-      status: 'Responsive Binairo-Vorschau',
+      status: 'Binairo-Spielwiese',
     });
   });
 });

@@ -106,3 +106,17 @@ Das Raster verwendet CSS-Grid mit formatabhängigen Zeilen und Spalten sowie `--
 Vitest verarbeitet CSS für Raw-Import-Tests. DOM-Tests verwenden kleine lokale Test-Doubles ohne neue Abhängigkeit; visuelle Playwright-Tests bleiben T-15 vorbehalten.
 
 **Begründung:** Schon vor der Initialisierung folgt die Darstellung dem System. Der manuelle Override ist deterministisch, und die Tests bleiben ohne zusätzliche Pakete möglich.
+
+## T8-1: Unveränderlicher Eingabezyklus und Controller-Lebenszyklus
+
+**Entscheidung:** `playCell` arbeitet unveränderlich auf Kopien des Spielzustands und durchläuft `leer → caterpillar → butterfly → leer`. Vorgaben liefern denselben Zustandsverweis und lösen keine Änderung aus; eigene Eingaben werden auch bei Regelkonflikten übernommen. `renderGrid` gibt die erzeugten Button-Referenzen zurück und akzeptiert optional einen Klick-Handler pro Zellindex. `main.ts` beendet den alten Controller bei einem Formatwechsel, bevor ein neuer erzeugt wird.
+
+**Begründung:** Zustandsübergänge sind ohne DOM testbar, Vorgaben bleiben nachweislich gesperrt und die Demo ist bis zum Katalogstart in T-9 direkt spielbar.
+
+## T8-2: Debounce, Konfliktmarkierung und Abschluss
+
+**Entscheidung:** Jede eigene Eingabe löscht alte Konfliktmarkierungen, zeigt einen Pending-Status und startet einen Timer über 2.000 ms neu. Vorgaben starten keinen Timer. Adjazenzkonflikte markieren alle Positionen der betroffenen Gruppe; Anzahl-Konflikte markieren nur Zellen mit dem überzähligen Symbol in der betroffenen Zeile oder Spalte. Attribute und `aria-description` werden an vorhandenen Buttons aktualisiert, damit der Fokus erhalten bleibt. Eine Live-Statusregion kündigt Konflikte an.
+
+Ein vollständiger regelkonformer Stand zeigt sofort die Abschlussmeldung, bricht ausstehende Timer ab und startet keinen neuen Konflikt-Timer. Konflikt- und Abschlussfarben werden durch Outline beziehungsweise Ausrufezeichen ergänzt. Timer, Zugzähler, Hinweise-Zähler, Statistiken und Feieranimation folgen in T-10 und T-11.
+
+**Begründung:** Die Markierung erfolgt erst nach zwei Sekunden ohne weitere eigene Eingabe und nie auf Basis veralteter Markierungen. Abschluss und Konflikte bleiben auch für Screenreader verständlich.

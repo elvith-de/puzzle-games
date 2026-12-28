@@ -19,8 +19,13 @@ export class FakeElement {
   textContent = '';
   type = '';
   tabIndex = 0;
+  focused = false;
 
   constructor(readonly tagName: string) {}
+
+  focus(): void {
+    this.focused = true;
+  }
 
   append(...children: FakeElement[]): void {
     this.children.push(...children);

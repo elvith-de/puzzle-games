@@ -8,6 +8,8 @@
   --cell-background: #ffffff;
   --given-background: #e5e7eb;
   --focus: #075db7;
+  --conflict: #b42318;
+  --success: #17653a;
   --button-background: #ffffff;
   color: var(--text);
   background: var(--background);
@@ -23,6 +25,8 @@
   --cell-background: #222f3d;
   --given-background: #3b4a5a;
   --focus: #8bc5ff;
+  --conflict: #ff9b93;
+  --success: #7ee2a8;
   --button-background: #222f3d;
 }
 
@@ -195,6 +199,45 @@ h1 {
   display: none;
 }
 
+.game-status {
+  min-height: 1.5rem;
+  margin: 1rem 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.game-status[data-kind='conflict'] {
+  color: var(--conflict);
+  font-weight: 650;
+}
+
+.game-status[data-kind='complete'] {
+  color: var(--success);
+  font-weight: 750;
+}
+
+.grid-region[data-complete='true'] .binairo-grid {
+  outline: 3px solid var(--success);
+  outline-offset: 4px;
+}
+
+.grid-cell[data-conflict='true'] {
+  outline: 3px solid var(--conflict);
+  outline-offset: -3px;
+}
+
+.grid-cell[data-conflict='true']::after {
+  content: '!';
+  position: absolute;
+  top: 0.05rem;
+  left: 0.15rem;
+  color: var(--conflict);
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
@@ -233,6 +276,8 @@ h1 {
     --cell-background: #222f3d;
     --given-background: #3b4a5a;
     --focus: #8bc5ff;
+    --conflict: #ff9b93;
+    --success: #7ee2a8;
     --button-background: #222f3d;
   }
 }
