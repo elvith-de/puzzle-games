@@ -1,5 +1,10 @@
 import { createActiveTimer, formatElapsedTime } from '../game/active-timer';
 import { getLogicalNextStep } from '../game/logical-solver';
+import {
+  createGameProgressSnapshot,
+  restoreGameProgress,
+} from '../game/progress';
+import type { GameProgressSnapshot, LastInputSnapshot } from '../game/progress';
 import { getCellIndex, getConflictReport, isSolved } from '../game/rules';
 import {
   createGameState,
@@ -40,6 +45,8 @@ export interface GameControllerOptions {
   container: HTMLElement;
   status: HTMLElement;
   puzzle: Puzzle;
+  initialProgress?: GameProgressSnapshot;
+  onProgress?: (progress: GameProgressSnapshot) => void;
   controls?: GameControllerControls;
   onComplete?: () => void;
   now?: () => number;
@@ -76,15 +83,18 @@ export function createGameController(options: GameControllerOptions): GameContro
     options.visibilityTarget ?? (typeof document === 'undefined' ? undefined : document);
   const pageTarget = options.pageTarget ?? (typeof window === 'undefined' ? undefined : window);
   const now = options.now ?? Date.now;
-  const timer = createActiveTimer(now);
-  let state = createGameState(puzzle);
-  let completed = isSolved(state.cells, state.puzzle);
+  const restored = options.initialProgress
+    ? restoreGameProgress(puzzle, options.initialProgress)
+    : undefined;
+  const timer = createActiveTimer(now, options.initialProgress?.elapsedMilliseconds ?? 0);
+  let state = restored?.state ?? createGameState(puzzle);
+  let completed = restored?.completed ?? isSolved(state.cells, state.puzzle);
   let cellElements: HTMLButtonElement[] = [];
   let conflictTimer: unknown;
   let timerInterval: unknown;
   let pageActive = true;
   let destroyed = false;
-  let lastInput: { index: number; timestamp: number } | undefined;
+  let lastInput: LastInputSnapshot | undefined = restored?.lastInput;
   let resetConfirmationOpen = false;
   let hintMarker: HintMarker | undefined;
 
@@ -132,6 +142,15 @@ export function createGameController(options: GameControllerOptions): GameContro
     }
   }
 
+  function saveProgress(force = false): void {
+    if ((!force && destroyed) || !options.onProgress) {
+      return;
+    }
+    options.onProgress(
+      createGameProgressSnapshot(state, timer.getElapsedMilliseconds(), lastInput, now()),
+    );
+  }
+
   function syncTimer(): void {
     const visible = (visibilityTarget?.visibilityState ?? 'visible') === 'visible';
     const shouldRun = !destroyed && !completed && pageActive && visible;
@@ -148,6 +167,7 @@ export function createGameController(options: GameControllerOptions): GameContro
       clearTimerInterval();
     }
     updateTimerDisplay();
+    saveProgress();
   }
 
   function handleVisibilityChange(): void {
@@ -339,6 +359,7 @@ export function createGameController(options: GameControllerOptions): GameContro
     state = registerHint(state);
     const deduction = getLogicalNextStep(state.cells, state.puzzle);
     updateControls();
+    saveProgress();
 
     if (!deduction) {
       clearHint();
@@ -433,6 +454,9 @@ export function createGameController(options: GameControllerOptions): GameContro
     showCompletion();
   } else {
     showDefaultStatus();
+    if (options.initialProgress) {
+      status.textContent = 'Gespeicherter Spielstand wiederhergestellt.';
+    }
   }
   syncTimer();
 
@@ -444,12 +468,13 @@ export function createGameController(options: GameControllerOptions): GameContro
         return;
       }
       destroyed = true;
-      lastInput = undefined;
       resetConfirmationOpen = false;
       clearHint();
       cancelConflictCheck();
       clearTimerInterval();
       timer.pause();
+      saveProgress(true);
+      lastInput = undefined;
       controls?.hintButton.removeEventListener('click', handleHint);
       controls?.undoButton.removeEventListener('click', handleUndo);
       controls?.resetButton.removeEventListener('click', handleResetRequest);

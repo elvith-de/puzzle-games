@@ -1,3 +1,4 @@
+import type { ProgressStore } from '../persistence/types';
 import {
   createThemeState,
   getThemeLabel,
@@ -10,12 +11,19 @@ function getSystemTheme(media: MediaQueryList): Theme {
   return media.matches ? 'dark' : 'light';
 }
 
+export interface ThemeToggleOptions {
+  store?: Pick<ProgressStore, 'getThemePreference' | 'saveThemePreference'>;
+  onError?: (error: unknown) => void;
+}
+
 export function installThemeToggle(
   button: HTMLButtonElement,
   root: HTMLElement,
   media: MediaQueryList,
-): void {
+  options: ThemeToggleOptions = {},
+): Promise<void> {
   let state: ThemeState = createThemeState(getSystemTheme(media));
+  let interactionRevision = 0;
 
   const apply = (): void => {
     if (state.preference === 'system') {
@@ -29,9 +37,17 @@ export function installThemeToggle(
     button.setAttribute('aria-label', 'Farbschema umschalten');
   };
 
+  const reportError = (error: unknown): void => {
+    options.onError?.(error);
+  };
+
   button.addEventListener('click', () => {
+    interactionRevision += 1;
     state = toggleTheme(state);
     apply();
+    if (options.store) {
+      void options.store.saveThemePreference(state.preference).catch(reportError);
+    }
   });
 
   media.addEventListener('change', (event) => {
@@ -42,4 +58,18 @@ export function installThemeToggle(
   });
 
   apply();
+  if (!options.store) {
+    return Promise.resolve();
+  }
+
+  const loadRevision = interactionRevision;
+  return options.store
+    .getThemePreference()
+    .then((preference) => {
+      if (preference && interactionRevision === loadRevision) {
+        state = { ...state, preference };
+        apply();
+      }
+    })
+    .catch(reportError);
 }

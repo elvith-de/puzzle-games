@@ -1,6 +1,7 @@
 import './style.css';
 import { getAppInfo } from './app';
 import { createCatalogLoader } from './game/catalog-loader';
+import { IndexedDbProgressStore } from './persistence/indexed-db';
 import { createDailyGameController } from './ui/daily-game';
 import { createFreeGameController } from './ui/free-game';
 import { getFormatOptions } from './ui/grid';
@@ -217,9 +218,16 @@ const controllerControls = {
   },
 };
 const catalogLoader = createCatalogLoader();
+const progressStore = new IndexedDbProgressStore();
 const completedDailyDates = new Set<string>();
 let activeController: { start: () => Promise<void>; destroy: () => void } | undefined;
 type GameMode = 'free' | 'daily';
+
+function showPersistenceError(error: unknown): void {
+  const message = error instanceof Error ? error.message : 'Unbekannter Fehler.';
+  status.dataset.kind = 'error';
+  status.textContent = `Speicherfehler: ${message}`;
+}
 
 function activateMode(mode: GameMode): void {
   activeController?.destroy();
@@ -228,36 +236,46 @@ function activateMode(mode: GameMode): void {
   modeSelect.value = mode;
   controls.hidden = daily;
   dailyPanel.hidden = !daily;
+  delete status.dataset.kind;
   status.textContent = daily ? 'Binairo – Tagesrätsel' : 'Binairo – Freies Spiel';
 
-  const nextController = daily
-    ? createDailyGameController({
-        container: gridRegion,
-        status: gameStatus,
-        controls: controllerControls,
-        dateElement: dailyDate,
-        formatElement: dailyFormat,
-        completionElement: dailyCompletion,
-        loader: catalogLoader,
-        completedDates: completedDailyDates,
-      })
-    : createFreeGameController({
-        formatSelect,
-        difficultySelect,
-        startButton,
-        container: gridRegion,
-        status: gameStatus,
-        controls: controllerControls,
-        loader: catalogLoader,
-      });
-  activeController = nextController;
-  void nextController.start();
+  if (daily) {
+    const dailyGame = createDailyGameController({
+      container: gridRegion,
+      status: gameStatus,
+      controls: controllerControls,
+      dateElement: dailyDate,
+      formatElement: dailyFormat,
+      completionElement: dailyCompletion,
+      loader: catalogLoader,
+      store: progressStore,
+      completedDates: completedDailyDates,
+      onPersistenceError: showPersistenceError,
+    });
+    activeController = dailyGame;
+    void dailyGame.start();
+  } else {
+    const freeGame = createFreeGameController({
+      formatSelect,
+      difficultySelect,
+      startButton,
+      container: gridRegion,
+      status: gameStatus,
+      controls: controllerControls,
+      loader: catalogLoader,
+      store: progressStore,
+      onPersistenceError: showPersistenceError,
+    });
+    activeController = freeGame;
+    void freeGame.start(true);
+  }
 }
 
-installThemeToggle(
+void installThemeToggle(
   themeButton,
   document.documentElement,
   window.matchMedia('(prefers-color-scheme: dark)'),
+  { store: progressStore, onError: showPersistenceError },
 );
 
 modeSelect.addEventListener('change', () => {

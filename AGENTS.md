@@ -2,7 +2,7 @@
 
 ## Projektüberblick
 
-Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. Der aktuelle Umsetzungsstand ist T-12: Tagesrätsel-Modus, Berliner Datumsanzeige und DST-sicherer Mitternachtswechsel.
+Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. Der aktuelle Umsetzungsstand ist T-13: IndexedDB-Persistenz für Themes, Freies Spiel und Tagesrätsel inklusive validierter Historie, Timer und Migrationen.
 
 Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](docs/plan.md), die [Conventions](docs/conventions.md) und das [Decision Log](docs/decisions.md). Vor Änderungen sind diese Dokumente sowie die nächstgelegenen vorhandenen Code- und Testmuster zu lesen.
 
@@ -29,15 +29,17 @@ Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](d
 - Starte Dev- oder Preview-Server nur auf Loopback und beende sie nach dem Smoke-Test.
 - Generierte Dateien niemals manuell bearbeiten. Build-Artefakte und `node_modules/` nicht committen.
 - D-6 bleibt verbindlich: Aufeinanderfolgende Eingaben auf demselben Feld mit höchstens 500 ms Abstand zählen als ein Zug und gemeinsamer Undo-Schritt. Undo verändert weder verstrichene Zeit noch Hinweise-Zähler; Reset setzt Historie, Züge, Hinweise und Timer erst nach ausdrücklicher Inline-Bestätigung zurück.
+- Gespeicherte Fortschritte werden vor dem Restore gegen Katalog-ID, Vorgaben, Historie, Zähler, Zeit und Abschlussstatus validiert. Korrupte oder unbekannte Versionen werden nicht stillschweigend übernommen. Schreibzugriffe erfolgen bei Änderungen sowie bei `visibilitychange`, `pagehide` und `destroy()`.
 - Hinweise füllen niemals automatisch Zellwerte aus. Jeder Abruf erhöht den Hinweise-Zähler; Undo erhält ihn, Reset setzt ihn zurück. Abschlussstatistik und Feieranimation bleiben bei `prefers-reduced-motion: reduce` ohne Bewegung nutzbar.
-- Daily-Auswahl und Mitternachtswechsel werden ausschließlich aus dem absoluten Zeitpunkt in `Europe/Berlin` abgeleitet, niemals aus dem lokalen Kalenderdatum. Marker für abgeschlossene Tagesrätsel sind bis T-13 nur sitzungsintern.
+- Daily-Auswahl und Mitternachtswechsel werden ausschließlich aus dem absoluten Zeitpunkt in `Europe/Berlin` abgeleitet, niemals aus dem lokalen Kalenderdatum. Der aktuelle Abschlussstatus und der persistente `completedAt`-Marker werden getrennt gespeichert.
 - Stage Dateien ausdrücklich per Pfad und prüfe vor jedem Commit `git status --short` sowie den staged Diff.
 
 ## Wichtige Pfade
 
 - `src/main.ts`: DOM-Einstiegspunkt.
 - `src/app.ts`: derzeitige testbare Anwendungsdaten.
-- `src/game/`: Domänenmodell, Spielzustand und Historie, aktiver Timer, Regel-Engine, logischer Solver und Hinweise, Katalog-Laden und -Validierung, Rätselauswahl und Daily-Auswahl.
+- `src/game/`: Domänenmodell, Spielzustand und Historie, validierte Progress-Snapshots, aktiver Timer, Regel-Engine, logischer Solver und Hinweise, Katalog-Laden und -Validierung, Rätselauswahl und Daily-Auswahl.
+- `src/persistence/`: IndexedDB-Adapter, Settings, Schema- und Datensatzmigrationen sowie Runtime-Validierung.
 - `src/ui/`: reine View-Models sowie DOM-Adapter für Raster, Hint-Marker, Spiel- und Sitzungs-Controller, Freies Spiel, Tagesrätsel und Themes.
 - `tools/`: vollständiger Solver, Generator, Schwierigkeitsmetriken und Katalogpipeline.
 - `public/catalog/`: generiert und versioniert; ausschließlich über `npm run generate:catalog` ändern.

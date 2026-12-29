@@ -35,6 +35,19 @@ describe('createActiveTimer', () => {
     expect(timer.getElapsedMilliseconds()).toBe(0);
     expect(timer.isRunning()).toBe(false);
   });
+
+  it('setzt eine wiederhergestellte Zeit fort und validiert sie', () => {
+    let now = 1000;
+    const timer = createActiveTimer(() => now, 5000);
+
+    expect(timer.getElapsedMilliseconds()).toBe(5000);
+    timer.start();
+    now += 2500;
+    expect(timer.getElapsedMilliseconds()).toBe(7500);
+    timer.pause();
+    expect(timer.getElapsedMilliseconds()).toBe(7500);
+    expect(() => createActiveTimer(() => now, -1)).toThrow(RangeError);
+  });
 });
 
 describe('formatElapsedTime', () => {

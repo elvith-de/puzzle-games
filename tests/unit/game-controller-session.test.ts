@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { GameProgressSnapshot } from '../../src/game/progress';
 import type { CellValue, Puzzle } from '../../src/game/types';
 import { createGameController } from '../../src/ui/game-controller';
 import type {
@@ -24,7 +25,12 @@ function createPuzzle(initialCells: readonly CellValue[]): Puzzle {
   };
 }
 
-function setup(puzzle: Puzzle, onComplete?: () => void): {
+function setup(
+  puzzle: Puzzle,
+  onComplete?: () => void,
+  initialProgress?: GameProgressSnapshot,
+  onProgress?: (progress: GameProgressSnapshot) => void,
+): {
   controller: GameController;
   container: FakeElement;
   status: FakeElement;
@@ -74,6 +80,8 @@ function setup(puzzle: Puzzle, onComplete?: () => void): {
     status: status as unknown as HTMLElement,
     puzzle,
     onComplete,
+    initialProgress,
+    onProgress,
     controls,
     now: () => Date.now(),
     visibilityTarget: visibility as unknown as Document,
@@ -452,6 +460,82 @@ describe('Game-Controller mit Sitzungskontrolle', () => {
     vi.advanceTimersByTime(1000);
     expect(controller.getElapsedMilliseconds()).toBe(3000);
     expect(timer.textContent).toBe('Zeit: 00:03');
+  });
+
+  it('stellt Feld, Eingabegruppe, Historie, Hinweise und Timer nach einem Reload wieder her', () => {
+    const puzzle = createPuzzle(Array<CellValue>(36).fill('empty'));
+    const firstProgress = vi.fn();
+    const first = setup(puzzle, undefined, undefined, firstProgress);
+    vi.advanceTimersByTime(3000);
+    getCells(first.container)[1].dispatch('click');
+    vi.advanceTimersByTime(400);
+    getCells(first.container)[1].dispatch('click');
+    first.page.dispatch('pagehide');
+    const firstSnapshot = firstProgress.mock.calls.at(-1)?.[0] as GameProgressSnapshot;
+    expect(firstSnapshot).toMatchObject({
+      moveCount: 1,
+      hintCount: 0,
+      elapsedMilliseconds: 3400,
+      lastInput: { index: 1, timestamp: 3400 },
+    });
+    first.controller.destroy();
+
+    const secondProgress = vi.fn();
+    const second = setup(puzzle, undefined, firstSnapshot, secondProgress);
+    expect(second.status.textContent).toBe('Gespeicherter Spielstand wiederhergestellt.');
+    expect(second.timer.textContent).toBe('Zeit: 00:03');
+    expect(second.moveCount.textContent).toBe('Züge: 1');
+    expect(getCells(second.container)[1].dataset.value).toBe('butterfly');
+
+    vi.advanceTimersByTime(400);
+    getCells(second.container)[1].dispatch('click');
+    expect(second.controller.getState().moveCount).toBe(1);
+    expect(second.controller.getState().history).toHaveLength(1);
+    expect(second.controller.getState().cells[1]).toBe('empty');
+    second.hintButton.dispatch('click');
+    vi.advanceTimersByTime(1000);
+    second.page.dispatch('pagehide');
+    const secondSnapshot = secondProgress.mock.calls.at(-1)?.[0] as GameProgressSnapshot;
+    expect(secondSnapshot).toMatchObject({
+      moveCount: 1,
+      hintCount: 1,
+      elapsedMilliseconds: 4800,
+    });
+    second.controller.destroy();
+
+    const third = setup(puzzle, undefined, secondSnapshot);
+    expect(third.controller.getState().cells[1]).toBe('empty');
+    expect(third.controller.getState().history).toHaveLength(1);
+    expect(third.moveCount.textContent).toBe('Züge: 1');
+    expect(third.hintCount.textContent).toBe('Hinweise: 1');
+    expect(third.timer.textContent).toBe('Zeit: 00:04');
+    vi.advanceTimersByTime(1000);
+    expect(third.timer.textContent).toBe('Zeit: 00:05');
+  });
+
+  it('stellt einen gespeicherten Abschluss ohne neuen Timer wieder her', () => {
+    const solvedCells = createSolvedCells({ rows: 6, columns: 6 });
+    const initialCells = solvedCells.map((value, index): CellValue =>
+      index === 0 ? 'empty' : value,
+    );
+    const puzzle = createPuzzle(initialCells);
+    const firstProgress = vi.fn();
+    const first = setup(puzzle, undefined, undefined, firstProgress);
+    vi.advanceTimersByTime(2000);
+    while (first.controller.getState().cells[0] !== solvedCells[0]) {
+      getCells(first.container)[0].dispatch('click');
+    }
+    const snapshot = firstProgress.mock.calls.at(-1)?.[0] as GameProgressSnapshot;
+    expect(snapshot.completed).toBe(true);
+    expect(snapshot.elapsedMilliseconds).toBe(2000);
+    first.controller.destroy();
+
+    const restored = setup(puzzle, undefined, snapshot);
+    expect(restored.container.dataset.complete).toBe('true');
+    expect(restored.status.dataset.kind).toBe('complete');
+    expect(restored.status.textContent).toContain('Gelöst! Zeit: 00:02');
+    expect(restored.timer.textContent).toBe('Zeit: 00:02');
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('entfernt beim Destroy Timer und sämtliche Control-Listener', () => {

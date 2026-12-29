@@ -230,3 +230,35 @@ Der Daily-Controller plant den nächsten Wechsel bereits vor dem Katalog-Laden. 
 Der Moduswechsel startet das Rätsel erneut und übernimmt keinen Spielfortschritt. Ein bereits gelöstes Tagesrätsel darf zur Übung erneut gespielt werden, während das Abschlussmerkmal sichtbar bleibt. IndexedDB, Historie, Timer und dauerhafter Abschlussstatus folgen in T-13.
 
 **Begründung:** Die Anforderung nach einem sichtbaren Abschluss ist bereits vor der Persistenz erfüllbar, ohne einen unvollständigen Speicherstand vorzutäuschen. Tests decken Controller-Wechsel, Tageswechsel, alle 365 realen Daily-IDs aus 2026, Zeitzonen, DST und Mitternachts-Reloads ab.
+
+## T13-1: IndexedDB-Schema und versionierte Migration
+
+**Entscheidung:** `IndexedDbProgressStore` öffnet ausschließlich lokal die Datenbank `puzzle-games` in Version 1. Die Object Stores `settings` und `progress` verwenden `keyPath: 'key'`. Settings enthalten versionierte Einträge für `theme` und `free`; Progress verwendet `free` sowie `daily:YYYY-MM-DD`.
+
+Ein Datenbank-Upgrade von Version 0 ergänzt fehlende Stores, ohne vorhandene Daten zu löschen. Progressdatensätze tragen zusätzlich eine Datensatzversion: Die explizit definierte Legacy-Version 0 mit `moves`, `hints` und `elapsed` wird beim Lesen nach Version 1 mit `moveCount`, `hintCount` und `elapsedMilliseconds` migriert und zurückgeschrieben. Unbekannte Versionen, eine neuere Datenbankversion und fehlendes IndexedDB erzeugen deutsche `PersistenceError`; es gibt keinen stillen Memory-Fallback in der Anwendung.
+
+**Begründung:** D-6 bleibt die verbindliche Schema-Grundlage. Die zusätzliche Datensatzversion macht Migrationen testbar, ohne die Datenbankversion vorschnell zu erhöhen oder beschädigte beziehungsweise zukünftige Daten zu überschreiben.
+
+## T13-2: Validierte Snapshots und aktive Timer-Zeit
+
+**Entscheidung:** Ein Progress-Snapshot enthält Puzzle-ID, Zellwerte, Historie, Zug- und Hinweise-Zähler, verstrichene Millisekunden, aktuellen Abschlussstatus, Aktualisierungszeitpunkt und optional die letzte Eingabe sowie `completedAt`. Vor dem Restore wird die Historie gegen die Katalog-Vorgaben nachgespielt. Dabei sind gruppierte Mehrfachzyklen desselben Feldes ausdrücklich zulässig. Zugzahl und Historienlänge, Zellkette, unveränderte Vorgaben, kanonische Zeitstempel und `completed === isSolved(cells)` werden geprüft.
+
+`createActiveTimer` akzeptiert eine validierte Anfangszeit. Der Controller speichert nach Eingaben, Hinweisen, Undo und Reset sowie bei `visibilitychange`, `pagehide`, `pageshow` und `destroy()`. Dabei pausiert die Zeit nach den vorhandenen Sichtbarkeitsregeln und wird mit ihrem bis dahin aktiven Stand serialisiert. IndexedDB-Schreibzugriffe gelten erst nach `transaction.oncomplete` als erfolgreich.
+
+**Begründung:** Ein formal gültiges JSON-Objekt ist noch kein konsistenter Spielstand. Die fachliche Nachprüfung verhindert stillschweigend übernommene Korruption, während die Snapshot-Grenze Feld, Historie, Eingabegruppen und Timer über Controller- und Seiten-Reloads erhält.
+
+## T13-3: Wiederaufnahme in Free Game, Daily und Theme
+
+**Entscheidung:** `main.ts` teilt eine `IndexedDbProgressStore`-Instanz zwischen beiden Modi und dem Theme. `freeGame.start(true)` liest Format, Schwierigkeit und stabile Puzzle-ID aus `settings/free`, lädt genau dieses Rätsel und restauriert `progress/free`; ohne gespeicherte Auswahl erfolgt die bisherige Zufallsauswahl. Der ausdrückliche Start-Button ruft weiterhin `start(false)` auf und vermeidet auch nach einem Reload die Direktwiederholung.
+
+Daily lädt nach der Katalogprüfung `progress/daily:YYYY-MM-DD`; ein Mitternachtswechsel verwendet automatisch den neuen Schlüssel. Der optionale `completedAt`-Zeitstempel wird beim ersten Abschluss gesetzt und bei jedem späteren Snapshot behouden. Er ist vom aktuellen `completed`-Status getrennt, sodass „Heute bereits gelöst“ auch nach Undo oder Reset und einem Reload sichtbar bleibt. Bei einem älteren abgeschlossenen Snapshot ohne `completedAt` dient dessen `updatedAt` als Migrationswert.
+
+Die Theme-Präferenz wird asynchron geladen, während zunächst das System-Theme sichtbar bleibt. Eine manuelle Interaktion vor Abschluss des Ladens hat Vorrang vor der späten Antwort; jede manuelle Änderung wird lokal gespeichert.
+
+**Begründung:** Die Wiederaufnahme verändert nicht die deterministische Rätselauswahl oder die Berliner Datumslogik. Sie setzt auf vorhandenen Request-IDs und Controller-Grenzen auf und hält den Daily-Abschluss auch bei späterem Weiterspielen persistent.
+
+## T13-4: Persistenztests ohne neue Abhängigkeiten
+
+**Entscheidung:** Tests verwenden einen validierenden In-Memory-Store und einen kleinen asynchronen IndexedDB-Double für Open/Upgrade, Requests, Object Stores und Transaction-Completion. Der produktive Adapter läuft dabei unverändert. Tests decken Schema und Schlüssel, Verbindungswechsel, Legacy-Migration mit Rückschreiben, korrupte und unbekannte Datensätze, fehlende IndexedDB, Free-/Daily-Reloads, Theme-Reload, Timer und Eingabegruppen ab. Ein Fetch-Double weist nach, dass die Persistenz keine Netzwerkrequests auslöst.
+
+**Begründung:** Es waren keine neuen Pakete nötig. Die automatisierten Tests belegen Adapter- und Controller-Verhalten in Node, ersetzen aber nicht die echte IndexedDB-/Reload-Matrix in aktuellen Browsern; diese bleibt ausdrücklich T-15 vorbehalten.
