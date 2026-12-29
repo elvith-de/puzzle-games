@@ -27,7 +27,10 @@ export class FakeElement {
   constructor(readonly tagName: string) {}
 
   focus(): void {
-    this.focused = true;
+    if (!this.focused) {
+      this.focused = true;
+      this.dispatch('focus');
+    }
   }
 
   append(...children: FakeElement[]): void {

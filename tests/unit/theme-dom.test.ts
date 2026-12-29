@@ -16,6 +16,9 @@ describe('installThemeToggle', () => {
 
     expect(root.hasAttribute('data-theme')).toBe(false);
     expect(button.textContent).toBe('Farbschema: System (Dunkel)');
+    expect(button.getAttribute('aria-label')).toBe(
+      'Farbschema: System (Dunkel). Farbschema umschalten',
+    );
     expect(button.dataset.themePreference).toBe('system');
 
     media.setMatches(false);
@@ -34,6 +37,7 @@ describe('installThemeToggle', () => {
     button.dispatch('click');
     expect(root.getAttribute('data-theme')).toBe('light');
     expect(button.textContent).toBe('Farbschema: Hell');
+    expect(button.getAttribute('aria-label')).toBe('Farbschema: Hell. Farbschema umschalten');
     expect(button.dataset.themePreference).toBe('light');
   });
 

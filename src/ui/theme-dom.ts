@@ -32,9 +32,10 @@ export function installThemeToggle(
       root.setAttribute('data-theme', state.preference);
     }
 
-    button.textContent = getThemeLabel(state);
+    const label = getThemeLabel(state);
+    button.textContent = label;
     button.dataset.themePreference = state.preference;
-    button.setAttribute('aria-label', 'Farbschema umschalten');
+    button.setAttribute('aria-label', `${label}. Farbschema umschalten`);
   };
 
   const reportError = (error: unknown): void => {

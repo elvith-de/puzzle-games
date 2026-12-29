@@ -44,6 +44,16 @@ describe('Stylesheet', () => {
     expect(styles).toContain('animation: none;');
   });
 
+  it('hält den Fokus auch auf Konflikt- und Hinweiszellen sichtbar', () => {
+    const focusRule = styles.match(/\.grid-cell:focus-visible\s*\{([^}]+)\}/)?.[1];
+
+    expect(focusRule).toContain('outline: 3px solid var(--focus)');
+    expect(focusRule).toContain('outline-offset: -3px');
+    expect(styles.indexOf('.grid-cell:focus-visible')).toBeGreaterThan(
+      styles.indexOf(".grid-cell[data-conflict='true']"),
+    );
+  });
+
   it('reserviert im Scrollcontainer Platz für den vollständigen Abschlussrahmen', () => {
     const scrollRule = styles.match(/\.grid-scroll\s*\{([^}]+)\}/)?.[1];
     const completionRule = styles.match(

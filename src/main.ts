@@ -103,7 +103,7 @@ const description = document.createElement('p');
 description.id = 'grid-description';
 description.className = 'grid-description';
 description.textContent =
-  'Eigene Felder: leer → 🐛 → 🦋 → leer. Vorgaben sind fett, doppelt umrandet und gesperrt. Konflikte erscheinen zwei Sekunden nach der letzten Eingabe.';
+  'Tastatur: Pfeiltasten bewegen zwischen Feldern, Enter oder Leertaste ändert ein eigenes Feld. Eigene Felder: leer → 🐛 → 🦋 → leer. Vorgaben sind fett, doppelt umrandet und gesperrt. Konflikte erscheinen zwei Sekunden nach der letzten Eingabe.';
 
 const sessionControls = document.createElement('div');
 sessionControls.className = 'session-controls';

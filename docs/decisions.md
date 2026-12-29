@@ -262,3 +262,25 @@ Die Theme-Präferenz wird asynchron geladen, während zunächst das System-Theme
 **Entscheidung:** Tests verwenden einen validierenden In-Memory-Store und einen kleinen asynchronen IndexedDB-Double für Open/Upgrade, Requests, Object Stores und Transaction-Completion. Der produktive Adapter läuft dabei unverändert. Tests decken Schema und Schlüssel, Verbindungswechsel, Legacy-Migration mit Rückschreiben, korrupte und unbekannte Datensätze, fehlende IndexedDB, Free-/Daily-Reloads, Theme-Reload, Timer und Eingabegruppen ab. Ein Fetch-Double weist nach, dass die Persistenz keine Netzwerkrequests auslöst.
 
 **Begründung:** Es waren keine neuen Pakete nötig. Die automatisierten Tests belegen Adapter- und Controller-Verhalten in Node, ersetzen aber nicht die echte IndexedDB-/Reload-Matrix in aktuellen Browsern; diese bleibt ausdrücklich T-15 vorbehalten.
+
+## T14-1: Native Button-Gruppe mit Roving-Tastaturnavigation
+
+**Entscheidung:** Das Audit hat die bisherige Struktur aus `role='grid'` und direkt enthaltenen Buttons mit `role='gridcell'` verworfen: Es fehlten Row-Eltern, und die Gridcell-Rolle überschrieb die native Button-Semantik. Das Raster verwendet jetzt eine beschriftete Group mit nativen Buttons. Zeile, Spalte, Wert, Herkunft und die Aktivierung mit Enter oder Leertaste stehen im deutschen Zell-Label; Vorgaben bleiben über `aria-disabled`, Doppelrahmen, Fettdruck und Punkt erkennbar.
+
+Ein Roving-Tabindex begrenzt die Tab-Stationen auf den Scrollcontainer und eine Zelle. Pfeiltasten bewegen innerhalb der Zeilen und Spalten, Home/End innerhalb der Zeile und Strg+Home/End an die Rasterenden. Der Navigations-Handler fängt Enter, Leertaste und andere Tasten nicht ab. Der vorhandene Fokus-Restore nach einem Re-Render aktualisiert über das Fokus-Ereignis auch den Roving-Tabindex.
+
+**Begründung:** Native Button-Semantik und eine vollständige, verständliche Tastaturbedienbarkeit sind wichtiger als ein formaler Grid-Name mit unvollständiger ARIA-Struktur. Die Positionsinformationen bleiben ohne ungültige `aria-rowindex`-/`aria-colindex`-Attribute auf Buttons erhalten.
+
+## T14-2: Fokus, Theme-Name, Kontraste und Touch-Grenzen
+
+**Entscheidung:** Eine eigene `.grid-cell:focus-visible`-Regel mit drei Pixel Outline und negativem Offset steht nach den Konflikt- und Hint-Regeln. Bei gleicher Spezifität überschreibt sie deren Outline und hält den Tastaturfokus sichtbar. Der zugängliche Name des Theme-Buttons enthält jetzt denselben System-, Hell- oder Dunkel-Zustand wie sein sichtbarer Text sowie die Umschaltaktion.
+
+Die Kontrasttests lesen die tatsächlichen CSS-Variablen und berechnen Text- und Nicht-Text-Verhältnisse. Die kleinsten geprüften Werte betragen im hellen Theme 7,05:1 für Text und 4,51:1 für Nicht-Text, im dunklen Theme 8,12:1 und 5,62:1. Die Farben bleiben daher unverändert. Buttons und Selects behalten 44 px Mindesthöhe; der seit T-7 festgelegte Zell-Clamp bleibt bei 36–48 px. Das erfüllt die WCAG-2.2-Mindestgröße von 24 px, nicht durchgehend die optionale 44-px-Empfehlung; die reale Touch-Nutzung bleibt ein offener Gerätetest.
+
+**Begründung:** Die nachweisbaren Blocker betreffen Tastatur, Semantik und Fokus, nicht die vorhandenen Farbwerte. Eine ungeprüfte visuelle Änderung wäre ohne Browser-Audit nicht begründet.
+
+## T14-3: Automatisierte Nachweise und offene manuelle Abnahme
+
+**Entscheidung:** `docs/accessibility.md` trennt automatisierte Nachweise von offenen manuellen Checks. Dokumentiert sind Tastatur- und ARIA-Tests, Fokus-Restore, Live-Regionen, Reset/Escape, Reduzierte Bewegung, CSS-Kontraste und Touch-Grenzen. NVDA mit Chrome/Edge, VoiceOver mit Safari auf macOS und iOS sowie aktuelle Chrome-, Edge-, Firefox- und Safari-Versionen sind ausdrücklich mit Status OFFEN aufgeführt; ein manueller Standardablauf ist enthalten.
+
+**Begründung:** In der Sandbox sind weder Browser noch NVDA oder VoiceOver verfügbar. T-14 wird mit den automatisierten Korrekturen als Draft geliefert, aber nicht als vollständig abgenommen bezeichnet. Die echte Browser- und Screenreader-Matrix bleibt eine erforderliche Restabnahme und überschneidet sich mit den für T-15 geplanten End-to-End-Tests.
