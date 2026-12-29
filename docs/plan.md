@@ -213,7 +213,7 @@ Die öffentlichen JSON-Daten enthalten keine vollständige Lösung. Sie enthalte
 
 ### T-12: Tagesrätsel-Oberfläche — M
 
-- **Beschreibung:** Das täglich ausgewählte Rätsel mit Berliner Datum laden, ohne Format-/Schwierigkeitsauswahl starten und bei geöffneter Seite um Berliner Mitternacht wechseln; abgeschlossene Tagesrätsel erkennbar halten.
+- **Beschreibung:** Das täglich ausgewählte Rätsel mit Berliner Datum laden, ohne Format-/Schwierigkeitsauswahl starten und bei geöffneter Seite um Berliner Mitternacht wechseln; abgeschlossene Tagesrätsel sitzungsintern über Moduswechsel hinweg erkennbar halten.
 - **Abnahme:** Browser mit unterschiedlichen lokalen Zeitzonen erhalten am selben absoluten Zeitpunkt dieselbe Puzzle-ID; nach Berliner Mitternacht erscheint das neue Rätsel.
 - **Anforderungen:** FR-7; D-4.
 - **Abhängigkeiten:** T-6, T-9.

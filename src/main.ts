@@ -1,6 +1,7 @@
 import './style.css';
 import { getAppInfo } from './app';
 import { createCatalogLoader } from './game/catalog-loader';
+import { createDailyGameController } from './ui/daily-game';
 import { createFreeGameController } from './ui/free-game';
 import { getFormatOptions } from './ui/grid';
 import { installThemeToggle } from './ui/theme-dom';
@@ -30,6 +31,25 @@ const themeButton = document.createElement('button');
 themeButton.type = 'button';
 themeButton.className = 'theme-toggle';
 header.append(headingGroup, themeButton);
+
+const modeControls = document.createElement('div');
+modeControls.className = 'controls mode-controls';
+const modeLabel = document.createElement('label');
+modeLabel.htmlFor = 'mode-select';
+modeLabel.textContent = 'Spielmodus';
+const modeSelect = document.createElement('select');
+modeSelect.id = 'mode-select';
+modeSelect.className = 'mode-select';
+for (const option of [
+  { value: 'free', label: 'Freies Spiel' },
+  { value: 'daily', label: 'Tagesrätsel' },
+]) {
+  const element = document.createElement('option');
+  element.value = option.value;
+  element.textContent = option.label;
+  modeSelect.append(element);
+}
+modeControls.append(modeLabel, modeSelect);
 
 const controls = document.createElement('div');
 controls.className = 'controls';
@@ -64,6 +84,19 @@ controls.append(
   difficultySelect,
   startButton,
 );
+
+const dailyPanel = document.createElement('section');
+dailyPanel.className = 'daily-panel';
+dailyPanel.hidden = true;
+dailyPanel.setAttribute('role', 'group');
+dailyPanel.setAttribute('aria-label', 'Tagesrätsel');
+const dailyDate = document.createElement('p');
+dailyDate.className = 'daily-date';
+const dailyFormat = document.createElement('p');
+dailyFormat.className = 'daily-format';
+const dailyCompletion = document.createElement('p');
+dailyCompletion.className = 'daily-completion';
+dailyPanel.append(dailyDate, dailyFormat, dailyCompletion);
 
 const description = document.createElement('p');
 description.id = 'grid-description';
@@ -157,7 +190,9 @@ celebration.textContent = '🎉';
 
 main.append(
   header,
+  modeControls,
   controls,
+  dailyPanel,
   description,
   sessionControls,
   resetConfirmation,
@@ -167,32 +202,65 @@ main.append(
 );
 app.replaceChildren(main);
 
-const freeGame = createFreeGameController({
-  formatSelect,
-  difficultySelect,
-  startButton,
-  container: gridRegion,
-  status: gameStatus,
-  controls: {
-    timer,
-    moveCount,
-    hintCount,
-    hintButton,
-    celebration,
-    undoButton,
-    resetButton,
-    resetConfirmation: {
-      container: resetConfirmation,
-      confirmButton: resetConfirmButton,
-      cancelButton: resetCancelButton,
-    },
+const controllerControls = {
+  timer,
+  moveCount,
+  hintCount,
+  hintButton,
+  celebration,
+  undoButton,
+  resetButton,
+  resetConfirmation: {
+    container: resetConfirmation,
+    confirmButton: resetConfirmButton,
+    cancelButton: resetCancelButton,
   },
-  loader: createCatalogLoader(),
-});
-void freeGame.start();
+};
+const catalogLoader = createCatalogLoader();
+const completedDailyDates = new Set<string>();
+let activeController: { start: () => Promise<void>; destroy: () => void } | undefined;
+type GameMode = 'free' | 'daily';
+
+function activateMode(mode: GameMode): void {
+  activeController?.destroy();
+  activeController = undefined;
+  const daily = mode === 'daily';
+  modeSelect.value = mode;
+  controls.hidden = daily;
+  dailyPanel.hidden = !daily;
+  status.textContent = daily ? 'Binairo – Tagesrätsel' : 'Binairo – Freies Spiel';
+
+  const nextController = daily
+    ? createDailyGameController({
+        container: gridRegion,
+        status: gameStatus,
+        controls: controllerControls,
+        dateElement: dailyDate,
+        formatElement: dailyFormat,
+        completionElement: dailyCompletion,
+        loader: catalogLoader,
+        completedDates: completedDailyDates,
+      })
+    : createFreeGameController({
+        formatSelect,
+        difficultySelect,
+        startButton,
+        container: gridRegion,
+        status: gameStatus,
+        controls: controllerControls,
+        loader: catalogLoader,
+      });
+  activeController = nextController;
+  void nextController.start();
+}
 
 installThemeToggle(
   themeButton,
   document.documentElement,
   window.matchMedia('(prefers-color-scheme: dark)'),
 );
+
+modeSelect.addEventListener('change', () => {
+  activateMode(modeSelect.value === 'daily' ? 'daily' : 'free');
+});
+activateMode('free');

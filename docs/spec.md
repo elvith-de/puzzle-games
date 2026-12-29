@@ -84,6 +84,7 @@ Spielerinnen und Spieler können im Freien Spiel jedes der 25 Feldformate und je
 - Es wechselt um Mitternacht in der Zeitzone `Europe/Berlin`.
 - Feldformat, Schwierigkeit und Katalogeintrag wechseln täglich und werden deterministisch aus dem Datum in `Europe/Berlin` abgeleitet.
 - Die Abbildungs- und Versionierungsregel ist durch D-4 im [Implementierungsplan](plan.md) verbindlich festgelegt.
+- Die Oberfläche bietet einen eigenen Modus ohne Format-/Schwierigkeitsauswahl und zeigt Berliner Datum sowie den Abschlussstatus des Tages.
 
 ### FR-8: Konflikte
 

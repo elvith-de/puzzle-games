@@ -91,6 +91,7 @@ h1 {
 .theme-toggle,
 .format-select,
 .difficulty-select,
+.mode-select,
 .start-button,
 .game-button {
   min-height: 2.75rem;
@@ -136,9 +137,47 @@ h1 {
 }
 
 .format-select,
-.difficulty-select {
+.difficulty-select,
+.mode-select {
   max-width: 100%;
   padding: 0.55rem 0.75rem;
+}
+
+.controls[hidden],
+.daily-panel[hidden] {
+  display: none;
+}
+
+.daily-panel {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.daily-panel p {
+  margin: 0 0 0.35rem;
+}
+
+.daily-panel p:last-child {
+  margin-bottom: 0;
+}
+
+.daily-date {
+  font-weight: 750;
+}
+
+.daily-format,
+.daily-completion {
+  color: var(--muted);
+}
+
+.daily-completion {
+  font-weight: 650;
+}
+
+.daily-completion[data-completed='true'] {
+  color: var(--success);
 }
 
 .session-controls {
@@ -399,6 +438,7 @@ h1 {
 
   .format-select,
   .difficulty-select,
+  .mode-select,
   .start-button {
     width: 100%;
   }
