@@ -6,8 +6,14 @@ export interface ActiveTimer {
   reset: () => void;
 }
 
-export function createActiveTimer(now: () => number = Date.now): ActiveTimer {
-  let elapsedMilliseconds = 0;
+export function createActiveTimer(
+  now: () => number = Date.now,
+  initialElapsedMilliseconds = 0,
+): ActiveTimer {
+  if (!Number.isFinite(initialElapsedMilliseconds) || initialElapsedMilliseconds < 0) {
+    throw new RangeError('Die Anfangszeit muss eine nicht negative endliche Zahl sein.');
+  }
+  let elapsedMilliseconds = initialElapsedMilliseconds;
   let startedAt: number | undefined;
 
   function getRunningMilliseconds(): number {

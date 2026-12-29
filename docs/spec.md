@@ -114,6 +114,7 @@ Während des Spiels werden die benötigte Zeit und die Zugzahl nach D-6 angezeig
 ### FR-12: Lokaler Fortschritt
 
 Einstellungen und begonnene Rätsel werden lokal mit IndexedDB gespeichert und können auf demselben Gerät fortgesetzt werden. Schema und Speicherumfang sind durch D-6 im [Implementierungsplan](plan.md) verbindlich festgelegt.
+- Gespeicherte Fortschritte werden vor der Wiederaufnahme versioniert und gegen Puzzle-ID, Vorgaben, Historie, Zähler und Abschlussstatus validiert. Beschädigte oder unbekannte Daten werden nicht stillschweigend übernommen.
 
 ### FR-13: Lösungsabschluss
 

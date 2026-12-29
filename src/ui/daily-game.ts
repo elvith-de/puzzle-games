@@ -6,6 +6,9 @@ import {
   getMillisecondsUntilNextBerlinDay,
 } from '../game/daily';
 import type { DailySelection } from '../game/daily';
+import type { GameProgressSnapshot } from '../game/progress';
+import { PersistenceError } from '../persistence/errors';
+import type { ProgressStore } from '../persistence/types';
 import { createGameController } from './game-controller';
 import type {
   GameController,
@@ -21,10 +24,12 @@ export interface DailyGameControllerOptions {
   formatElement: HTMLElement;
   completionElement: HTMLElement;
   loader: Pick<CatalogLoader, 'loadGroup'>;
+  store?: Pick<ProgressStore, 'getProgress' | 'saveProgress'>;
   completedDates?: Set<string>;
   now?: () => Date;
   setTimeout?: (handler: () => void, delay: number) => unknown;
   clearTimeout?: (handle: unknown) => void;
+  onPersistenceError?: (error: unknown) => void;
   createController?: (options: GameControllerOptions) => GameController;
 }
 
@@ -42,10 +47,14 @@ function getDifficultyLabel(difficulty: DailySelection['difficulty']): string {
   return difficulty[0].toUpperCase() + difficulty.slice(1);
 }
 
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Unbekannter Fehler.';
+}
+
 export function createDailyGameController(
   options: DailyGameControllerOptions,
 ): DailyGameController {
-  const { container, status, loader } = options;
+  const { container, status, loader, store } = options;
   const now = options.now ?? (() => new Date());
   const completedDates = options.completedDates ?? new Set<string>();
   const createController = options.createController ?? createGameController;
@@ -62,6 +71,12 @@ export function createDailyGameController(
 
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
+
+  function reportPersistenceError(error: unknown): void {
+    if (!destroyed) {
+      options.onPersistenceError?.(error);
+    }
+  }
 
   function clearMidnightTimer(): void {
     if (midnightTimer !== undefined) {
@@ -120,6 +135,7 @@ export function createDailyGameController(
 
     try {
       const selection = getDailySelection(now());
+      const key = `daily:${selection.date}`;
       updateInfo(selection);
       scheduleNextMidnight();
       const puzzles = await loader.loadGroup(selection.format, selection.difficulty);
@@ -134,15 +150,38 @@ export function createDailyGameController(
         );
       }
 
+      let initialProgress: GameProgressSnapshot | undefined;
+      if (store) {
+        initialProgress = await store.getProgress(key, puzzle);
+        if (destroyed || currentRequest !== requestId) {
+          return;
+        }
+      }
+      let completedAt =
+        initialProgress?.completedAt ??
+        (initialProgress?.completed ? initialProgress.updatedAt : undefined);
+      if (completedAt) {
+        completedDates.add(selection.date);
+        updateCompletion(selection.date);
+      }
+
       gameController = createController({
         container,
         status,
         puzzle,
+        initialProgress,
+        onProgress: store
+          ? (progress) => {
+              const saved = completedAt ? { ...progress, completedAt } : progress;
+              void store.saveProgress(key, saved).catch(reportPersistenceError);
+            }
+          : undefined,
         controls: options.controls,
         now: () => now().getTime(),
         setTimeout: schedule,
         clearTimeout: cancel,
         onComplete: () => {
+          completedAt ??= new Date(now().getTime()).toISOString();
           completedDates.add(selection.date);
           updateCompletion(selection.date);
         },
@@ -155,10 +194,12 @@ export function createDailyGameController(
       if (error instanceof CatalogEmptyError) {
         status.dataset.kind = 'empty';
         status.textContent = error.message;
+      } else if (error instanceof PersistenceError) {
+        status.dataset.kind = 'error';
+        status.textContent = `Speicherfehler: ${getErrorMessage(error)}`;
       } else {
         status.dataset.kind = 'error';
-        const message = error instanceof Error ? error.message : 'Unbekannter Fehler.';
-        status.textContent = `Katalogfehler: ${message}`;
+        status.textContent = `Katalogfehler: ${getErrorMessage(error)}`;
       }
     }
   }

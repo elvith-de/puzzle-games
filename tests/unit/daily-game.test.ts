@@ -7,12 +7,14 @@ import {
   getDailySelectionForDate,
   getMillisecondsUntilNextBerlinDay,
 } from '../../src/game/daily';
-import { createGameState } from '../../src/game/state';
+import { createGameProgressSnapshot } from '../../src/game/progress';
+import { createGameState, playCell } from '../../src/game/state';
 import type { CellValue, Difficulty, GridFormat, Puzzle } from '../../src/game/types';
 import { createDailyGameController } from '../../src/ui/daily-game';
 import type { DailyGameController } from '../../src/ui/daily-game';
 import type { GameControllerOptions } from '../../src/ui/game-controller';
 import { FakeElement } from './dom-helpers';
+import { MemoryProgressStore } from './memory-progress-store';
 
 interface FakeTask {
   handler: () => void;
@@ -24,6 +26,7 @@ interface SetupOptions {
   instant?: string;
   completedDates?: Set<string>;
   loadGroup?: CatalogLoader['loadGroup'];
+  store?: MemoryProgressStore;
 }
 
 const activeControllers: DailyGameController[] = [];
@@ -96,6 +99,7 @@ function setup(options: SetupOptions = {}): {
     formatElement: formatElement as unknown as HTMLElement,
     completionElement: completionElement as unknown as HTMLElement,
     loader,
+    store: options.store,
     completedDates,
     now: () => new Date(current),
     setTimeout: (handler, delay) => {
@@ -251,6 +255,84 @@ describe('Daily-Game-Controller', () => {
     }
 
     expect(context.created).toHaveLength(365);
+  });
+
+  it('hält den Daily-Abschluss nach Undo und Reload über completedAt sichtbar', async () => {
+    const instant = '2026-01-01T12:00:00Z';
+    const selection = getDailySelection(new Date(instant));
+    const key = `daily:${selection.date}`;
+    const puzzle = createGroup(selection.format, selection.difficulty).find(
+      (candidate) => candidate.id === selection.puzzleId,
+    )!;
+    const timestamp = Date.parse(instant) - 60 * 60 * 1000;
+    const completedAt = new Date(timestamp - 2000).toISOString();
+    const state = playCell(createGameState(puzzle), 0);
+    const snapshot = createGameProgressSnapshot(
+      state,
+      5000,
+      { index: 0, timestamp: timestamp - 1000 },
+      timestamp,
+      completedAt,
+    );
+    const store = new MemoryProgressStore();
+    await store.saveProgress(key, snapshot);
+    const first = setup({ instant, store });
+
+    await first.controller.start();
+
+    expect(first.created[0].initialProgress).toMatchObject({
+      puzzleId: selection.puzzleId,
+      elapsedMilliseconds: 5000,
+      completedAt,
+    });
+    expect(first.completionElement.textContent).toBe('Heute bereits gelöst ✓');
+
+    const openSnapshot = createGameProgressSnapshot(
+      createGameState(puzzle),
+      6000,
+      undefined,
+      timestamp + 1000,
+    );
+    first.created[0].onProgress?.(openSnapshot);
+    expect(await store.getProgress(key, puzzle)).toMatchObject({
+      completed: false,
+      completedAt,
+      elapsedMilliseconds: 6000,
+    });
+    first.controller.destroy();
+
+    const second = setup({ instant, store });
+    await second.controller.start();
+    expect(second.created[0].initialProgress).toMatchObject({
+      completed: false,
+      completedAt,
+    });
+    expect(second.completionElement.textContent).toBe('Heute bereits gelöst ✓');
+  });
+
+  it('meldet korrupte Daily-Fortschritte als Speicherfehler', async () => {
+    const instant = '2026-01-01T12:00:00Z';
+    const selection = getDailySelection(new Date(instant));
+    const key = `daily:${selection.date}`;
+    const puzzle = createGroup(selection.format, selection.difficulty).find(
+      (candidate) => candidate.id === selection.puzzleId,
+    )!;
+    const snapshot = createGameProgressSnapshot(
+      createGameState(puzzle),
+      0,
+      undefined,
+      Date.parse(instant),
+    );
+    const store = new MemoryProgressStore();
+    store.progress.set(key, { ...snapshot, key, completed: true });
+    const context = setup({ instant, store });
+
+    await context.controller.start();
+
+    expect(context.created).toHaveLength(0);
+    expect(context.status.dataset.kind).toBe('error');
+    expect(context.status.textContent).toContain('Speicherfehler:');
+    expect(context.status.textContent).toContain('Abschlussstatus');
   });
 
   it('meldet eine fehlende Daily-ID verständlich', async () => {

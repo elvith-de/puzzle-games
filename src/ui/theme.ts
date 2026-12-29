@@ -1,5 +1,6 @@
-export type Theme = 'light' | 'dark';
-export type ThemePreference = 'system' | Theme;
+import type { Theme, ThemePreference } from '../game/settings';
+
+export type { Theme, ThemePreference } from '../game/settings';
 
 export interface ThemeState {
   preference: ThemePreference;
