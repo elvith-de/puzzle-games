@@ -8,7 +8,7 @@ Dieser Stand dokumentiert die automatisierten T-14-Prüfungen und die noch offen
 
 | Bereich | Ergebnis im Code | Automatisierter Nachweis |
 | --- | --- | --- |
-| Grid-Tastatur | Ein Roving-Tabindex; Pfeiltasten, Home/End und Strg+Home/End; Grenzen bleiben im Raster | `tests/unit/grid-dom.test.ts` |
+| Grid-Tastatur | Ein Roving-Tabindex; Pfeiltasten, Home/End und Strg+Home/End; ArrowUp nach Eingabe bleibt nachweislich in derselben Spalte | `tests/unit/grid-dom.test.ts`, `tests/unit/game-controller.test.ts` |
 | Mobile Anordnung | Gruppierte Auswahlfelder, Icon-Header, native einklappbare Spielhilfe und fraktionale Raster mit 36-px-Mindestbreite; visuelle Wirkung in Firefox-Desktop-Simulation sowie Firefox und Chrome auf Android bestätigt, weitere Geräte offen | `tests/unit/style.test.ts` |
 | Native Aktivierung | Eigene Felder bleiben native Buttons; Enter und Leertaste werden nicht vom Navigations-Handler abgefangen | `tests/unit/grid-dom.test.ts` |
 | ARIA-Struktur | Group mit nativen Buttons statt unvollständigem Grid ohne Rows; Positionsangaben bleiben in deutschen Labels | `tests/unit/grid-dom.test.ts` |
@@ -45,6 +45,7 @@ Deaktivierte Bedienelemente sind von den Textkontrast-Anforderungen ausgenommen;
 ## Manuelle Zwischenrückmeldung
 
 - Die Tastaturbedienung wurde mit Chrome und Firefox unter Linux getestet und funktioniert.
+- Orca liest Texte sowie Felder mit Inhalt bei der Navigation sauber vor. Bei der Beobachtung von ArrowUp ab Zeile 3/Spalte 2 wurde Zeile 2/Spalte 1 gemeldet; ob der sichtbare DOM-Fokus oder nur Orcas Lesocursor beziehungsweise Ansage abweicht, ist noch zu klären.
 - Das horizontale Scrollen des Spielfelds wurde mit Firefox unter Android getestet und funktioniert.
 - Der ursprüngliche Screenshot zeigte ein großes Menü, wodurch das Spiel zunächst außerhalb des initialen Viewports lag.
 - Die erste Kompaktänderung wurde auf Android visuell als besser beurteilt; 320 px wurden auf dem Gerät nicht explizit eingestellt.
@@ -59,7 +60,7 @@ Die folgenden Punkte sind **OFFEN** oder nur **TEILWEISE BESTANDEN**, nicht voll
 | Umgebung | Erforderlicher Check | Status |
 | --- | --- | --- |
 | Chrome und Firefox unter Linux | Zentrale Tastaturbedienung | TEILWEISE BESTANDEN: Tastatur funktioniert; übrige Abläufe und Screenreader OFFEN |
-| Orca mit Firefox und Chrome unter Linux (Fedora, KDE) | Vollständiger zentraler Screenreader-Ablauf (Group, Buttons, Live-Regionen) | OFFEN |
+| Orca mit Firefox und Chrome unter Linux (Fedora, KDE) | Vollständiger zentraler Screenreader-Ablauf (Group, Buttons, Live-Regionen) | TEILWEISE BESTANDEN: Text und Feldinhalte werden sauber gelesen; zentraler Ablauf und ArrowUp-Zielspalte OFFEN |
 | Firefox Desktop, responsive Simulation mit 320 px und Pixel 8/9 mit 412 px | Layout, breites 6×6-Raster und Theme-Icon | Layout, Raster und Icon-Zentrierung in Simulation BESTANDEN; keine echte Gerätemessung |
 | Firefox und Chrome auf einem echten Android-Gerät | Horizontales Scrollen, Kompaktansicht, Theme-Icon und Rasterbreite | BESTANDEN: Icon optisch richtig, 6×6 größer und 14×14 weiter horizontal scrollbar; 320 px nicht explizit eingestellt |
 | Aktuelles NVDA mit Firefox und Chrome unter Windows 11 | Vollständiger zentraler Tastatur- und Screenreader-Ablauf | OFFEN |
@@ -71,7 +72,7 @@ Die folgenden Punkte sind **OFFEN** oder nur **TEILWEISE BESTANDEN**, nicht voll
 ### Manueller Standardablauf
 
 1. Ausschließlich mit Tab, Shift+Tab, Pfeiltasten, Enter/Leertaste und Escape starten. Modus, Format, Schwierigkeit und „Rätsel starten“ müssen erreichbar und verständlich benannt sein.
-2. In das Raster wechseln. Der Scrollcontainer und genau eine Zelle sind Tab-Stationen. Pfeiltasten bewegen den Fokus; Enter/Leertaste zyklisiert nur eigene Felder. Vorgaben verändern sich nicht.
+2. In das Raster wechseln. Der Scrollcontainer und genau eine Zelle sind Tab-Stationen. Pfeiltasten bewegen den Fokus; Enter/Leertaste zyklisiert nur eigene Felder. Vorgaben verändern sich nicht. Mit Orca zusätzlich sichtbaren Fokusring und angesagte Zeile/Spalte vergleichen, um DOM-Fokus und Lesocursor zu unterscheiden.
 3. Einen Hinweis auslösen. Ziel, Symbol und Erklärung müssen einmal verständlich angekündigt werden, ohne das Feld automatisch zu verändern.
 4. Einen Konflikt erzeugen. Nach zwei Sekunden müssen Feldbeschreibung und Live-Meldung denselben Sachverhalt nennen.
 5. Undo ausführen. Reset zuerst abbrechen und mit Escape schließen: Der Spielstand bleibt unverändert und der Fokus kehrt zum Reset-Button zurück. Erst die Bestätigung setzt zurück.

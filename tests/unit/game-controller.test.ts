@@ -59,6 +59,23 @@ describe('Game-Controller', () => {
     expect(status.getAttribute('aria-live')).toBe('polite');
   });
 
+  it('springt nach einer Eingabe mit ArrowUp in dieselbe Spalte der vorherigen Zeile', () => {
+    const { container, controller } = setup(createPuzzle(Array<CellValue>(36).fill('empty')));
+    getCells(container)[13].dispatch('click');
+    const cells = getCells(container);
+    const preventDefault = vi.fn();
+
+    expect(cells[13].focused).toBe(true);
+    cells[13].dispatch('keydown', { key: 'ArrowUp', preventDefault });
+
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    expect(cells[7].focused).toBe(true);
+    expect(cells[6].focused).toBe(false);
+    expect(cells.filter((cell) => cell.tabIndex === 0)).toEqual([cells[7]]);
+    expect(controller.getState().cells[13]).toBe('caterpillar');
+    controller.destroy();
+  });
+
   it('verändert Vorgaben weder im Zustand noch im Timer', () => {
     const initialCells = Array<CellValue>(36).fill('empty');
     initialCells[0] = 'butterfly';
