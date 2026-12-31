@@ -14,7 +14,7 @@ import {
   undoLastMove,
 } from '../game/state';
 import type { ConflictReport, GameState, Puzzle } from '../game/types';
-import { renderGrid } from './grid-dom';
+import { renderGrid, updateGridCell } from './grid-dom';
 import { clearHintMarker, getHintSymbolLabel, markHint } from './hint-marker';
 import type { HintMarker } from './hint-marker';
 
@@ -291,12 +291,16 @@ export function createGameController(options: GameControllerOptions): GameContro
     }, CONFLICT_DELAY_IN_MILLISECONDS);
   }
 
-  function render(focusIndex?: number): void {
+  function render(): void {
     cellElements = renderGrid(container, state.puzzle, state.cells, handleCellClick);
     updateControls();
-    if (focusIndex !== undefined) {
-      cellElements[focusIndex]?.focus({ preventScroll: true });
-    }
+  }
+
+  function updateCellInput(index: number): void {
+    clearConflictMarks();
+    updateGridCell(cellElements, state.puzzle, state.cells, index);
+    updateControls();
+    cellElements[index]?.focus({ preventScroll: true });
   }
 
   function handleCellClick(index: number): void {
@@ -317,7 +321,7 @@ export function createGameController(options: GameControllerOptions): GameContro
     lastInput = { index, timestamp };
     state = next;
     completed = isSolved(state.cells, state.puzzle);
-    render(index);
+    updateCellInput(index);
     if (completed) {
       cancelConflictCheck();
       showCompletion();

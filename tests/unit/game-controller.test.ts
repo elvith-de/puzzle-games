@@ -59,6 +59,22 @@ describe('Game-Controller', () => {
     expect(status.getAttribute('aria-live')).toBe('polite');
   });
 
+  it('aktualisiert Eingaben ohne Grid-Buttons zu ersetzen', () => {
+    const { container, controller } = setup(createPuzzle(Array<CellValue>(36).fill('empty')));
+    const initialCells = getCells(container);
+    const target = initialCells[13];
+
+    target.dispatch('click');
+    const updatedCells = getCells(container);
+
+    expect(updatedCells.every((cell, index) => cell === initialCells[index])).toBe(true);
+    expect(updatedCells[13].dataset.value).toBe('caterpillar');
+    expect(updatedCells[13].children[0].textContent).toBe('🐛');
+    expect(updatedCells[13].getAttribute('aria-label')).toContain('Raupe');
+    expect(updatedCells[13].focused).toBe(true);
+    controller.destroy();
+  });
+
   it('springt nach einer Eingabe mit ArrowUp in dieselbe Spalte der vorherigen Zeile', () => {
     const { container, controller } = setup(createPuzzle(Array<CellValue>(36).fill('empty')));
     getCells(container)[13].dispatch('click');

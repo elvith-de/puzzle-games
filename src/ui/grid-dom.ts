@@ -1,5 +1,6 @@
 import type { CellValue, Puzzle } from '../game/types';
 import { createGridCellViews } from './grid';
+import type { GridCellView } from './grid';
 
 export type CellClickHandler = (index: number) => void;
 
@@ -56,6 +57,29 @@ function installKeyboardNavigation(
   setActiveCell(0);
 }
 
+function updateCellElement(cell: HTMLButtonElement, view: GridCellView): void {
+  cell.dataset.cellIndex = String(view.index);
+  cell.dataset.value = view.value;
+  cell.dataset.given = String(view.given);
+  cell.setAttribute(
+    'aria-label',
+    `${view.label}${view.given ? '' : ', aktivieren mit Enter oder Leertaste'}`,
+  );
+  if (view.given) {
+    cell.setAttribute('aria-disabled', 'true');
+  } else {
+    cell.removeAttribute('aria-disabled');
+  }
+  const symbol = cell.children[0];
+  const marker = cell.children[1];
+  if (symbol) {
+    symbol.textContent = view.symbol;
+  }
+  if (marker) {
+    marker.textContent = view.given ? '•' : '';
+  }
+}
+
 export function renderGrid(
   container: HTMLElement,
   puzzle: Puzzle,
@@ -84,16 +108,6 @@ export function renderGrid(
     const cell = document.createElement('button');
     cell.type = 'button';
     cell.className = 'grid-cell';
-    cell.dataset.cellIndex = String(view.index);
-    cell.dataset.value = view.value;
-    cell.dataset.given = String(view.given);
-    cell.setAttribute(
-      'aria-label',
-      `${view.label}${view.given ? '' : ', aktivieren mit Enter oder Leertaste'}`,
-    );
-    if (view.given) {
-      cell.setAttribute('aria-disabled', 'true');
-    }
     if (onCellClick) {
       cell.addEventListener('click', () => onCellClick(view.index));
     }
@@ -101,14 +115,13 @@ export function renderGrid(
     const symbol = document.createElement('span');
     symbol.className = 'cell-symbol';
     symbol.setAttribute('aria-hidden', 'true');
-    symbol.textContent = view.symbol;
 
     const marker = document.createElement('span');
     marker.className = 'cell-marker';
     marker.setAttribute('aria-hidden', 'true');
-    marker.textContent = view.given ? '•' : '';
 
     cell.append(symbol, marker);
+    updateCellElement(cell, view);
     grid.append(cell);
     elements.push(cell);
   }
@@ -117,4 +130,18 @@ export function renderGrid(
   container.replaceChildren(scroll);
   installKeyboardNavigation(elements, puzzle.rows, puzzle.columns);
   return elements;
+}
+
+export function updateGridCell(
+  elements: readonly HTMLButtonElement[],
+  puzzle: Puzzle,
+  cells: readonly CellValue[],
+  index: number,
+): void {
+  const cell = elements[index];
+  const view = createGridCellViews(puzzle, cells)[index];
+  if (!cell || !view) {
+    throw new RangeError(`Unbekannter Zellenindex: ${index}`);
+  }
+  updateCellElement(cell, view);
 }
