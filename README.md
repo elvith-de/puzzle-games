@@ -18,7 +18,7 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 - T-11 ist umgesetzt: Unbegrenzte logische Hinweise markieren Ziel und Symbol ohne automatisches Ausfüllen, jeder Abruf wird gezählt, und der Abschluss zeigt Zeit, Züge und Hinweise mit einer Reduced-Motion-fähigen CSS-Animation.
 - T-12 ist umgesetzt: Ein eigener Tagesrätsel-Modus lädt die datumsabhängige ID ohne Format- oder Schwierigkeitsauswahl, wechselt DST-sicher um Berliner Mitternacht und hält abgeschlossene Daten über Moduswechsel sichtbar.
 - T-13 ist umgesetzt: IndexedDB speichert Theme, letzte Free-Game-Auswahl sowie Free- und Daily-Fortschritte mit Historie, Zählern und aktiver Timer-Zeit. Validierte Snapshots, Legacy-Migration und deutsche Fehler bei korrupten Daten ermöglichen eine sichere Wiederaufnahme.
-- T-14 ist in Bearbeitung: Tastaturnavigation, native Button-Semantik, Fokus-/Kontrasttests und eine kompaktere mobile Ansicht mit einklappbarer Spielhilfe sind umgesetzt. Tastatur (Chrome/Firefox Linux) und horizontales Scrollen (Firefox Android) sind manuell bestätigt; Screenreader, weitere Browser und der mobile Retest bleiben im [Accessibility-Audit](docs/accessibility.md) offen.
+- T-14 ist in Bearbeitung: Tastaturnavigation, native Button-Semantik, Fokus-/Kontrasttests und eine kompaktere mobile Ansicht mit einklappbarer Spielhilfe, Icon-Theme und breiten kleinen Rastern sind umgesetzt. Tastatur (Chrome/Firefox Linux), horizontales Scrollen und die erste Kompaktansicht (Firefox Android) sind manuell bestätigt; Screenreader, weitere Browser und der Retest der neuesten Mobiländerung bleiben im [Accessibility-Audit](docs/accessibility.md) offen.
 
 ## Technik
 

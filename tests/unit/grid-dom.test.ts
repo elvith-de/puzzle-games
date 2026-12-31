@@ -26,6 +26,7 @@ describe('renderGrid', () => {
     const given = grid.children.find((cell) => cell.dataset.given === 'true');
 
     expect(scroll.getAttribute('role')).toBe('region');
+    expect(scroll.getAttribute('aria-label')).toBe('Binairo-Spielfeld, bei Bedarf horizontal scrollbar');
     expect(scroll.tabIndex).toBe(0);
     expect(grid.getAttribute('role')).toBe('group');
     expect(grid.getAttribute('aria-keyshortcuts')).toContain('ArrowRight');

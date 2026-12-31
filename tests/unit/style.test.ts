@@ -54,7 +54,7 @@ describe('Stylesheet', () => {
     );
   });
 
-  it('kompaktiert mobile Auswahlfelder und hält den Hilfeschalter touchfreundlich', () => {
+  it('kompaktiert die Mobile-Ansicht und skaliert kleine Raster mit Mindestgröße', () => {
     const mobileStart = styles.indexOf('@media (max-width: 40rem)');
     const mobileEnd = styles.indexOf('@media (prefers-color-scheme: dark)');
     const mobile = styles.slice(mobileStart, mobileEnd);
@@ -63,9 +63,29 @@ describe('Stylesheet', () => {
     expect(mobile).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
     expect(mobile).toContain('.mode-controls .control-field');
     expect(mobile).toContain('grid-column: 1 / -1');
+    expect(mobile).toContain('min-width: min-content');
+    expect(mobile).toContain('minmax(2.25rem, 1fr)');
+    expect(mobile).toContain('grid-template-rows: none');
+    expect(mobile).toContain('aspect-ratio: 1');
     expect(mobile).toContain('.game-help:not([open])');
     expect(summaryRule).toContain('min-height: 2.75rem');
     expect(summaryRule).toContain('cursor: pointer');
+  });
+
+  it('stellt den Header und die drei Theme-Zustände mobil als kompakte Icons dar', () => {
+    const mobileStart = styles.indexOf('@media (max-width: 40rem)');
+    const mobileEnd = styles.indexOf('@media (prefers-color-scheme: dark)');
+    const mobile = styles.slice(mobileStart, mobileEnd);
+
+    expect(mobile).toContain('flex-direction: row');
+    expect(mobile).toContain('flex-wrap: nowrap');
+    expect(mobile).toContain('width: 2.75rem');
+    expect(mobile).toContain(".theme-toggle[data-theme-preference='system']::before");
+    expect(mobile).toContain("content: 'A'");
+    expect(mobile).toContain(".theme-toggle[data-theme-preference='light']::before");
+    expect(mobile).toContain("content: '☀'");
+    expect(mobile).toContain(".theme-toggle[data-theme-preference='dark']::before");
+    expect(mobile).toContain("content: '☾'");
   });
 
   it('reserviert im Scrollcontainer Platz für den vollständigen Abschlussrahmen', () => {

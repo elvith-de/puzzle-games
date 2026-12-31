@@ -464,12 +464,15 @@ h1 {
   }
 
   .app-header {
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: nowrap;
     gap: 0.75rem;
+    align-items: flex-start;
     margin-bottom: 1rem;
   }
 
   .heading-group {
+    flex: 1;
     min-width: 0;
   }
 
@@ -478,8 +481,32 @@ h1 {
   }
 
   .theme-toggle {
-    width: 100%;
-    padding-block: 0.5rem;
+    display: grid;
+    flex: 0 0 2.75rem;
+    place-items: center;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .theme-toggle::before {
+    font-size: 1.25rem;
+    font-weight: 750;
+    line-height: 1;
+  }
+
+  .theme-toggle[data-theme-preference='system']::before {
+    content: 'A';
+  }
+
+  .theme-toggle[data-theme-preference='light']::before {
+    content: '☀';
+  }
+
+  .theme-toggle[data-theme-preference='dark']::before {
+    content: '☾';
   }
 
   .controls {
@@ -520,6 +547,18 @@ h1 {
 
   .start-button {
     grid-column: 1 / -1;
+  }
+
+  .binairo-grid {
+    width: 100%;
+    min-width: min-content;
+    grid-template-columns: repeat(var(--grid-columns), minmax(2.25rem, 1fr));
+    grid-template-rows: none;
+  }
+
+  .grid-cell {
+    width: 100%;
+    aspect-ratio: 1;
   }
 
   .daily-panel {

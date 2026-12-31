@@ -292,3 +292,11 @@ Die Kontrasttests lesen die tatsächlichen CSS-Variablen und berechnen Text- und
 Es gibt kein automatisches Scrollen und keine Fokusverschiebung. Zellgrößen, Themes, horizontale Scrollcontainer und Spiellogik bleiben unverändert. Der gemeldete initiale Viewport-Befund ist damit im Code adressiert, aber bis zum erneuten Test auf dem Android-Gerät und bei 320 px nicht als visuell verifiziert markiert.
 
 **Begründung:** Die Gruppierung und die einklappbare Hilfe reduzieren die Höhe, ohne wichtige Bedienelemente zu entfernen oder die native Tastaturbedienung zu verändern. Eine reine CSS-/DOM-Prüfung kann die tatsächliche Verbesserung im initialen Viewport nicht belegen.
+
+## T14-5: Mobiler Icon-Theme-Button und flexible Rasterbreite
+
+**Entscheidung:** Unter 40 rem steht der Header in einer nicht umbrechenden Zeile. Der Theme-Button wird eine 44 × 44 px große Schaltfläche oben rechts; CSS-Pseudoelemente zeigen `A` für System, `☀` für Hell und `☾` für Dunkel anhand des vorhandenen `data-theme-preference`. Der sichtbare Langtext wird mobil nur visuell zurückgenommen. `textContent`, der vollständige zustandsabhängige `aria-label`, die Theme-Logik und die Persistenz bleiben unverändert.
+
+Mobile Raster erhalten `width: 100%`, `min-width: min-content`, Spalten mit `minmax(2.25rem, 1fr)` und Zellen mit `aspect-ratio: 1`; die festen Desktop-Zeilenspuren werden mobil durch automatische Zeilen ersetzt. Dadurch verteilen fraktionale Spuren freie Breite auf kleine Raster, während die Min-content-Breite großer Raster weiterhin den vorhandenen Scrollcontainer auslöst. Der Desktop-Clamp `clamp(2.25rem, 4vw, 3rem)` und die Spiellogik bleiben unverändert. Die Scrollregion heißt jetzt neutral „bei Bedarf horizontal scrollbar“.
+
+**Begründung:** Die erste Kompaktansicht wurde auf Android positiv beurteilt, jedoch nicht explizit bei 320 px. Icons und flexible Raster setzen die beiden neuen Gerätewünsche ohne Paket oder JavaScript-Layoutmessung um. Ihre tatsächliche Breite, Quadratik und Scrollgrenze müssen auf Android und bei 320 px erneut geprüft werden; die automatisierten Tests belegen nur die vorhandenen CSS-Regeln.

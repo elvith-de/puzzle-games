@@ -65,7 +65,7 @@ export function renderGrid(
   const scroll = document.createElement('div');
   scroll.className = 'grid-scroll';
   scroll.setAttribute('role', 'region');
-  scroll.setAttribute('aria-label', 'Horizontal scrollbares Binairo-Spielfeld');
+  scroll.setAttribute('aria-label', 'Binairo-Spielfeld, bei Bedarf horizontal scrollbar');
   scroll.tabIndex = 0;
 
   const grid = document.createElement('div');
