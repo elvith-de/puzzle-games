@@ -88,6 +88,22 @@ describe('Stylesheet', () => {
     expect(mobile).toContain("content: '☾'");
   });
 
+  it('zentriert das mobile Theme-Icon in einer Flex-Zeile', () => {
+    const mobileStart = styles.indexOf('@media (max-width: 40rem)');
+    const mobileEnd = styles.indexOf('@media (prefers-color-scheme: dark)');
+    const mobile = styles.slice(mobileStart, mobileEnd);
+    const toggleRule = mobile.match(/\.theme-toggle\s*\{([^}]+)\}/)?.[1];
+    const iconRule = mobile.match(/\.theme-toggle::before\s*\{([^}]+)\}/)?.[1];
+
+    expect(toggleRule).toContain('display: flex');
+    expect(toggleRule).toContain('align-items: center');
+    expect(toggleRule).toContain('justify-content: center');
+    expect(toggleRule).toContain('line-height: 0');
+    expect(toggleRule).not.toContain('place-items');
+    expect(iconRule).toContain('display: block');
+    expect(iconRule).toContain('line-height: 1');
+  });
+
   it('reserviert im Scrollcontainer Platz für den vollständigen Abschlussrahmen', () => {
     const scrollRule = styles.match(/\.grid-scroll\s*\{([^}]+)\}/)?.[1];
     const completionRule = styles.match(

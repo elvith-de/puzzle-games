@@ -48,6 +48,7 @@ Deaktivierte Bedienelemente sind von den Textkontrast-Anforderungen ausgenommen;
 - Das horizontale Scrollen des Spielfelds wurde mit Firefox unter Android getestet und funktioniert.
 - Der ursprüngliche Screenshot zeigte ein großes Menü, wodurch das Spiel zunächst außerhalb des initialen Viewports lag.
 - Die erste Kompaktänderung wurde auf Android visuell als besser beurteilt; 320 px wurden nicht explizit eingestellt. Die danach umgesetzten Theme-Icons und breiten kleinen Raster benötigen noch einen Geräteretest.
+- In Firefox Desktop wurden 320 px und ein simuliertes Pixel 8/9 mit 412 px geprüft. Das Layout und das breite 6×6-Raster wurden als gut beurteilt; das Theme-Icon saß zu hoch. Die Flex-Korrektur benötigt noch einen Sichtretest und ersetzt keinen echten Android-Test.
 - macOS konnte mangels Geräten nicht getestet werden. Screenreader-Checks, Windows, VoiceOver auf einem iPhone und die übrige Browser-Matrix bleiben offen; ein iPad steht nicht zur Verfügung.
 
 ## Offene manuelle Abnahme
@@ -57,12 +58,13 @@ Die folgenden Punkte sind **OFFEN** oder nur **TEILWEISE BESTANDEN**, nicht voll
 | Umgebung | Erforderlicher Check | Status |
 | --- | --- | --- |
 | Chrome und Firefox unter Linux | Zentrale Tastaturbedienung | TEILWEISE BESTANDEN: Tastatur funktioniert; übrige Abläufe und Screenreader OFFEN |
-| Firefox unter Android | Horizontales Scrollen, Kompaktansicht, Theme-Icon und Rasterbreite | Scrollen und erste Kompaktansicht BESTANDEN; neue Icon-/Rasteransicht RETEST OFFEN; 320 px nicht explizit getestet |
+| Firefox Desktop, responsive Simulation mit 320 px und Pixel 8/9 mit 412 px | Layout, breites 6×6-Raster und Theme-Icon | Layout und Raster BESTANDEN; Icon-Korrektur RETEST OFFEN; keine echte Gerätemessung |
+| Firefox unter Android | Horizontales Scrollen, Kompaktansicht, Theme-Icon und Rasterbreite | Scrollen und erste Kompaktansicht BESTANDEN; Raster nur in Desktop-Simulation geprüft; echter Android- und Icon-Retest OFFEN |
 | Aktuelles NVDA mit Chrome und Edge unter Windows | Vollständiger zentraler Tastatur- und Screenreader-Ablauf | OFFEN |
 | Aktuelles VoiceOver mit Safari unter macOS | Group-, Button-, Live-Region- und Rotor-Ansagen | OFFEN: keine Geräte verfügbar |
 | VoiceOver mit Safari auf einem aktuellen iPhone | Touch, scrollbare große Raster, Gesten und Ansagen | OFFEN; iPad nicht verfügbar |
 | Aktuelle Edge- und Safari-Versionen sowie vollständige Chrome-/Firefox-Matrix | Tastatur, sichtbarer Fokus, Kontraste und keine blockierenden Darstellungsfehler | OFFEN |
-| Mobile Viewports ab 320 px sowie Desktop | Kompaktansicht, initialer Viewport, Theme-Icon, kleine/große Raster, Touch-Größen und Fokus ohne Clipping | RETEST OFFEN |
+| Mobile Viewports ab 320 px sowie Desktop | Kompaktansicht, initialer Viewport, Theme-Icon, kleine/große Raster, Touch-Größen und Fokus ohne Clipping | 320/412 px in Simulation größtenteils BESTANDEN; Icon-Korrektur und echte Geräte RETEST OFFEN |
 
 ### Manueller Standardablauf
 
@@ -76,10 +78,10 @@ Die folgenden Punkte sind **OFFEN** oder nur **TEILWEISE BESTANDEN**, nicht voll
 8. Ein 14×14-Raster auf schmalem Viewport prüfen. Horizontaler Scrollbereich, Fokus-Rahmen und Abschlussrahmen dürfen nicht abgeschnitten werden.
 9. `prefers-reduced-motion: reduce` aktivieren und einen Abschluss auslösen. Keine Bewegung; Zeit, Züge und Hinweise bleiben lesbar.
 10. Den freien und den Daily-Spielstand nach einem Reload fortsetzen. Feld, Historie, Zähler, Timer und Daily-Marker müssen mit den Ansagen übereinstimmen.
-11. Die Mobile-Ansicht bei explizit 320 px und auf dem verwendeten Android-Gerät erneut prüfen: Das Theme-Icon steht oben rechts und zeigt A/☀/☾ passend zur Präferenz; sein zugänglicher Name bleibt vollständig. Ein 6×6-Raster füllt die Breite mit quadratischen Zellen, ein 14×14-Raster scrollt weiter horizontal. Auswahlfelder und Fokusrahmen dürfen nicht überlappen oder abgeschnitten werden.
+11. Die korrigierte Icon-Zentrierung bei 320 px, 412 px und auf Android sichtbar prüfen. Layout und breites 6×6-Raster waren in der Firefox-Simulation gut und sind auf einem echten Gerät zu wiederholen; ein 14×14-Raster muss weiter horizontal scrollen. Auswahlfelder, Icon und Fokusrahmen dürfen nicht verrutscht, überlappt oder abgeschnitten sein.
 
 ## Bekannte Beobachtungen und Retests
 
 Die minimale Zellgröße großer mobiler Raster bleibt 36 px und liegt damit unter der optionalen 44-px-Empfehlung, überschreitet aber die WCAG-Mindestgröße. Der Desktop-Clamp seit T-7 bleibt unverändert; mobil kommen fraktionale Tracks und quadratische Zellen hinzu. Die reale Touch-Nutzbarkeit muss im offenen Gerätetest beurteilt werden.
 
-Der gemeldete Befund eines zu hohen initialen Menüs wurde durch gruppierte Auswahlfelder, geringere mobile Abstände und die standardmäßig eingeklappte Spielhilfe adressiert und auf Android erstmals positiv beurteilt. Theme-Icon und breite kleine Raster sind weitere, noch nicht gerätetestete Änderungen; auch ein expliziter 320-px-Check bleibt offen.
+Der gemeldete Befund eines zu hohen initialen Menüs wurde durch gruppierte Auswahlfelder, geringere mobile Abstände und die standardmäßig eingeklappte Spielhilfe adressiert. Layout und breites 6×6-Raster wurden in Firefox-Simulationen bei 320 und 412 px positiv beurteilt. Das zu hoch sitzende Theme-Icon wurde auf eine zentrierte Flex-Zeile umgestellt; sein Sichtretest und ein echter Android-Test bleiben offen.
