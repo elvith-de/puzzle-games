@@ -2,7 +2,7 @@
 
 ## Projektüberblick
 
-Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. Der aktuelle Umsetzungsstand ist T-14 in Bearbeitung: automatisierte Tastatur-, ARIA-, Fokus- und Kontrastkorrekturen sowie eine kompakte Mobile-Ansicht mit Icon-Theme und flexiblen Rastern; Tastatur unter Linux, Android-Scrollen, die erste Kompaktansicht und 320-/412-px-Simulationen sind manuell bestätigt, die Icon-Feinkorrektur, echte Gerätetests, Screenreader und übrige Browser sind noch offen.
+Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. Der aktuelle Umsetzungsstand ist T-14 in Bearbeitung: automatisierte Tastatur-, ARIA-, Fokus- und Kontrastkorrekturen sowie eine kompakte Mobile-Ansicht mit Icon-Theme und flexiblen Rastern; Tastatur unter Linux, Android-Scrollen, die erste Kompaktansicht und 320-/412-px-Simulationen einschließlich Icon-Zentrierung sind manuell bestätigt, echte Gerätetests, Screenreader und übrige Browser sind noch offen.
 
 Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](docs/plan.md), die [Conventions](docs/conventions.md) und das [Decision Log](docs/decisions.md). Vor Änderungen sind diese Dokumente sowie die nächstgelegenen vorhandenen Code- und Testmuster zu lesen.
 
