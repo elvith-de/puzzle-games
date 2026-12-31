@@ -46,7 +46,8 @@ Deaktivierte Bedienelemente sind von den Textkontrast-Anforderungen ausgenommen;
 
 - Die Tastaturbedienung wurde mit Chrome und Firefox unter Linux getestet und funktioniert.
 - Orca liest Texte sowie Felder mit Inhalt bei der Navigation sauber vor. Bei der Beobachtung von ArrowUp ab Zeile 3/Spalte 2 wurde Zeile 2/Spalte 1 gemeldet; ob der sichtbare DOM-Fokus oder nur Orcas Lesocursor beziehungsweise Ansage abweicht, ist noch zu klären.
-- Die zugehörigen Standardeinstellungen sind **Caret-Navigation AN**, **automatischer Fokus-Modus AUS** und **Layout-Modus AN**. Der eingeblendete Hilfetext sagt, dass Caret-Navigation Pfeiltasten, Pos1 und Ende selbst verarbeitet und der automatische Fokus-Modus in interaktive Elemente wechseln würde. Das ist eine plausible Erklärung, aber noch keine bestätigte Ursache.
+- Die ursprünglichen Standardeinstellungen sind **Caret-Navigation AN**, **automatischer Fokus-Modus AUS** und **Layout-Modus AN**. Der eingeblendete Hilfetext sagt, dass Caret-Navigation Pfeiltasten, Pos1 und Ende selbst verarbeitet und der automatische Fokus-Modus in interaktive Elemente wechseln würde. Das ist eine plausible Erklärung, aber noch keine bestätigte Ursache.
+- Schritt 1 mit aktiviertem automatischem Fokus-Modus zeigte dasselbe Verhalten. Zusätzlich wurde ein nicht direkt reproduzierbarer Sprung aus dem Spielfeld auf einen Button darüber beim Ausfüllen gemeldet; ohne Orca läuft alles wie gewohnt. Da jede Eingabe das komplette Grid-DOM ersetzt und den Fokus danach wiederherstellt, ist auch ein Verlust von Orcas virtuellem Cursor beim Neu-Rendern ein möglicher Faktor.
 - Das horizontale Scrollen des Spielfelds wurde mit Firefox unter Android getestet und funktioniert.
 - Der ursprüngliche Screenshot zeigte ein großes Menü, wodurch das Spiel zunächst außerhalb des initialen Viewports lag.
 - Die erste Kompaktänderung wurde auf Android visuell als besser beurteilt; 320 px wurden auf dem Gerät nicht explizit eingestellt.
@@ -61,7 +62,7 @@ Die folgenden Punkte sind **OFFEN** oder nur **TEILWEISE BESTANDEN**, nicht voll
 | Umgebung | Erforderlicher Check | Status |
 | --- | --- | --- |
 | Chrome und Firefox unter Linux | Zentrale Tastaturbedienung | TEILWEISE BESTANDEN: Tastatur funktioniert; übrige Abläufe und Screenreader OFFEN |
-| Orca mit Firefox und Chrome unter Linux (Fedora, KDE) | Vollständiger zentraler Screenreader-Ablauf (Group, Buttons, Live-Regionen) | TEILWEISE BESTANDEN: Text und Feldinhalte werden sauber gelesen; zentraler Ablauf, ArrowUp-Zielspalte und Einstellungs-A/B-Test OFFEN |
+| Orca mit Firefox und Chrome unter Linux (Fedora, KDE) | Vollständiger zentraler Screenreader-Ablauf (Group, Buttons, Live-Regionen) | TEILWEISE BESTANDEN: Text und Feldinhalte werden sauber gelesen; Schritt 1 ohne Änderung, Schritt 2 und möglicher Fokusverlust beim Neu-Rendern OFFEN |
 | Firefox Desktop, responsive Simulation mit 320 px und Pixel 8/9 mit 412 px | Layout, breites 6×6-Raster und Theme-Icon | Layout, Raster und Icon-Zentrierung in Simulation BESTANDEN; keine echte Gerätemessung |
 | Firefox und Chrome auf einem echten Android-Gerät | Horizontales Scrollen, Kompaktansicht, Theme-Icon und Rasterbreite | BESTANDEN: Icon optisch richtig, 6×6 größer und 14×14 weiter horizontal scrollbar; 320 px nicht explizit eingestellt |
 | Aktuelles NVDA mit Firefox und Chrome unter Windows 11 | Vollständiger zentraler Tastatur- und Screenreader-Ablauf | OFFEN |
@@ -73,7 +74,7 @@ Die folgenden Punkte sind **OFFEN** oder nur **TEILWEISE BESTANDEN**, nicht voll
 ### Manueller Standardablauf
 
 1. Ausschließlich mit Tab, Shift+Tab, Pfeiltasten, Enter/Leertaste und Escape starten. Modus, Format, Schwierigkeit und „Rätsel starten“ müssen erreichbar und verständlich benannt sein.
-2. In das Raster wechseln. Der Scrollcontainer und genau eine Zelle sind Tab-Stationen. Pfeiltasten bewegen den Fokus; Enter/Leertaste zyklisiert nur eigene Felder. Vorgaben verändern sich nicht. Mit Orca zusätzlich sichtbaren Fokusring und angesagte Zeile/Spalte vergleichen, um DOM-Fokus und Lesocursor zu unterscheiden. Dafür zuerst den automatischen Fokus-Modus aktivieren und bei weiterem Befund anschließend die Caret-Navigation deaktivieren; der Layout-Modus bleibt zur Kontrolle unverändert.
+2. In das Raster wechseln. Der Scrollcontainer und genau eine Zelle sind Tab-Stationen. Pfeiltasten bewegen den Fokus; Enter/Leertaste zyklisiert nur eigene Felder. Vorgaben verändern sich nicht. Mit Orca zusätzlich sichtbaren Fokusring und angesagte Zeile/Spalte vergleichen, um DOM-Fokus und Lesocursor zu unterscheiden. Schritt 1 mit aktiviertem automatischem Fokus-Modus blieb ohne Änderung. Für Schritt 2 bei weiterhin aktiviertem Fokus-Modus die Caret-Navigation deaktivieren; der Layout-Modus bleibt zur Kontrolle unverändert. ArrowUp und mehrere Eingaben prüfen und Fokusring, Ansage sowie Sprünge aus dem Grid notieren.
 3. Einen Hinweis auslösen. Ziel, Symbol und Erklärung müssen einmal verständlich angekündigt werden, ohne das Feld automatisch zu verändern.
 4. Einen Konflikt erzeugen. Nach zwei Sekunden müssen Feldbeschreibung und Live-Meldung denselben Sachverhalt nennen.
 5. Undo ausführen. Reset zuerst abbrechen und mit Escape schließen: Der Spielstand bleibt unverändert und der Fokus kehrt zum Reset-Button zurück. Erst die Bestätigung setzt zurück.

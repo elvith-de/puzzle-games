@@ -2,7 +2,7 @@
 
 ## Projektüberblick
 
-Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. Der aktuelle Umsetzungsstand ist T-14 in Bearbeitung: automatisierte Tastatur-, ARIA-, Fokus- und Kontrastkorrekturen sowie responsive Mobile-Ansicht; manuell bestätigt sind Tastatur unter Linux, mobile Layouts in Simulation und mit Firefox/Chrome auf Android sowie Orca-Feldansagen. Offen sind der Orca-ArrowUp-Einstellungstest, weitere Geräte, NVDA/VoiceOver und übrige Browser.
+Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. Der aktuelle Umsetzungsstand ist T-14 in Bearbeitung: automatisierte Tastatur-, ARIA-, Fokus- und Kontrastkorrekturen sowie responsive Mobile-Ansicht; manuell bestätigt sind Tastatur unter Linux, mobile Layouts in Simulation und mit Firefox/Chrome auf Android sowie Orca-Feldansagen. Offen sind die Orca-Navigationsklärung, weitere Geräte, NVDA/VoiceOver und übrige Browser.
 
 Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](docs/plan.md), die [Conventions](docs/conventions.md) und das [Decision Log](docs/decisions.md). Vor Änderungen sind diese Dokumente sowie die nächstgelegenen vorhandenen Code- und Testmuster zu lesen.
 

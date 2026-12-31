@@ -332,3 +332,11 @@ Mobile Raster erhalten `width: 100%`, `min-width: min-content`, Spalten mit `min
 Der Gegencheck aktiviert zuerst nur den automatischen Fokus-Modus. Bleibt der Befund bestehen, wird danach zusätzlich die Caret-Navigation deaktiviert. Der Layout-Modus bleibt unverändert, und pro Lauf werden sichtbarer Fokusring sowie angesagte Zeile/Spalte notiert. Am Anwendungscode wird weiterhin nichts geändert.
 
 **Begründung:** Die schrittweise Änderung jeweils einer Einstellung trennt Orcas eigene Caret-Navigation von der Fokusübernahme durch die Website. So lässt sich erkennen, ob die Web-Logik die Pfeiltaste überhaupt erhält, ohne die bisher funktionierenden Screenreader-Ansagen durch eine vorschnelle ARIA-Änderung zu gefährden.
+
+## T14-11: Schritt 1 und möglicher Fokusverlust beim Grid-Rendern
+
+**Entscheidung:** Schritt 1 mit aktiviertem automatischem Fokus-Modus hat das ArrowUp-Verhalten nicht verändert. Für Schritt 2 wird jetzt bei weiterhin aktiviertem Fokus-Modus und unverändertem Layout-Modus die Caret-Navigation deaktiviert. Der zusätzlich gemeldete, nicht direkt reproduzierbare Sprung aus dem Grid auf einen Button darüber beim Ausfüllen wird separat festgehalten; ohne Orca ist das Verhalten normal.
+
+Bei jeder eigenen Eingabe ruft `handleCellClick` derzeit `render(index)` auf. `renderGrid` ersetzt mit `container.replaceChildren(scroll)` den gesamten Grid-Container, bevor der Fokus am selben Index wiederhergestellt wird. Dadurch wird der zuvor fokussierte Button entfernt; ein Verlust von Orcas virtuellem Cursor ist deshalb neben der Tastenabfangung ein eigener, noch unbewiesener möglicher Faktor. Nach Schritt 2 wird bei weiterem Fokusverlust geprüft, ob Zellen stattdessen im bestehenden DOM aktualisiert werden können.
+
+**Begründung:** Die Beobachtung darf nicht monokausal Orca zugeschrieben werden. Der Einstellungstest klärt zuerst, ob Pfeiltasten die Website erreichen; der DOM-Austausch ist ein separater möglicher Auslöser für Sprünge beim Ausfüllen. Eine Umstellung auf In-place-Aktualisierung erfolgt erst nach diesem Befund und mit Regressionstests für Fokus, Historie und Konflikte.
