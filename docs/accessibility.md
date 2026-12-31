@@ -2,7 +2,7 @@
 
 ## Status und Grenze
 
-Dieser Stand dokumentiert die automatisierten T-14-Prüfungen und die noch offene manuelle Abnahme. In der Entwicklungssandbox sind weder ein Browser noch NVDA oder VoiceOver verfügbar. Die automatisierten DOM- und CSS-Tests ersetzen daher keine echte Screenreader- oder Browser-Matrix. T-14 ist mit diesem Stand **noch nicht vollständig abgenommen**.
+Dieser Stand dokumentiert die automatisierten T-14-Prüfungen und die noch offene manuelle Abnahme. In der Entwicklungssandbox sind weder ein Browser noch NVDA, Orca oder VoiceOver verfügbar. Die automatisierten DOM- und CSS-Tests ersetzen daher keine echte Screenreader- oder Browser-Matrix. T-14 ist mit diesem Stand **noch nicht vollständig abgenommen**.
 
 ## Automatisierte Nachweise
 
@@ -49,7 +49,7 @@ Deaktivierte Bedienelemente sind von den Textkontrast-Anforderungen ausgenommen;
 - Der ursprüngliche Screenshot zeigte ein großes Menü, wodurch das Spiel zunächst außerhalb des initialen Viewports lag.
 - Die erste Kompaktänderung wurde auf Android visuell als besser beurteilt; 320 px wurden nicht explizit eingestellt. Die danach umgesetzten Theme-Icons und breiten kleinen Raster benötigen noch einen Geräteretest.
 - In Firefox Desktop wurden 320 px und ein simuliertes Pixel 8/9 mit 412 px geprüft. Das Layout und das breite 6×6-Raster wurden als gut beurteilt; das Theme-Icon saß zu hoch. Die Flex-Korrektur benötigt noch einen Sichtretest und ersetzt keinen echten Android-Test.
-- macOS konnte mangels Geräten nicht getestet werden. Screenreader-Checks, Windows, VoiceOver auf einem iPhone und die übrige Browser-Matrix bleiben offen; ein iPad steht nicht zur Verfügung.
+- macOS konnte mangels Geräten nicht getestet werden; ein Mac und ein iPad stehen nicht zur Verfügung. Die Screenreader-Checks bleiben offen und sind mit NVDA unter Windows 11, Orca unter Fedora/KDE sowie VoiceOver auf einem iPhone geplant; Letzteres ist ein Firmengerät, dessen Geräteverwaltung Bedienungshilfen möglicherweise einschränkt. Die übrige Browser-Matrix bleibt ebenfalls offen.
 
 ## Offene manuelle Abnahme
 
@@ -58,11 +58,12 @@ Die folgenden Punkte sind **OFFEN** oder nur **TEILWEISE BESTANDEN**, nicht voll
 | Umgebung | Erforderlicher Check | Status |
 | --- | --- | --- |
 | Chrome und Firefox unter Linux | Zentrale Tastaturbedienung | TEILWEISE BESTANDEN: Tastatur funktioniert; übrige Abläufe und Screenreader OFFEN |
+| Orca mit Firefox und Chrome unter Linux (Fedora, KDE) | Vollständiger zentraler Screenreader-Ablauf (Group, Buttons, Live-Regionen) | OFFEN |
 | Firefox Desktop, responsive Simulation mit 320 px und Pixel 8/9 mit 412 px | Layout, breites 6×6-Raster und Theme-Icon | Layout und Raster BESTANDEN; Icon-Korrektur RETEST OFFEN; keine echte Gerätemessung |
 | Firefox unter Android | Horizontales Scrollen, Kompaktansicht, Theme-Icon und Rasterbreite | Scrollen und erste Kompaktansicht BESTANDEN; Raster nur in Desktop-Simulation geprüft; echter Android- und Icon-Retest OFFEN |
-| Aktuelles NVDA mit Chrome und Edge unter Windows | Vollständiger zentraler Tastatur- und Screenreader-Ablauf | OFFEN |
-| Aktuelles VoiceOver mit Safari unter macOS | Group-, Button-, Live-Region- und Rotor-Ansagen | OFFEN: keine Geräte verfügbar |
-| VoiceOver mit Safari auf einem aktuellen iPhone | Touch, scrollbare große Raster, Gesten und Ansagen | OFFEN; iPad nicht verfügbar |
+| Aktuelles NVDA mit Firefox und Chrome unter Windows 11 | Vollständiger zentraler Tastatur- und Screenreader-Ablauf | OFFEN |
+| Aktuelles VoiceOver mit Safari unter macOS | Group-, Button-, Live-Region- und Rotor-Ansagen | OFFEN: kein Mac verfügbar |
+| VoiceOver mit Safari auf einem aktuellen iPhone | Touch, scrollbare große Raster, Gesten und Ansagen | OFFEN: nur iPhone (Firmengerät) verfügbar, iPad und Mac nicht vorhanden; vor dem Test prüfen, ob die Geräteverwaltung VoiceOver einschränkt |
 | Aktuelle Edge- und Safari-Versionen sowie vollständige Chrome-/Firefox-Matrix | Tastatur, sichtbarer Fokus, Kontraste und keine blockierenden Darstellungsfehler | OFFEN |
 | Mobile Viewports ab 320 px sowie Desktop | Kompaktansicht, initialer Viewport, Theme-Icon, kleine/große Raster, Touch-Größen und Fokus ohne Clipping | 320/412 px in Simulation größtenteils BESTANDEN; Icon-Korrektur und echte Geräte RETEST OFFEN |
 
