@@ -54,6 +54,20 @@ describe('Stylesheet', () => {
     );
   });
 
+  it('kompaktiert mobile Auswahlfelder und hält den Hilfeschalter touchfreundlich', () => {
+    const mobileStart = styles.indexOf('@media (max-width: 40rem)');
+    const mobileEnd = styles.indexOf('@media (prefers-color-scheme: dark)');
+    const mobile = styles.slice(mobileStart, mobileEnd);
+    const summaryRule = styles.match(/\.game-help summary\s*\{([^}]+)\}/)?.[1];
+
+    expect(mobile).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
+    expect(mobile).toContain('.mode-controls .control-field');
+    expect(mobile).toContain('grid-column: 1 / -1');
+    expect(mobile).toContain('.game-help:not([open])');
+    expect(summaryRule).toContain('min-height: 2.75rem');
+    expect(summaryRule).toContain('cursor: pointer');
+  });
+
   it('reserviert im Scrollcontainer Platz für den vollständigen Abschlussrahmen', () => {
     const scrollRule = styles.match(/\.grid-scroll\s*\{([^}]+)\}/)?.[1];
     const completionRule = styles.match(

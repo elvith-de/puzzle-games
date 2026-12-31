@@ -281,6 +281,14 @@ Die Kontrasttests lesen die tatsächlichen CSS-Variablen und berechnen Text- und
 
 ## T14-3: Automatisierte Nachweise und offene manuelle Abnahme
 
-**Entscheidung:** `docs/accessibility.md` trennt automatisierte Nachweise von offenen manuellen Checks. Dokumentiert sind Tastatur- und ARIA-Tests, Fokus-Restore, Live-Regionen, Reset/Escape, Reduzierte Bewegung, CSS-Kontraste und Touch-Grenzen. NVDA mit Chrome/Edge, VoiceOver mit Safari auf macOS und iOS sowie aktuelle Chrome-, Edge-, Firefox- und Safari-Versionen sind ausdrücklich mit Status OFFEN aufgeführt; ein manueller Standardablauf ist enthalten.
+**Entscheidung:** `docs/accessibility.md` trennt automatisierte Nachweise von manuellen Teilergebnissen und offenen Checks. Dokumentiert sind Tastatur- und ARIA-Tests, Fokus-Restore, Live-Regionen, Reset/Escape, Reduzierte Bewegung, CSS-Kontraste und Touch-Grenzen. Die manuelle Rückmeldung bestätigt die Tastaturbedienung mit Chrome/Firefox unter Linux und horizontales Scrollen mit Firefox unter Android. NVDA unter Windows, VoiceOver auf macOS und iPhone sowie die übrige Browser-Matrix bleiben OFFEN; macOS und iPad konnten mangels Geräten nicht getestet werden.
 
-**Begründung:** In der Sandbox sind weder Browser noch NVDA oder VoiceOver verfügbar. T-14 wird mit den automatisierten Korrekturen als Draft geliefert, aber nicht als vollständig abgenommen bezeichnet. Die echte Browser- und Screenreader-Matrix bleibt eine erforderliche Restabnahme und überschneidet sich mit den für T-15 geplanten End-to-End-Tests.
+**Begründung:** In der Sandbox sind weder Browser noch NVDA oder VoiceOver verfügbar. Die bestätigten Teilergebnisse ersetzen keine vollständige Matrix. T-14 wird als Draft geführt und nicht als vollständig abgenommen bezeichnet; die Restabnahme überschneidet sich mit den für T-15 geplanten End-to-End-Tests.
+
+## T14-4: Kompakte mobile Anordnung nach Screenshot-Befund
+
+**Entscheidung:** Die Labels und Selects für Spielmodus, Feldformat und Schwierigkeit werden in `.control-field`-Gruppen zusammengefasst. Unter 40 rem stehen Feldformat und Schwierigkeit in zwei gleich breiten Spalten, der Spielmodus bleibt eine kompakte Zeile und „Rätsel starten“ nutzt eine eigene volle Zeile. Header und vertikale Abstände werden mobil reduziert. Die ausführliche Spielhilfe wird ein standardmäßig geschlossenes, natives `details`-Element mit einer mindestens 44 px hohen Summary; die bestehende `aria-describedby`-Verknüpfung zum Spielfeld bleibt erhalten.
+
+Es gibt kein automatisches Scrollen und keine Fokusverschiebung. Zellgrößen, Themes, horizontale Scrollcontainer und Spiellogik bleiben unverändert. Der gemeldete initiale Viewport-Befund ist damit im Code adressiert, aber bis zum erneuten Test auf dem Android-Gerät und bei 320 px nicht als visuell verifiziert markiert.
+
+**Begründung:** Die Gruppierung und die einklappbare Hilfe reduzieren die Höhe, ohne wichtige Bedienelemente zu entfernen oder die native Tastaturbedienung zu verändern. Eine reine CSS-/DOM-Prüfung kann die tatsächliche Verbesserung im initialen Viewport nicht belegen.

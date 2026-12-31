@@ -9,6 +9,7 @@ Dieser Stand dokumentiert die automatisierten T-14-Prüfungen und die noch offen
 | Bereich | Ergebnis im Code | Automatisierter Nachweis |
 | --- | --- | --- |
 | Grid-Tastatur | Ein Roving-Tabindex; Pfeiltasten, Home/End und Strg+Home/End; Grenzen bleiben im Raster | `tests/unit/grid-dom.test.ts` |
+| Mobile Anordnung | Gruppierte Auswahlfelder, zweispaltiges Mobile-Raster und native einklappbare Spielhilfe; visuelle Wirkung noch im Retest zu prüfen | `tests/unit/style.test.ts` |
 | Native Aktivierung | Eigene Felder bleiben native Buttons; Enter und Leertaste werden nicht vom Navigations-Handler abgefangen | `tests/unit/grid-dom.test.ts` |
 | ARIA-Struktur | Group mit nativen Buttons statt unvollständigem Grid ohne Rows; Positionsangaben bleiben in deutschen Labels | `tests/unit/grid-dom.test.ts` |
 | Feldansagen | Zeile, Spalte, Wert und Herkunft; eigene Felder nennen Enter/Leertaste; Vorgaben verwenden `aria-disabled` | `tests/unit/grid-dom.test.ts`, `tests/unit/grid-view.test.ts` |
@@ -34,22 +35,32 @@ Deaktivierte Bedienelemente sind von den Textkontrast-Anforderungen ausgenommen;
 
 ### Touch und responsive Nutzung
 
-- Buttons und Selects haben `min-height: 2.75rem` (44 px bei einer Root-Schriftgröße von 16 px).
+- Buttons und Selects haben `min-height: 2.75rem` (44 px bei einer Root-Schriftgröße von 16 px). Auch die Summary der einklappbaren Spielhilfe erreicht diese Höhe.
+- Auf mobilen Viewports stehen Feldformat und Schwierigkeit nebeneinander; der Spielmodus bleibt eine kompakte Zeile.
 - Zellen verwenden weiter `clamp(2.25rem, 4vw, 3rem)`, also 36–48 px. Damit wird die WCAG-2.2-Mindestgröße von 24 px eingehalten; die optionale 44-px-Empfehlung ist auf kleinen Viewports nicht durchgehend erreicht.
 - Große Raster besitzen einen eigenen fokussierbaren horizontalen Scrollcontainer.
 - Die mobilen Regeln sind auf höchstens 40 rem ausgelegt. Die tatsächliche Touch-Bedienung und Darstellung auf physischen Geräten bleibt offen.
 
+## Manuelle Zwischenrückmeldung
+
+- Die Tastaturbedienung wurde mit Chrome und Firefox unter Linux getestet und funktioniert.
+- Das horizontale Scrollen des Spielfelds wurde mit Firefox unter Android getestet und funktioniert.
+- Der Screenshot zeigte vor der Kompaktänderung ein großes Menü, wodurch das Spiel zunächst außerhalb des initialen Viewports lag. Die neue Anordnung adressiert diesen Befund, muss aber auf einem mobilen Gerät erneut geprüft werden.
+- macOS konnte mangels Geräten nicht getestet werden. Screenreader-Checks, Windows, VoiceOver auf einem iPhone und die übrige Browser-Matrix bleiben offen; ein iPad steht nicht zur Verfügung.
+
 ## Offene manuelle Abnahme
 
-Die folgenden Punkte sind **OFFEN**, nicht bestanden. Version, Datum und Testergebnisse müssen beim echten Lauf ergänzt werden.
+Die folgenden Punkte sind **OFFEN** oder nur **TEILWEISE BESTANDEN**, nicht vollständig abgenommen. Version, Datum und Testergebnisse müssen beim jeweiligen Lauf ergänzt werden.
 
 | Umgebung | Erforderlicher Check | Status |
 | --- | --- | --- |
+| Chrome und Firefox unter Linux | Zentrale Tastaturbedienung | TEILWEISE BESTANDEN: Tastatur funktioniert; übrige Abläufe und Screenreader OFFEN |
+| Firefox unter Android | Horizontales Scrollen und kompakte mobile Anordnung | Scrollen BESTANDEN; Retest der Kompaktansicht OFFEN |
 | Aktuelles NVDA mit Chrome und Edge unter Windows | Vollständiger zentraler Tastatur- und Screenreader-Ablauf | OFFEN |
-| Aktuelles VoiceOver mit Safari unter macOS | Group-, Button-, Live-Region- und Rotor-Ansagen | OFFEN |
-| VoiceOver mit Safari auf einem aktuellen iPhone/iPad | Touch, scrollbare große Raster und Gesten | OFFEN |
-| Aktuelle Chrome-, Edge-, Firefox- und Safari-Versionen | Tastatur, sichtbarer Fokus, Kontraste und keine blockierenden Darstellungsfehler | OFFEN |
-| Mobile Viewports ab 320 px sowie Desktop | Layout, Touch-Größen, horizontales Scrollen und Fokus ohne Clipping | OFFEN |
+| Aktuelles VoiceOver mit Safari unter macOS | Group-, Button-, Live-Region- und Rotor-Ansagen | OFFEN: keine Geräte verfügbar |
+| VoiceOver mit Safari auf einem aktuellen iPhone | Touch, scrollbare große Raster, Gesten und Ansagen | OFFEN; iPad nicht verfügbar |
+| Aktuelle Edge- und Safari-Versionen sowie vollständige Chrome-/Firefox-Matrix | Tastatur, sichtbarer Fokus, Kontraste und keine blockierenden Darstellungsfehler | OFFEN |
+| Mobile Viewports ab 320 px sowie Desktop | Kompaktansicht, initialer Viewport, Touch-Größen, Scrollen und Fokus ohne Clipping | RETEST OFFEN |
 
 ### Manueller Standardablauf
 
@@ -63,7 +74,10 @@ Die folgenden Punkte sind **OFFEN**, nicht bestanden. Version, Datum und Testerg
 8. Ein 14×14-Raster auf schmalem Viewport prüfen. Horizontaler Scrollbereich, Fokus-Rahmen und Abschlussrahmen dürfen nicht abgeschnitten werden.
 9. `prefers-reduced-motion: reduce` aktivieren und einen Abschluss auslösen. Keine Bewegung; Zeit, Züge und Hinweise bleiben lesbar.
 10. Den freien und den Daily-Spielstand nach einem Reload fortsetzen. Feld, Historie, Zähler, Timer und Daily-Marker müssen mit den Ansagen übereinstimmen.
+11. Die kompakte Mobile-Ansicht bei 320 px und auf dem verwendeten Android-Gerät erneut prüfen: Format und Schwierigkeit stehen ohne Überlappung nebeneinander, die Hilfe ist zunächst eingeklappt und ein relevanter Teil des Spielfelds rückt in den initialen Viewport.
 
-## Bekannte nicht blockierende Beobachtung
+## Bekannte Beobachtungen und Retests
 
 Die minimale Zellgröße von 36 px überschreitet die WCAG-Mindestgröße, liegt auf kleinen Viewports aber unter der optionalen 44-px-Empfehlung. Eine Änderung des seit T-7 festgelegten Zellgrößen-Clamps ist nicht Teil dieser automatisierten Korrekturen. Die reale Touch-Nutzbarkeit muss im offenen Gerätetest beurteilt werden.
+
+Der gemeldete Befund eines zu hohen initialen Menüs wurde durch gruppierte Auswahlfelder, geringere mobile Abstände und die standardmäßig eingeklappte Spielhilfe adressiert. Ohne mobilen Browser in der Sandbox ist die visuelle Verbesserung noch nicht verifiziert; der Geräteretest bleibt ausdrücklich offen.
