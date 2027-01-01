@@ -4,7 +4,9 @@
 
 Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. T-14 ist als PR #14 (Merge `8b019a1`) gemergt: automatisierte Tastatur-, ARIA-, Fokus- und Kontrastkorrekturen, responsive Mobile-Ansicht, In-place-Zellaktualisierung und Live-Eingabeansagen sind umgesetzt. Manuell bestätigt sind unter anderem Orca 51.2 mit Firefox 162.0.2 unter Fedora 45 sowie VoiceOver auf iPhone 17 mit iOS 27.3.1/Safari für Felder und sofortige Eingabeansagen. Offene manuelle RestChecks sind übrige Orca-Abläufe, weitere VoiceOver-, Browser- und Geräte-Checks; NVDA ist ans Ende verschoben, macOS/iPad sind nicht testbar.
 
-T-15 ist lokal umgesetzt: 27 Playwright-E2E-Tests decken die zentralen Free-Game-, Daily-, Persistenz-, Abschluss- und Mobile-Abläufe in Chromium, Firefox und WebKit ab. Die CI-Integration bleibt T-16.
+T-15 ist lokal umgesetzt: 27 Playwright-E2E-Tests decken die zentralen Free-Game-, Daily-, Persistenz-, Abschluss- und Mobile-Abläufe in Chromium, Firefox und WebKit ab.
+
+T-16 Checks ist angelegt: `.github/workflows/checks.yml` prüft Pull Requests und Pushes auf `main` mit `contents: read`, `npm run check` und allen Playwright-Tests. GitHub-Pages-Deployment ist nicht enthalten und bleibt einer separaten ausdrücklichen Freigabe vorbehalten.
 
 Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](docs/plan.md), die [Conventions](docs/conventions.md) und das [Decision Log](docs/decisions.md). Vor Änderungen sind diese Dokumente sowie die nächstgelegenen vorhandenen Code- und Testmuster zu lesen.
 
@@ -29,6 +31,7 @@ Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](d
 - Halte Änderungen klein und im Umfang des freigegebenen Tasks.
 - Neue Abhängigkeiten benötigen eine Grundlage im freigegebenen Plan oder eine ausdrückliche Zustimmung des Nutzers.
 - Deployments, produktive Konfiguration und veröffentlichende Änderungen erfordern vorherige ausdrückliche Zustimmung.
+- Der Checks-Workflow verwendet ausschließlich `contents: read` und keine Deployment-Schritte. GitHub Pages, Base-Path-Änderungen und veröffentlichende Workflows sind nicht stillschweigend zu ergänzen.
 - Starte Dev- oder Preview-Server nur auf Loopback und beende sie nach dem Smoke-Test.
 - E2E-Tests verwenden injizierte Zufallswerte und Uhren, echte Katalogdaten und den Produktions-Build. `tools/e2e-server.mjs` serviert ausschließlich `dist/` auf `127.0.0.1`; vorhandene Server werden nicht wiederverwendet. Browser-Caches und `test-results/` nicht committen.
 - Generierte Dateien niemals manuell bearbeiten. Build-Artefakte und `node_modules/` nicht committen.
@@ -42,6 +45,7 @@ Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](d
 
 ## Wichtige Pfade
 
+- `.github/workflows/checks.yml`: PR- und main-Checks mit Leserechten und ohne Deployment.
 - `src/main.ts`: DOM-Einstiegspunkt.
 - `src/app.ts`: derzeitige testbare Anwendungsdaten.
 - `src/game/`: Domänenmodell, Spielzustand und Historie, validierte Progress-Snapshots, aktiver Timer, Regel-Engine, logischer Solver und Hinweise, Katalog-Laden und -Validierung, Rätselauswahl und Daily-Auswahl.

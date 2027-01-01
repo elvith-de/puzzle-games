@@ -24,7 +24,7 @@ Dieser Stand dokumentiert die automatisierten Unit-, DOM-, CSS- und Playwright-P
 
 ### Automatisierte Browser-Abdeckung ab T-15
 
-`npm run test:e2e` führt 27 Tests in Chromium 161, Firefox 162.0.1 und WebKit 27.2 aus. Geprüft werden Free Game, Daily und Mitternachtswechsel, Eingabe und Tastatur, 2000-ms-Debounce, Undo/Reset, Hinweise, IndexedDB-Persistenz, Abschluss, mobile Viewports und internes Scrollen großer Raster. Die Tests verwenden den Produktions-Build und einen Server ausschließlich auf `127.0.0.1`. Sie sind keine manuelle Bestätigung für native Screenreader, physische Geräte oder die übrigen Browser-Versionen.
+`npm run test:e2e` führt 27 Tests in Chromium 161, Firefox 162.0.1 und WebKit 27.2 aus. Geprüft werden Free Game, Daily und Mitternachtswechsel, Eingabe und Tastatur, 2000-ms-Debounce, Undo/Reset, Hinweise, IndexedDB-Persistenz, Abschluss, mobile Viewports und internes Scrollen großer Raster. Die Tests verwenden den Produktions-Build und einen Server ausschließlich auf `127.0.0.1`. Sie sind keine manuelle Bestätigung für native Screenreader, physische Geräte oder die übrigen Browser-Versionen. Dieselbe Suite ist mit `.github/workflows/checks.yml` zusätzlich für Pull Requests und Pushes auf `main` hinterlegt.
 
 ### Kontraste
 
