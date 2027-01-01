@@ -237,7 +237,7 @@ Die öffentlichen JSON-Daten enthalten keine vollständige Lösung. Sie enthalte
 
 **Ziel:** Die geprüfte Anwendung wird reproduzierbar auf GitHub Pages veröffentlicht.
 
-**Zwischenstand:** Der Checks-Workflow für Pull Requests und `main` ist mit dem PR-Lauf `53206686506` erfolgreich bestätigt. GitHub-Pages-Deployment ist noch nicht eingerichtet und bleibt einer separaten ausdrücklichen Freigabe vorbehalten.
+**Zwischenstand:** Der Checks-Workflow für Pull Requests und `main` ist mit mehreren PR-Läufen und dem `main`-Lauf `53207670067` erfolgreich bestätigt. Der Follow-up auf Actions v5 erhält einen eigenen Kontrolllauf. GitHub-Pages-Deployment ist noch nicht eingerichtet und bleibt einer separaten ausdrücklichen Freigabe vorbehalten.
 
 ### T-15: Playwright-End-to-End-Tests — M
 
@@ -253,7 +253,7 @@ Die öffentlichen JSON-Daten enthalten keine vollständige Lösung. Sie enthalte
 - **Abnahme:** PRs erhalten Checks; erst ein erfolgreicher Lauf auf `main` veröffentlicht; [elvith-de.github.io/puzzle-games](https://elvith-de.github.io/puzzle-games/) lädt Anwendung und Katalogdaten ohne externe Laufzeitdienste.
 - **Anforderungen:** FR-5, FR-7, NFR-3, NFR-4, NFR-5.
 - **Abhängigkeiten:** T-1, T-5, T-15.
-- **Aktueller Stand:** Der Checks-Workflow `.github/workflows/checks.yml` ist angelegt und lokal validiert. Er läuft bei Pull Requests und Pushes auf `main` mit `contents: read`, Node.js 22, `npm ci`, `npm run check`, Playwright-Installation und allen 27 E2E-Tests. YAML-Struktur, 183 Unit-Tests und 27 E2E-Tests sind lokal erfolgreich; der GitHub-Lauf `53206686506` auf PR #17 ist nach 3 min 7 s ebenfalls erfolgreich. Der `push`-Lauf auf `main` folgt nach dem Merge. GitHub Pages, Base-Path-Änderungen und Deployment sind nicht Bestandteil dieses Schritts und bleiben einer separaten ausdrücklichen Freigabe vorbehalten.
+- **Aktueller Stand:** Der Checks-Workflow `.github/workflows/checks.yml` ist angelegt und lokal validiert. Er läuft bei Pull Requests und Pushes auf `main` mit `contents: read`, Node.js 22 für die Anwendung, `actions/checkout@v5` und `actions/setup-node@v5` mit Node.js 24 für die Actions selbst, `npm ci`, `npm run check`, Playwright-Installation und allen 27 E2E-Tests. Die bisherigen PR- und `main`-Läufe sind erfolgreich; der v5-Follow-up erhält einen eigenen GitHub-Lauf. GitHub Pages, Base-Path-Änderungen und Deployment sind nicht Bestandteil dieses Schritts und bleiben einer separaten ausdrücklichen Freigabe vorbehalten.
 
 ### T-17: Release-Review und Dokumentationsabgleich — M
 

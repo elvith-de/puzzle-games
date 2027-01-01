@@ -394,3 +394,9 @@ Der Merge bestätigt die Code-Lieferung, nicht die vollständige manuelle T-14-A
 **Entscheidung:** Der Lauf `53206686506` des Workflows `Checks` auf PR #17 ist nach 3 min 7 s mit `success` abgeschlossen. Die Logs bestätigen 183 Unit-Tests, den Produktions-Build, die Aktualität aller 76 Katalogdateien und 27 erfolgreiche Playwright-Tests. Damit ist die `pull_request`-Auslösung real verifiziert; der `push`-Lauf auf `main` folgt erst nach dem Merge. Die Dokumentationsergänzung um diesen Nachweis erhält einen eigenen Kontrolllauf. Es wurde kein Deployment ausgeführt.
 
 **Begründung:** Der erfolgreiche GitHub-Lauf belegt die CI-Integration zusätzlich zur lokalen Ausführung, ohne daraus einen bereits erfolgten `main`-Lauf oder eine Pages-Veröffentlichung abzuleiten.
+
+## T16-3: Actions auf Node.js 24 aktualisieren
+
+**Entscheidung:** Der `push`-Lauf `53207670067` auf `main` ist nach 2 min 44 s erfolgreich und bestätigt damit auch den `push`-Trigger. Seine Annotation meldet jedoch, dass `actions/checkout@v4` und `actions/setup-node@v4` das deprecated Node.js 20 verwenden und auf Node.js 24 gezwungen werden. Beide Actions werden deshalb auf **v5** aktualisiert. Trigger, `contents: read`, Node.js 22 für die Anwendung, sämtliche Testkommandos und der Verzicht auf Deployment bleiben unverändert. Der Follow-up erhält einen eigenen GitHub-Lauf.
+
+**Begründung:** Die Aktualisierung beseitigt eine konkrete Deprecation-Warnung und vermeidet künftige Brüche durch die Abschaltung des alten Action-Runtimes, ohne Berechtigungen oder den freigegebenen Checks-Umfang zu erweitern. GitHub Pages bleibt unangetastet.

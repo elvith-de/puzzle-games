@@ -17,7 +17,7 @@
 - Vor jedem Commit werden Status und staged Diff geprüft.
 - `public/catalog/` wird ausschließlich mit `npm run generate:catalog` verändert und niemals manuell bearbeitet. Vor dem Commit ist `npm run check:catalog` erfolgreich auszuführen.
 - PR-Beschreibungen enthalten `Summary` und `Verification`. Ein vorhandenes Template hat Vorrang.
-- `.github/workflows/checks.yml` muss bei Pull Requests und Pushes auf `main` erfolgreich laufen. Der Workflow verwendet nur `contents: read`; Deployment und GitHub Pages erfordern eine separate ausdrückliche Freigabe.
+- `.github/workflows/checks.yml` muss bei Pull Requests und Pushes auf `main` erfolgreich laufen. Der Workflow verwendet nur `contents: read` sowie `actions/checkout@v5` und `actions/setup-node@v5` mit Node.js 24; Deployment und GitHub Pages erfordern eine separate ausdrückliche Freigabe.
 - Force-Pushes, das Löschen von Branches und Änderungen am Default-Branch sind nicht Teil der normalen Aufgabe.
 
 ## Tests und Reviews
