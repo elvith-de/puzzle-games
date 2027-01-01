@@ -1,0 +1,31 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Typecheck, Unit, Build und E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+      - name: Node.js einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Abhängigkeiten installieren
+        run: npm ci
+      - name: Typecheck, Unit-Tests, Build und Katalog prüfen
+        run: npm run check
+      - name: Playwright-Browser installieren
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: E2E-Tests ausführen
+        run: npm run test:e2e

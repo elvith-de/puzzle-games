@@ -237,7 +237,7 @@ Die öffentlichen JSON-Daten enthalten keine vollständige Lösung. Sie enthalte
 
 **Ziel:** Die geprüfte Anwendung wird reproduzierbar auf GitHub Pages veröffentlicht.
 
-**Zwischenstand:** Die Playwright-Suite läuft lokal in allen drei Browser-Projekten. CI und Produktions-Deployment sind noch nicht eingerichtet und bleiben T-16.
+**Zwischenstand:** Der Checks-Workflow für Pull Requests und `main` ist mit dem PR-Lauf `53206686506` erfolgreich bestätigt. GitHub-Pages-Deployment ist noch nicht eingerichtet und bleibt einer separaten ausdrücklichen Freigabe vorbehalten.
 
 ### T-15: Playwright-End-to-End-Tests — M
 
@@ -245,7 +245,7 @@ Die öffentlichen JSON-Daten enthalten keine vollständige Lösung. Sie enthalte
 - **Abnahme:** Die Tests laufen lokal und in CI mit Chromium, Firefox und WebKit; mobile Viewports und Tastaturbedienung sind enthalten; Testdaten und Uhren sind deterministisch.
 - **Anforderungen:** NFR-1, NFR-2, NFR-4, NFR-5.
 - **Abhängigkeiten:** T-14.
-- **Aktueller Stand:** Lokal umgesetzt und mit 27 erfolgreichen Tests in Chromium 161, Firefox 162.0.1 und WebKit 27.2 verifiziert. Neun Tests pro Browser decken Free Game, Daily und Mitternachtswechsel, Eingabe und Tastatur, 2000-ms-Debounce, Undo/Reset, Hinweise, IndexedDB-Persistenz, Abschluss, mobile Viewports und internes Scrollen ab. `npm run test:e2e` verwendet feste Zufallswerte und Uhren, echte Katalogdaten, den Produktions-Build und `tools/e2e-server.mjs` ausschließlich auf `127.0.0.1`. Die CI-Integration bleibt T-16; ein zusätzliches Browser-Cache-Volume ist vorerst nicht eingerichtet.
+- **Aktueller Stand:** Lokal umgesetzt und mit 27 erfolgreichen Tests in Chromium 161, Firefox 162.0.1 und WebKit 27.2 verifiziert. Neun Tests pro Browser decken Free Game, Daily und Mitternachtswechsel, Eingabe und Tastatur, 2000-ms-Debounce, Undo/Reset, Hinweise, IndexedDB-Persistenz, Abschluss, mobile Viewports und internes Scrollen ab. `npm run test:e2e` verwendet feste Zufallswerte und Uhren, echte Katalogdaten, den Produktions-Build und `tools/e2e-server.mjs` ausschließlich auf `127.0.0.1`. Die CI-Integration erfolgt über den Checks-Workflow in T-16; ein zusätzliches Browser-Cache-Volume ist vorerst nicht eingerichtet.
 
 ### T-16: GitHub Actions und GitHub Pages — M
 
@@ -253,6 +253,7 @@ Die öffentlichen JSON-Daten enthalten keine vollständige Lösung. Sie enthalte
 - **Abnahme:** PRs erhalten Checks; erst ein erfolgreicher Lauf auf `main` veröffentlicht; [elvith-de.github.io/puzzle-games](https://elvith-de.github.io/puzzle-games/) lädt Anwendung und Katalogdaten ohne externe Laufzeitdienste.
 - **Anforderungen:** FR-5, FR-7, NFR-3, NFR-4, NFR-5.
 - **Abhängigkeiten:** T-1, T-5, T-15.
+- **Aktueller Stand:** Der Checks-Workflow `.github/workflows/checks.yml` ist angelegt und lokal validiert. Er läuft bei Pull Requests und Pushes auf `main` mit `contents: read`, Node.js 22, `npm ci`, `npm run check`, Playwright-Installation und allen 27 E2E-Tests. YAML-Struktur, 183 Unit-Tests und 27 E2E-Tests sind lokal erfolgreich; der GitHub-Lauf `53206686506` auf PR #17 ist nach 3 min 7 s ebenfalls erfolgreich. Der `push`-Lauf auf `main` folgt nach dem Merge. GitHub Pages, Base-Path-Änderungen und Deployment sind nicht Bestandteil dieses Schritts und bleiben einer separaten ausdrücklichen Freigabe vorbehalten.
 
 ### T-17: Release-Review und Dokumentationsabgleich — M
 

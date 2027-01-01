@@ -382,3 +382,15 @@ Der Merge bestätigt die Code-Lieferung, nicht die vollständige manuelle T-14-A
 **Entscheidung:** `@playwright/test` 1.66.1 wird als Dev-Abhängigkeit geführt. Drei Projekte mit jeweils neun Tests prüfen insgesamt 27 zentrale Abläufe in Chromium 161, Firefox 162.0.1 und WebKit 27.2. `Math.random` und die Playwright-Uhr werden pro Seite injiziert; Katalogdaten werden real geladen und Lösungs-Klickenfolgen zur Laufzeit mit dem vorhandenen, unit-getesteten Solver berechnet, ohne Lösungsdateien abzulegen. `npm run test:e2e` erzeugt den Produktions-Build und startet `tools/e2e-server.mjs` ausschließlich auf `127.0.0.1:5173`. Der Server liefert nur Dateien aus `dist/` und wird nach dem Lauf beendet. Die CI-Integration bleibt T-16; ein zusätzliches Cache-Volume ist vorerst nicht eingerichtet.
 
 **Begründung:** Feste Zufallswerte und Uhren machen Auswahl, Daily-Wechsel, Timer und 2000-ms-Debounce reproduzierbar. Der Produktions-Build nähert die Tests dem späteren statischen Deployment an. Die Umstellung auf den kleinen Node-Staticserver reagiert auf konkret beobachtete Vite-Zombie-Locks in der Sandbox, ohne Lock-Prüfungen zu umgehen oder eine weitere Abhängigkeit einzuführen. Die erfolgreichen Läufe ersetzen keine manuellen nativen Screenreader- oder Geräte-Checks.
+
+## T16-1: Checks-Workflow ohne GitHub-Pages-Deployment
+
+**Entscheidung:** `.github/workflows/checks.yml` wird für `pull_request` und `push` auf `main` mit ausschließlich `contents: read` eingerichtet. Der Job verwendet Node.js 22 und führt `npm ci`, `npm run check`, `npx playwright install --with-deps chromium firefox webkit` und `npm run test:e2e` aus. Es gibt kein npm-/Browser-Caching und keine Pages-, Deployment- oder ID-Token-Schritte. Die administrative Actions-API wird nicht erneut aufgerufen; die bereits bestätigten Repository-Einstellungen bleiben unverändert. YAML-Struktur sowie 183 Unit-Tests und 27 E2E-Tests sind lokal erfolgreich, der erste GitHub-Lauf wird mit dem zugehörigen PR geprüft.
+
+**Begründung:** Der freigegebene Umfang umfasst nur Checks. Leserechte und das Fehlen von Deployment-Schritten verhindern eine stillschweigende produktive Veränderung. GitHub Pages, Base-Path-Anpassungen und veröffentlichende Konfiguration bleiben einer separaten ausdrücklichen Freigabe vorbehalten.
+
+## T16-2: Erster GitHub-Actions-Lauf erfolgreich
+
+**Entscheidung:** Der Lauf `53206686506` des Workflows `Checks` auf PR #17 ist nach 3 min 7 s mit `success` abgeschlossen. Die Logs bestätigen 183 Unit-Tests, den Produktions-Build, die Aktualität aller 76 Katalogdateien und 27 erfolgreiche Playwright-Tests. Damit ist die `pull_request`-Auslösung real verifiziert; der `push`-Lauf auf `main` folgt erst nach dem Merge. Die Dokumentationsergänzung um diesen Nachweis erhält einen eigenen Kontrolllauf. Es wurde kein Deployment ausgeführt.
+
+**Begründung:** Der erfolgreiche GitHub-Lauf belegt die CI-Integration zusätzlich zur lokalen Ausführung, ohne daraus einen bereits erfolgten `main`-Lauf oder eine Pages-Veröffentlichung abzuleiten.

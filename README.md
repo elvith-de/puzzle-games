@@ -20,7 +20,8 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 - T-13 ist umgesetzt: IndexedDB speichert Theme, letzte Free-Game-Auswahl sowie Free- und Daily-Fortschritte mit Historie, Zählern und aktiver Timer-Zeit. Validierte Snapshots, Legacy-Migration und deutsche Fehler bei korrupten Daten ermöglichen eine sichere Wiederaufnahme.
 - T-14 ist als PR #14 (Merge `8b019a1`) gemergt: Tastaturnavigation, native Button-Semantik, Fokus-/Kontrasttests, responsive Mobile-Ansicht, In-place-Zellaktualisierung und Live-Eingabeansagen sind umgesetzt.
 - **Offene manuelle RestChecks zu T-14:** Bestätigt sind Tastatur unter Linux, mobile Layouts in Simulation sowie mit Firefox/Chrome auf Android, Orca 51.2 mit Firefox 162.0.2 unter Fedora 45 und VoiceOver auf iPhone 17 mit iOS 27.3.1/Safari für Felder und sofortige Eingabeansagen. Offen sind der übrige Orca-Zentralablauf, weitere VoiceOver-, Browser- und Geräte-Checks; NVDA ist bis nach der Windows-Reparatur ans Ende verschoben, macOS/iPad sind nicht testbar. Details stehen im [Accessibility-Audit](docs/accessibility.md).
-- T-15 ist lokal umgesetzt: 27 Playwright-E2E-Tests prüfen Free Game, Daily, Eingabe, Tastatur, Debounce, Undo/Reset, Hinweise, Persistenz, Abschluss und mobile Raster in Chromium, Firefox und WebKit. `npm run test:e2e` verwendet den Produktions-Build und einen Staticserver ausschließlich auf `127.0.0.1`; die CI-Integration bleibt T-16.
+- T-15 ist lokal umgesetzt: 27 Playwright-E2E-Tests prüfen Free Game, Daily, Eingabe, Tastatur, Debounce, Undo/Reset, Hinweise, Persistenz, Abschluss und mobile Raster in Chromium, Firefox und WebKit. `npm run test:e2e` verwendet den Produktions-Build und einen Staticserver ausschließlich auf `127.0.0.1`; die CI-Integration erfolgt über den Checks-Workflow in T-16.
+- T-16 Checks ist eingerichtet: `.github/workflows/checks.yml` prüft Pull Requests und Pushes auf `main` mit `contents: read`, `npm run check` und allen Playwright-Tests. Der PR-Lauf `53206686506` ist erfolgreich; der `main`-Lauf folgt nach dem Merge. GitHub-Pages-Deployment ist nicht enthalten und bleibt einer separaten ausdrücklichen Freigabe vorbehalten.
 
 ## Technik
 
@@ -31,7 +32,7 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 - Playwright für browserübergreifende E2E-Tests
 - Kein UI-Framework, kein Backend, kein Tracking und keine externen Laufzeitdienste
 
-GitHub Actions ist für T-16 vorgesehen und noch nicht eingerichtet. Die Playwright-Suite läuft lokal in allen drei Browser-Projekten.
+Der Workflow `.github/workflows/checks.yml` führt bei Pull Requests und Pushes auf `main` die Unit-Tests, den Build, die Katalog-Freshness und alle Playwright-Tests aus. GitHub-Pages-Deployment ist nicht Bestandteil dieses Workflows.
 
 ## Installation und Start
 
@@ -111,6 +112,7 @@ src/css.d.ts            Type-Deklaration für CSS-Importe
 src/style.css           Grundlegende Darstellung
 tests/unit/             Vitest-Unit-Tests
 tests/e2e/              Deterministische Playwright-E2E-Tests
+.github/workflows/checks.yml CI-Checks ohne Deployment
 playwright.config.ts    Drei Browser-Projekte und Loopback-Webserver
 vite.config.ts          Vite- und Loopback-Konfiguration
 vitest.config.ts        Vitest-Konfiguration
