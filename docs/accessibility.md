@@ -2,14 +2,14 @@
 
 ## Status und Grenze
 
-Dieser Stand dokumentiert die automatisierten T-14-Prüfungen und die noch offene manuelle Abnahme. In der Entwicklungssandbox sind weder ein Browser noch NVDA, Orca oder VoiceOver verfügbar. Die automatisierten DOM- und CSS-Tests ersetzen daher keine echte Screenreader- oder Browser-Matrix. T-14 ist mit diesem Stand **noch nicht vollständig abgenommen**.
+Dieser Stand dokumentiert die automatisierten Unit-, DOM-, CSS- und Playwright-Prüfungen sowie die noch offene manuelle Abnahme. In der Entwicklungssandbox sind Browser für Playwright installiert, aber kein NVDA, Orca oder VoiceOver. Die automatisierten Tests ersetzen daher keine echte Screenreader- oder Geräte-Matrix. T-14 ist manuell **noch nicht vollständig abgenommen**.
 
 ## Automatisierte Nachweise
 
 | Bereich | Ergebnis im Code | Automatisierter Nachweis |
 | --- | --- | --- |
-| Grid-Tastatur | Ein Roving-Tabindex; Pfeiltasten, Home/End und Strg+Home/End; ArrowUp bleibt in derselben Spalte und Eingaben erhalten die Button-Identität | `tests/unit/grid-dom.test.ts`, `tests/unit/game-controller.test.ts` |
-| Mobile Anordnung | Gruppierte Auswahlfelder, Icon-Header, native einklappbare Spielhilfe und fraktionale Raster mit 36-px-Mindestbreite; visuelle Wirkung in Firefox-Desktop-Simulation sowie Firefox und Chrome auf Android bestätigt, weitere Geräte offen | `tests/unit/style.test.ts` |
+| Grid-Tastatur | Ein Roving-Tabindex; Pfeiltasten, Home/End und Strg+Home/End; ArrowUp bleibt in derselben Spalte und Eingaben erhalten die Button-Identität | `tests/unit/grid-dom.test.ts`, `tests/unit/game-controller.test.ts`, `tests/e2e/free-game.spec.ts` |
+| Mobile Anordnung | Gruppierte Auswahlfelder, Icon-Header, native einklappbare Spielhilfe und fraktionale Raster mit 36-px-Mindestbreite; visuelle Wirkung in Firefox-Desktop-Simulation sowie Firefox und Chrome auf Android bestätigt, weitere Geräte offen | `tests/unit/style.test.ts`, `tests/e2e/responsive.spec.ts` |
 | Native Aktivierung | Eigene Felder bleiben native Buttons; Enter und Leertaste werden nicht vom Navigations-Handler abgefangen | `tests/unit/grid-dom.test.ts` |
 | ARIA-Struktur | Group mit nativen Buttons statt unvollständigem Grid ohne Rows; Positionsangaben bleiben in deutschen Labels | `tests/unit/grid-dom.test.ts` |
 | Feldansagen | Zeile, Spalte, Wert und Herkunft; eigene Felder nennen Enter/Leertaste; Vorgaben verwenden `aria-disabled` | `tests/unit/grid-dom.test.ts`, `tests/unit/grid-view.test.ts` |
@@ -20,7 +20,11 @@ Dieser Stand dokumentiert die automatisierten T-14-Prüfungen und die noch offen
 | Theme | Zugänglicher Name enthält System-/Hell-/Dunkel-Zustand und Aktion; mobil zeigen A/☀/☾ denselben Präferenzzustand als Icon | `tests/unit/theme-dom.test.ts`, `tests/unit/style.test.ts` |
 | Timer | `role='timer'` mit `aria-live='off'` gegen sekündliche Screenreader-Unterbrechungen; Abschluss und Status bleiben live | `src/main.ts`, Controller-Tests |
 | Reduzierte Bewegung | `prefers-reduced-motion: reduce` entfernt die Animation; Symbol und Textauswertung bleiben | `tests/unit/style.test.ts` |
-| Persistenz und Fehler | Lade-, Restore-, Katalog- und Speicherzustände haben deutsche Statustexte | Free-/Daily-/Persistence-Tests |
+| Persistenz und Fehler | Lade-, Restore-, Katalog- und Speicherzustände haben deutsche Statustexte | Free-/Daily-/Persistence-Tests, `tests/e2e/free-game.spec.ts`, `tests/e2e/daily.spec.ts` |
+
+### Automatisierte Browser-Abdeckung ab T-15
+
+`npm run test:e2e` führt 27 Tests in Chromium 161, Firefox 162.0.1 und WebKit 27.2 aus. Geprüft werden Free Game, Daily und Mitternachtswechsel, Eingabe und Tastatur, 2000-ms-Debounce, Undo/Reset, Hinweise, IndexedDB-Persistenz, Abschluss, mobile Viewports und internes Scrollen großer Raster. Die Tests verwenden den Produktions-Build und einen Server ausschließlich auf `127.0.0.1`. Sie sind keine manuelle Bestätigung für native Screenreader, physische Geräte oder die übrigen Browser-Versionen.
 
 ### Kontraste
 
