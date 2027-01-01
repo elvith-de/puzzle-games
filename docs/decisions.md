@@ -348,3 +348,11 @@ Bei jeder eigenen Eingabe ruft `handleCellClick` derzeit `render(index)` auf. `r
 Ein neuer Controller-Test weist nach, dass nach einer Eingabe alle 36 Button-Objekte identisch bleiben, während Wert, Symbol, ARIA-Label und Fokus aktualisiert werden. Die vorhandenen Tests für Eingabezyklus, Konflikte, Hinweise, Timer, Undo und Reset bleiben grün.
 
 **Begründung:** Der Fix adressiert den konkret rekonstruierbaren Entfernungspunkt des fokussierten DOM-Knotens, statt Orca pauschal die Schuld zu geben. Er beweist noch nicht, dass jede Pfeilnavigation unter Orca korrekt ist. Der Retest muss Sprung zu „Hinweis“, Zielspalte und Ansage des neuen Feldinhalts prüfen; bei weiterem Zeilenanfang ohne vorherige Eingabe ist der Layout-Modus der nächste separate Faktor.
+
+## T14-13: Positiver Orca-Retest und priorisierte Restliste
+
+**Entscheidung:** Der Retest nach der In-place-Umstellung bestätigt vorgelesene Zellen und Feldänderungen sowie spaltenerhaltende Pfeilnavigation ohne Sprünge an den Zeilenanfang oder zum Button „Hinweis“. Die aktuellen Einstellungen sind **Caret-Navigation AUS**, **automatischer Fokus-Modus AN**, **automatischer dauerhafter Fokus-Modus für Webanwendungen AN**, **Layout-Modus AN**, **Strukturnavigation AUS**, **Tabellennavigation AN** und **leere Zellen überspringen AUS**. Browser und Version wurden nicht genannt. Der Erfolg wird deshalb der Kombination aus Code-Fix und Einstellungen zugeschrieben, nicht isoliert nur dem Code.
+
+NVDA unter Windows 11 wird wegen der Reparatur des Dual-Boots ausdrücklich ganz an das Ende verschoben. Offen bleiben der übrige Orca-Zentralablauf einschließlich Browser-/Versionsangabe, VoiceOver auf dem iPhone sowie weitere Browser und physische Geräte. macOS und iPad sind mangels Hardware nicht testbar. T-15 bleibt vorerst nicht gestartet; seine Umsetzung erfordert die Bereitstellung von T-14 und eine ausdrückliche Freigabe für Playwright als Dev-Abhängigkeit sowie die Browser-Installationen.
+
+**Begründung:** Die positive Teilabnahme darf nicht als vollständige T-14-Abnahme oder als vergessene NVDA-Prüfung interpretiert werden. Die priorisierte Restliste erhält die offenen Nachweise, während andere Tasks nach den vorhandenen Abhängigkeits- und Freigaberegeln vorbereitet werden können.
