@@ -231,7 +231,7 @@ Die öffentlichen JSON-Daten enthalten keine vollständige Lösung. Sie enthalte
 - **Abnahme:** Alle zentralen Abläufe sind ohne Maus möglich; NVDA- und VoiceOver-Checks sind dokumentiert; aktuelle Chrome-, Edge-, Firefox- und Safari-Versionen sowie mobile Viewports haben keine bekannten blockierenden Befunde.
 - **Anforderungen:** FR-14, NFR-1, NFR-2, NFR-4.
 - **Abhängigkeiten:** T-7, T-11, T-13.
-- **Aktueller Stand:** Orca bestätigt Zellen, Feldänderungen und spaltenerhaltende Pfeilnavigation in der dokumentierten Kombination aus In-place-Fix und Orca-Einstellungen. Der übrige Orca-Zentralablauf, iPhone/VoiceOver und weitere Browser bleiben offen; NVDA ist wegen der Windows-Reparatur ans Ende verschoben, macOS/iPad sind mangels Hardware nicht testbar. T-15 ist noch nicht gestartet; vor seiner Umsetzung sind die Bereitstellung von T-14 und die Freigabe für Playwright als Dev-Abhängigkeit sowie die Browser-Installationen zu klären.
+- **Aktueller Stand:** Orca 51.2-1.fc45 mit Firefox 162.0.2 unter Fedora 45 (nativ) bestätigt Zellen, Feldänderungen und spaltenerhaltende Pfeilnavigation in der dokumentierten Einstellungskombination. VoiceOver auf dem iPhone liest Felder korrekt, meldete nach der In-place-Eingabe aber zunächst den alten oder leeren Wert; die erweiterte Live-Region ist umgesetzt, ihr iPhone-Retest steht aus. Der übrige Orca-Zentralablauf und weitere Browser bleiben offen; NVDA ist wegen der Windows-Reparatur ans Ende verschoben, macOS/iPad sind mangels Hardware nicht testbar. T-15 ist noch nicht gestartet; vor seiner Umsetzung sind die Bereitstellung von T-14 und die Freigabe für Playwright als Dev-Abhängigkeit sowie die Browser-Installationen zu klären.
 
 ## 7. Phase 5: End-to-End-Tests, Deployment und Abnahme
 

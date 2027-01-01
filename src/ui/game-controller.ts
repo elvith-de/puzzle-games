@@ -100,6 +100,7 @@ export function createGameController(options: GameControllerOptions): GameContro
 
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
+  status.setAttribute('aria-atomic', 'true');
 
   function updateTimerDisplay(): void {
     if (controls) {
@@ -278,13 +279,24 @@ export function createGameController(options: GameControllerOptions): GameContro
     }
   }
 
+  function getInputStatusPrefix(): string {
+    if (!lastInput) {
+      return '';
+    }
+    const value = state.cells[lastInput.index];
+    const valueLabel = value === 'empty' ? 'leer' : getHintSymbolLabel(value);
+    const row = Math.floor(lastInput.index / state.puzzle.columns) + 1;
+    const column = (lastInput.index % state.puzzle.columns) + 1;
+    return `Zeile ${row}, Spalte ${column}: ${valueLabel}. `;
+  }
+
   function scheduleConflictCheck(): void {
     cancelConflictCheck();
     delete container.dataset.complete;
     hideCelebration();
     clearConflictMarks();
     status.dataset.kind = 'pending';
-    status.textContent = 'Konflikte werden in zwei Sekunden geprüft.';
+    status.textContent = `${getInputStatusPrefix()}Konflikte werden in zwei Sekunden geprüft.`;
     conflictTimer = schedule(() => {
       conflictTimer = undefined;
       renderConflictCheck();

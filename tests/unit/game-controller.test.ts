@@ -59,6 +59,27 @@ describe('Game-Controller', () => {
     expect(status.getAttribute('aria-live')).toBe('polite');
   });
 
+  it('meldet Position und neuen Wert jeder Eingabe in der Live-Region', () => {
+    const { container, status, controller } = setup(
+      createPuzzle(Array<CellValue>(36).fill('empty')),
+    );
+    const expected = [
+      ['caterpillar', 'Raupe'],
+      ['butterfly', 'Schmetterling'],
+      ['empty', 'leer'],
+    ] as const;
+
+    for (const [value, label] of expected) {
+      getCells(container)[13].dispatch('click');
+      expect(getCells(container)[13].dataset.value).toBe(value);
+      expect(status.textContent).toBe(
+        `Zeile 3, Spalte 2: ${label}. Konflikte werden in zwei Sekunden geprüft.`,
+      );
+    }
+    expect(status.getAttribute('aria-atomic')).toBe('true');
+    controller.destroy();
+  });
+
   it('aktualisiert Eingaben ohne Grid-Buttons zu ersetzen', () => {
     const { container, controller } = setup(createPuzzle(Array<CellValue>(36).fill('empty')));
     const initialCells = getCells(container);

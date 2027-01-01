@@ -356,3 +356,15 @@ Ein neuer Controller-Test weist nach, dass nach einer Eingabe alle 36 Button-Obj
 NVDA unter Windows 11 wird wegen der Reparatur des Dual-Boots ausdrücklich ganz an das Ende verschoben. Offen bleiben der übrige Orca-Zentralablauf einschließlich Browser-/Versionsangabe, VoiceOver auf dem iPhone sowie weitere Browser und physische Geräte. macOS und iPad sind mangels Hardware nicht testbar. T-15 bleibt vorerst nicht gestartet; seine Umsetzung erfordert die Bereitstellung von T-14 und eine ausdrückliche Freigabe für Playwright als Dev-Abhängigkeit sowie die Browser-Installationen.
 
 **Begründung:** Die positive Teilabnahme darf nicht als vollständige T-14-Abnahme oder als vergessene NVDA-Prüfung interpretiert werden. Die priorisierte Restliste erhält die offenen Nachweise, während andere Tasks nach den vorhandenen Abhängigkeits- und Freigaberegeln vorbereitet werden können.
+
+## T14-14: Orca- und Firefox-Umgebung ergänzt
+
+**Entscheidung:** Der positive Orca-Lauf wird mit **Orca 51.2-1.fc45 (updates)** und **Firefox 162.0.2 unter Fedora 45 (nativ, nicht Flatpak)** dokumentiert. Die Matrix enthält damit die zuvor fehlende Browser- und Versionsangabe; am Code ändert sich durch diese Ergänzung nichts.
+
+**Begründung:** Version, Distribution und native Installation machen den positiven Teilerfolg reproduzierbar und verhindern, dass er pauschal für andere Browser oder Orca-Versionen angenommen wird.
+
+## T14-15: Sofortige Eingabeansage unter VoiceOver
+
+**Entscheidung:** VoiceOver auf dem iPhone las Felder korrekt, meldete nach der In-place-Eingabe zunächst jedoch „leer“ oder den alten Wert, bis der Fokus weg und zurück bewegt wurde. Die In-place-Aktualisierung bleibt bestehen. `getInputStatusPrefix` ergänzt die vorhandene Konflikt-Wartemeldung nach eigener Eingabe um Zeile, Spalte und neuen Wert; die Statusregion erhält zusätzlich `aria-atomic="true"`. Ein Test durchläuft Raupe, Schmetterling und leer und prüft die vollständigen Meldungen. Der iPhone-Retest und ein Orca-Regressionstest bleiben offen.
+
+**Begründung:** Eine geänderte Accessible Name eines fokussierten, nicht ersetzten Buttons wird nicht von jedem Screenreader sofort neu angesagt. Die einzelne bestehende polite Statusregion vermeidet weitere Live-Regionen und erhält DOM-Identität, Fokus und Debounce. Der Fix gilt erst nach den Geräte-Retests als bestätigt.
