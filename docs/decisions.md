@@ -388,3 +388,9 @@ Der Merge bestätigt die Code-Lieferung, nicht die vollständige manuelle T-14-A
 **Entscheidung:** `.github/workflows/checks.yml` wird für `pull_request` und `push` auf `main` mit ausschließlich `contents: read` eingerichtet. Der Job verwendet Node.js 22 und führt `npm ci`, `npm run check`, `npx playwright install --with-deps chromium firefox webkit` und `npm run test:e2e` aus. Es gibt kein npm-/Browser-Caching und keine Pages-, Deployment- oder ID-Token-Schritte. Die administrative Actions-API wird nicht erneut aufgerufen; die bereits bestätigten Repository-Einstellungen bleiben unverändert. YAML-Struktur sowie 183 Unit-Tests und 27 E2E-Tests sind lokal erfolgreich, der erste GitHub-Lauf wird mit dem zugehörigen PR geprüft.
 
 **Begründung:** Der freigegebene Umfang umfasst nur Checks. Leserechte und das Fehlen von Deployment-Schritten verhindern eine stillschweigende produktive Veränderung. GitHub Pages, Base-Path-Anpassungen und veröffentlichende Konfiguration bleiben einer separaten ausdrücklichen Freigabe vorbehalten.
+
+## T16-2: Erster GitHub-Actions-Lauf erfolgreich
+
+**Entscheidung:** Der Lauf `53206686506` des Workflows `Checks` auf PR #17 ist nach 3 min 7 s mit `success` abgeschlossen. Die Logs bestätigen 183 Unit-Tests, den Produktions-Build, die Aktualität aller 76 Katalogdateien und 27 erfolgreiche Playwright-Tests. Damit ist die `pull_request`-Auslösung real verifiziert; der `push`-Lauf auf `main` folgt erst nach dem Merge. Die Dokumentationsergänzung um diesen Nachweis erhält einen eigenen Kontrolllauf. Es wurde kein Deployment ausgeführt.
+
+**Begründung:** Der erfolgreiche GitHub-Lauf belegt die CI-Integration zusätzlich zur lokalen Ausführung, ohne daraus einen bereits erfolgten `main`-Lauf oder eine Pages-Veröffentlichung abzuleiten.
