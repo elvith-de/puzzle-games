@@ -6,7 +6,7 @@ Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo
 
 T-15 ist lokal umgesetzt: 27 Playwright-E2E-Tests decken die zentralen Free-Game-, Daily-, Persistenz-, Abschluss- und Mobile-Abläufe in Chromium, Firefox und WebKit ab.
 
-T-16 Checks ist eingerichtet: `.github/workflows/checks.yml` prüft Pull Requests und Pushes auf `main` mit `contents: read`, `npm run check` und allen Playwright-Tests. Der PR-Lauf `53206686506` ist erfolgreich; der `main`-Lauf folgt nach dem Merge. GitHub-Pages-Deployment ist nicht enthalten und bleibt einer separaten ausdrücklichen Freigabe vorbehalten.
+T-16 Checks ist eingerichtet: `.github/workflows/checks.yml` prüft Pull Requests und Pushes auf `main` mit `contents: read`, `npm run check` und allen Playwright-Tests. Der Workflow verwendet `actions/checkout@v5` und `actions/setup-node@v5` mit Node.js 24; die bisherigen PR- und `main`-Läufe sind erfolgreich. GitHub-Pages-Deployment ist nicht enthalten und bleibt einer separaten ausdrücklichen Freigabe vorbehalten.
 
 Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](docs/plan.md), die [Conventions](docs/conventions.md) und das [Decision Log](docs/decisions.md). Vor Änderungen sind diese Dokumente sowie die nächstgelegenen vorhandenen Code- und Testmuster zu lesen.
 
