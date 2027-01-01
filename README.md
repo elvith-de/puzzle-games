@@ -20,6 +20,7 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 - T-13 ist umgesetzt: IndexedDB speichert Theme, letzte Free-Game-Auswahl sowie Free- und Daily-Fortschritte mit Historie, Zählern und aktiver Timer-Zeit. Validierte Snapshots, Legacy-Migration und deutsche Fehler bei korrupten Daten ermöglichen eine sichere Wiederaufnahme.
 - T-14 ist als PR #14 (Merge `8b019a1`) gemergt: Tastaturnavigation, native Button-Semantik, Fokus-/Kontrasttests, responsive Mobile-Ansicht, In-place-Zellaktualisierung und Live-Eingabeansagen sind umgesetzt.
 - **Offene manuelle RestChecks zu T-14:** Bestätigt sind Tastatur unter Linux, mobile Layouts in Simulation sowie mit Firefox/Chrome auf Android, Orca 51.2 mit Firefox 162.0.2 unter Fedora 45 und VoiceOver auf iPhone 17 mit iOS 27.3.1/Safari für Felder und sofortige Eingabeansagen. Offen sind der übrige Orca-Zentralablauf, weitere VoiceOver-, Browser- und Geräte-Checks; NVDA ist bis nach der Windows-Reparatur ans Ende verschoben, macOS/iPad sind nicht testbar. Details stehen im [Accessibility-Audit](docs/accessibility.md).
+- T-15 ist lokal umgesetzt: 27 Playwright-E2E-Tests prüfen Free Game, Daily, Eingabe, Tastatur, Debounce, Undo/Reset, Hinweise, Persistenz, Abschluss und mobile Raster in Chromium, Firefox und WebKit. `npm run test:e2e` verwendet den Produktions-Build und einen Staticserver ausschließlich auf `127.0.0.1`; die CI-Integration bleibt T-16.
 
 ## Technik
 
@@ -27,9 +28,10 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 - TypeScript mit strikter Typprüfung
 - Vite als Build-Werkzeug
 - Vitest für Unit-Tests in der Node-Umgebung
+- Playwright für browserübergreifende E2E-Tests
 - Kein UI-Framework, kein Backend, kein Tracking und keine externen Laufzeitdienste
 
-Playwright ist für T-15 und GitHub Actions für T-16 vorgesehen; beide sind noch nicht eingerichtet.
+GitHub Actions ist für T-16 vorgesehen und noch nicht eingerichtet. Die Playwright-Suite läuft lokal in allen drei Browser-Projekten.
 
 ## Installation und Start
 
@@ -40,6 +42,15 @@ npm run dev
 
 Der Dev-Server ist ausschließlich an `127.0.0.1` auf Port `5173` gebunden: [lokaler Dev-Server](http://127.0.0.1:5173).
 
+Für die E2E-Tests nach `npm ci` einmalig die Browser installieren und danach die Suite starten:
+
+```bash
+npx playwright install --with-deps chromium firefox webkit
+npm run test:e2e
+```
+
+Der E2E-Befehl erzeugt den Produktions-Build, serviert `dist/` über einen Node-Staticserver auf `127.0.0.1:5173` und beendet den Server anschließend. Die Browser liegen standardmäßig im benutzereigenen Playwright-Cache außerhalb des Repositories; ein zusätzliches Cache-Volume ist derzeit nicht eingerichtet.
+
 ## Skripte
 
 | Befehl | Zweck |
@@ -49,6 +60,7 @@ Der Dev-Server ist ausschließlich an `127.0.0.1` auf Port `5173` gebunden: [lok
 | `npm run preview` | Gebauten Stand auf `127.0.0.1:4173` prüfen |
 | `npm test` | Unit-Tests einmalig ausführen |
 | `npm run test:watch` | Unit-Tests im Watch-Modus ausführen |
+| `npm run test:e2e` | Produktions-Build und 27 Playwright-Tests in Chromium, Firefox und WebKit ausführen |
 | `npm run typecheck` | TypeScript ohne Ausgabedateien prüfen |
 | `npm run generate:catalog` | Alle 750 Rätsel und JSON-Dateien deterministisch neu erzeugen |
 | `npm run check:catalog` | Generierten Katalog erneut erzeugen und byteweise auf Aktualität prüfen |
@@ -94,9 +106,12 @@ tools/catalog-types.ts  Katalogtypen, IDs und Serialisierung
 tools/generate-catalog.ts Deterministische Katalogproduktion
 tools/validate-catalog.ts Katalog-Schema und Negativprüfungen
 tools/run-catalog.mjs   Generate-/Freshness-CLI über Vite SSR
+tools/e2e-server.mjs    Loopback-Staticserver für den E2E-Produktions-Build
 src/css.d.ts            Type-Deklaration für CSS-Importe
 src/style.css           Grundlegende Darstellung
 tests/unit/             Vitest-Unit-Tests
+tests/e2e/              Deterministische Playwright-E2E-Tests
+playwright.config.ts    Drei Browser-Projekte und Loopback-Webserver
 vite.config.ts          Vite- und Loopback-Konfiguration
 vitest.config.ts        Vitest-Konfiguration
 docs/spec.md            Abgenommene fachliche Spezifikation

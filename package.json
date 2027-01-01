@@ -12,12 +12,14 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "generate:catalog": "node tools/run-catalog.mjs",
     "check:catalog": "node tools/run-catalog.mjs --check",
     "check": "npm run typecheck && npm test && npm run build && npm run check:catalog"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

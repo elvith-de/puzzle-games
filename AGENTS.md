@@ -4,16 +4,19 @@
 
 Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo ist das erste Spiel und wird ohne Backend auf GitHub Pages bereitgestellt. T-14 ist als PR #14 (Merge `8b019a1`) gemergt: automatisierte Tastatur-, ARIA-, Fokus- und Kontrastkorrekturen, responsive Mobile-Ansicht, In-place-Zellaktualisierung und Live-Eingabeansagen sind umgesetzt. Manuell bestätigt sind unter anderem Orca 51.2 mit Firefox 162.0.2 unter Fedora 45 sowie VoiceOver auf iPhone 17 mit iOS 27.3.1/Safari für Felder und sofortige Eingabeansagen. Offene manuelle RestChecks sind übrige Orca-Abläufe, weitere VoiceOver-, Browser- und Geräte-Checks; NVDA ist ans Ende verschoben, macOS/iPad sind nicht testbar.
 
+T-15 ist lokal umgesetzt: 27 Playwright-E2E-Tests decken die zentralen Free-Game-, Daily-, Persistenz-, Abschluss- und Mobile-Abläufe in Chromium, Firefox und WebKit ab. Die CI-Integration bleibt T-16.
+
 Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](docs/plan.md), die [Conventions](docs/conventions.md) und das [Decision Log](docs/decisions.md). Vor Änderungen sind diese Dokumente sowie die nächstgelegenen vorhandenen Code- und Testmuster zu lesen.
 
 ## Stack und Kommandos
 
-- Node.js `>=22.12.0`, npm, TypeScript, Vite und Vitest.
+- Node.js `>=22.12.0`, npm, TypeScript, Vite, Vitest und Playwright.
 - Kein UI-Framework und keine externen Laufzeitdienste.
 - `npm run dev`: Dev-Server auf `127.0.0.1:5173`.
 - `npm run build`: Produktions-Build.
 - `npm run preview`: Build auf `127.0.0.1:4173` prüfen.
 - `npm test`: Unit-Tests.
+- `npm run test:e2e`: Produktions-Build und 27 Playwright-Tests in Chromium, Firefox und WebKit; bei neuer Umgebung vorher `npx playwright install --with-deps chromium firefox webkit`.
 - `npm run typecheck`: Strikte TypeScript-Prüfung.
 - `npm run generate:catalog`: Katalog unter `public/catalog/` deterministisch neu erzeugen.
 - `npm run check:catalog`: Katalog byteweise auf veraltete Ausgaben prüfen.
@@ -27,6 +30,7 @@ Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](d
 - Neue Abhängigkeiten benötigen eine Grundlage im freigegebenen Plan oder eine ausdrückliche Zustimmung des Nutzers.
 - Deployments, produktive Konfiguration und veröffentlichende Änderungen erfordern vorherige ausdrückliche Zustimmung.
 - Starte Dev- oder Preview-Server nur auf Loopback und beende sie nach dem Smoke-Test.
+- E2E-Tests verwenden injizierte Zufallswerte und Uhren, echte Katalogdaten und den Produktions-Build. `tools/e2e-server.mjs` serviert ausschließlich `dist/` auf `127.0.0.1`; vorhandene Server werden nicht wiederverwendet. Browser-Caches und `test-results/` nicht committen.
 - Generierte Dateien niemals manuell bearbeiten. Build-Artefakte und `node_modules/` nicht committen.
 - D-6 bleibt verbindlich: Aufeinanderfolgende Eingaben auf demselben Feld mit höchstens 500 ms Abstand zählen als ein Zug und gemeinsamer Undo-Schritt. Undo verändert weder verstrichene Zeit noch Hinweise-Zähler; Reset setzt Historie, Züge, Hinweise und Timer erst nach ausdrücklicher Inline-Bestätigung zurück.
 - Gespeicherte Fortschritte werden vor dem Restore gegen Katalog-ID, Vorgaben, Historie, Zähler, Zeit und Abschlussstatus validiert. Korrupte oder unbekannte Versionen werden nicht stillschweigend übernommen. Schreibzugriffe erfolgen bei Änderungen sowie bei `visibilitychange`, `pagehide` und `destroy()`.
@@ -46,6 +50,9 @@ Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](d
 - `tools/`: vollständiger Solver, Generator, Schwierigkeitsmetriken und Katalogpipeline.
 - `public/catalog/`: generiert und versioniert; ausschließlich über `npm run generate:catalog` ändern.
 - `tests/unit/`: Vitest-Tests.
+- `tests/e2e/`: Playwright-E2E-Tests und deterministische Helper.
+- `playwright.config.ts`: Chromium-, Firefox- und WebKit-Projekte sowie Loopback-Webserver.
+- `tools/e2e-server.mjs`: Staticserver ausschließlich für `dist/` auf Loopback.
 - `docs/spec.md`: fachliche Anforderungen mit FR-/NFR-IDs.
 - `docs/accessibility.md`: automatisierte Nachweise und offene manuelle Screenreader-/Browser-Checks.
 - `docs/plan.md`: Tasks T-1 bis T-17 und Entscheidungen D-1 bis D-8.

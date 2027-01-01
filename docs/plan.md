@@ -231,13 +231,13 @@ Die öffentlichen JSON-Daten enthalten keine vollständige Lösung. Sie enthalte
 - **Abnahme:** Alle zentralen Abläufe sind ohne Maus möglich; NVDA- und VoiceOver-Checks sind dokumentiert; aktuelle Chrome-, Edge-, Firefox- und Safari-Versionen sowie mobile Viewports haben keine bekannten blockierenden Befunde.
 - **Anforderungen:** FR-14, NFR-1, NFR-2, NFR-4.
 - **Abhängigkeiten:** T-7, T-11, T-13.
-- **Aktueller Stand:** PR #14 ist als `8b019a1` gemergt. Orca 51.2-1.fc45 mit Firefox 162.0.2 unter Fedora 45 (nativ) bestätigt Zellen, Feldänderungen, spaltenerhaltende Pfeilnavigation und die erweiterte Live-Region. VoiceOver auf iPhone 17 mit iOS 27.3.1 und Safari bestätigt Felder und sofortige Eingabeansagen. Der übrige Orca-Zentralablauf sowie weitere VoiceOver-, Browser- und Geräte-Checks bleiben offen; NVDA ist wegen der Windows-Reparatur ans Ende verschoben, macOS/iPad sind mangels Hardware nicht testbar. T-15 ist noch nicht gestartet; die ausdrückliche Freigabe für Playwright als Dev-Abhängigkeit sowie die Browser-Installationen steht noch aus.
+- **Aktueller Stand:** PR #14 ist als `8b019a1` gemergt. Orca 51.2-1.fc45 mit Firefox 162.0.2 unter Fedora 45 (nativ) bestätigt Zellen, Feldänderungen, spaltenerhaltende Pfeilnavigation und die erweiterte Live-Region. VoiceOver auf iPhone 17 mit iOS 27.3.1 und Safari bestätigt Felder und sofortige Eingabeansagen. Der übrige Orca-Zentralablauf sowie weitere VoiceOver-, Browser- und Geräte-Checks bleiben offen; NVDA ist wegen der Windows-Reparatur ans Ende verschoben, macOS/iPad sind mangels Hardware nicht testbar.
 
 ## 7. Phase 5: End-to-End-Tests, Deployment und Abnahme
 
 **Ziel:** Die geprüfte Anwendung wird reproduzierbar auf GitHub Pages veröffentlicht.
 
-**Zwischenstand:** CI und Produktions-Deployment sind aktiv; die Produktions-URL besteht den Release-Smoke-Test.
+**Zwischenstand:** Die Playwright-Suite läuft lokal in allen drei Browser-Projekten. CI und Produktions-Deployment sind noch nicht eingerichtet und bleiben T-16.
 
 ### T-15: Playwright-End-to-End-Tests — M
 
@@ -245,6 +245,7 @@ Die öffentlichen JSON-Daten enthalten keine vollständige Lösung. Sie enthalte
 - **Abnahme:** Die Tests laufen lokal und in CI mit Chromium, Firefox und WebKit; mobile Viewports und Tastaturbedienung sind enthalten; Testdaten und Uhren sind deterministisch.
 - **Anforderungen:** NFR-1, NFR-2, NFR-4, NFR-5.
 - **Abhängigkeiten:** T-14.
+- **Aktueller Stand:** Lokal umgesetzt und mit 27 erfolgreichen Tests in Chromium 161, Firefox 162.0.1 und WebKit 27.2 verifiziert. Neun Tests pro Browser decken Free Game, Daily und Mitternachtswechsel, Eingabe und Tastatur, 2000-ms-Debounce, Undo/Reset, Hinweise, IndexedDB-Persistenz, Abschluss, mobile Viewports und internes Scrollen ab. `npm run test:e2e` verwendet feste Zufallswerte und Uhren, echte Katalogdaten, den Produktions-Build und `tools/e2e-server.mjs` ausschließlich auf `127.0.0.1`. Die CI-Integration bleibt T-16; ein zusätzliches Browser-Cache-Volume ist vorerst nicht eingerichtet.
 
 ### T-16: GitHub Actions und GitHub Pages — M
 

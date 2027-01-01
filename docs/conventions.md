@@ -23,7 +23,7 @@
 
 - Reine TypeScript-Logik erhält Vitest-Unit-Tests unter `tests/unit/`.
 - Vor dem Abschluss werden die für die Änderung relevanten Tests, `npm run typecheck` und bei Anwendungen oder Konfigurationen `npm run build` ausgeführt.
-- Playwright-End-to-End-Tests werden in T-15 eingerichtet; bis dahin werden zentrale Browser-Abläufe manuell und mit ihrem Ergebnis dokumentiert.
+- Playwright-E2E-Tests liegen unter `tests/e2e/`. `npm run test:e2e` erzeugt den Produktions-Build und prüft 27 Abläufe in Chromium, Firefox und WebKit mit injizierten Zufallswerten und Uhren gegen einen Staticserver auf `127.0.0.1`. Die CI-Integration bleibt T-16; Testartefakte und Browser-Caches werden nicht committed.
 - Fehler werden anhand der konkreten Ausgabe behoben, nicht durch Raten an Symptomen.
 
 ## Dokumentationspflicht
