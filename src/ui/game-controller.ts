@@ -14,7 +14,7 @@ import {
   undoLastMove,
 } from '../game/state';
 import type { ConflictReport, GameState, Puzzle } from '../game/types';
-import { renderGrid } from './grid-dom';
+import { renderGrid, updateGridCell } from './grid-dom';
 import { clearHintMarker, getHintSymbolLabel, markHint } from './hint-marker';
 import type { HintMarker } from './hint-marker';
 
@@ -100,6 +100,7 @@ export function createGameController(options: GameControllerOptions): GameContro
 
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
+  status.setAttribute('aria-atomic', 'true');
 
   function updateTimerDisplay(): void {
     if (controls) {
@@ -278,25 +279,40 @@ export function createGameController(options: GameControllerOptions): GameContro
     }
   }
 
+  function getInputStatusPrefix(): string {
+    if (!lastInput) {
+      return '';
+    }
+    const value = state.cells[lastInput.index];
+    const valueLabel = value === 'empty' ? 'leer' : getHintSymbolLabel(value);
+    const row = Math.floor(lastInput.index / state.puzzle.columns) + 1;
+    const column = (lastInput.index % state.puzzle.columns) + 1;
+    return `Zeile ${row}, Spalte ${column}: ${valueLabel}. `;
+  }
+
   function scheduleConflictCheck(): void {
     cancelConflictCheck();
     delete container.dataset.complete;
     hideCelebration();
     clearConflictMarks();
     status.dataset.kind = 'pending';
-    status.textContent = 'Konflikte werden in zwei Sekunden geprüft.';
+    status.textContent = `${getInputStatusPrefix()}Konflikte werden in zwei Sekunden geprüft.`;
     conflictTimer = schedule(() => {
       conflictTimer = undefined;
       renderConflictCheck();
     }, CONFLICT_DELAY_IN_MILLISECONDS);
   }
 
-  function render(focusIndex?: number): void {
+  function render(): void {
     cellElements = renderGrid(container, state.puzzle, state.cells, handleCellClick);
     updateControls();
-    if (focusIndex !== undefined) {
-      cellElements[focusIndex]?.focus({ preventScroll: true });
-    }
+  }
+
+  function updateCellInput(index: number): void {
+    clearConflictMarks();
+    updateGridCell(cellElements, state.puzzle, state.cells, index);
+    updateControls();
+    cellElements[index]?.focus({ preventScroll: true });
   }
 
   function handleCellClick(index: number): void {
@@ -317,7 +333,7 @@ export function createGameController(options: GameControllerOptions): GameContro
     lastInput = { index, timestamp };
     state = next;
     completed = isSolved(state.cells, state.puzzle);
-    render(index);
+    updateCellInput(index);
     if (completed) {
       cancelConflictCheck();
       showCompletion();

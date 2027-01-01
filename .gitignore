@@ -1,0 +1,3 @@
+# Abhängigkeiten und Build-Artefakte (siehe AGENTS.md)
+node_modules/
+dist/

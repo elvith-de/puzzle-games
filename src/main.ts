@@ -50,7 +50,10 @@ for (const option of [
   element.textContent = option.label;
   modeSelect.append(element);
 }
-modeControls.append(modeLabel, modeSelect);
+const modeField = document.createElement('div');
+modeField.className = 'control-field';
+modeField.append(modeLabel, modeSelect);
+modeControls.append(modeField);
 
 const controls = document.createElement('div');
 controls.className = 'controls';
@@ -67,6 +70,10 @@ for (const option of getFormatOptions()) {
   formatSelect.append(element);
 }
 
+const formatField = document.createElement('div');
+formatField.className = 'control-field';
+formatField.append(formatLabel, formatSelect);
+
 const difficultyLabel = document.createElement('label');
 difficultyLabel.htmlFor = 'difficulty-select';
 difficultyLabel.textContent = 'Schwierigkeit';
@@ -74,17 +81,15 @@ const difficultySelect = document.createElement('select');
 difficultySelect.id = 'difficulty-select';
 difficultySelect.className = 'difficulty-select';
 
+const difficultyField = document.createElement('div');
+difficultyField.className = 'control-field';
+difficultyField.append(difficultyLabel, difficultySelect);
+
 const startButton = document.createElement('button');
 startButton.type = 'button';
 startButton.className = 'start-button';
 startButton.textContent = 'Rätsel starten';
-controls.append(
-  formatLabel,
-  formatSelect,
-  difficultyLabel,
-  difficultySelect,
-  startButton,
-);
+controls.append(formatField, difficultyField, startButton);
 
 const dailyPanel = document.createElement('section');
 dailyPanel.className = 'daily-panel';
@@ -99,11 +104,17 @@ const dailyCompletion = document.createElement('p');
 dailyCompletion.className = 'daily-completion';
 dailyPanel.append(dailyDate, dailyFormat, dailyCompletion);
 
+const help = document.createElement('details');
+help.className = 'game-help';
+const helpSummary = document.createElement('summary');
+helpSummary.textContent = 'Spielhilfe und Tastatur';
+
 const description = document.createElement('p');
 description.id = 'grid-description';
 description.className = 'grid-description';
 description.textContent =
-  'Eigene Felder: leer → 🐛 → 🦋 → leer. Vorgaben sind fett, doppelt umrandet und gesperrt. Konflikte erscheinen zwei Sekunden nach der letzten Eingabe.';
+  'Tastatur: Pfeiltasten bewegen zwischen Feldern, Enter oder Leertaste ändert ein eigenes Feld. Eigene Felder: leer → 🐛 → 🦋 → leer. Vorgaben sind fett, doppelt umrandet und gesperrt. Konflikte erscheinen zwei Sekunden nach der letzten Eingabe.';
+help.append(helpSummary, description);
 
 const sessionControls = document.createElement('div');
 sessionControls.className = 'session-controls';
@@ -194,7 +205,7 @@ main.append(
   modeControls,
   controls,
   dailyPanel,
-  description,
+  help,
   sessionControls,
   resetConfirmation,
   gridRegion,

@@ -262,3 +262,109 @@ Die Theme-Präferenz wird asynchron geladen, während zunächst das System-Theme
 **Entscheidung:** Tests verwenden einen validierenden In-Memory-Store und einen kleinen asynchronen IndexedDB-Double für Open/Upgrade, Requests, Object Stores und Transaction-Completion. Der produktive Adapter läuft dabei unverändert. Tests decken Schema und Schlüssel, Verbindungswechsel, Legacy-Migration mit Rückschreiben, korrupte und unbekannte Datensätze, fehlende IndexedDB, Free-/Daily-Reloads, Theme-Reload, Timer und Eingabegruppen ab. Ein Fetch-Double weist nach, dass die Persistenz keine Netzwerkrequests auslöst.
 
 **Begründung:** Es waren keine neuen Pakete nötig. Die automatisierten Tests belegen Adapter- und Controller-Verhalten in Node, ersetzen aber nicht die echte IndexedDB-/Reload-Matrix in aktuellen Browsern; diese bleibt ausdrücklich T-15 vorbehalten.
+
+## T14-1: Native Button-Gruppe mit Roving-Tastaturnavigation
+
+**Entscheidung:** Das Audit hat die bisherige Struktur aus `role='grid'` und direkt enthaltenen Buttons mit `role='gridcell'` verworfen: Es fehlten Row-Eltern, und die Gridcell-Rolle überschrieb die native Button-Semantik. Das Raster verwendet jetzt eine beschriftete Group mit nativen Buttons. Zeile, Spalte, Wert, Herkunft und die Aktivierung mit Enter oder Leertaste stehen im deutschen Zell-Label; Vorgaben bleiben über `aria-disabled`, Doppelrahmen, Fettdruck und Punkt erkennbar.
+
+Ein Roving-Tabindex begrenzt die Tab-Stationen auf den Scrollcontainer und eine Zelle. Pfeiltasten bewegen innerhalb der Zeilen und Spalten, Home/End innerhalb der Zeile und Strg+Home/End an die Rasterenden. Der Navigations-Handler fängt Enter, Leertaste und andere Tasten nicht ab. Der vorhandene Fokus-Restore nach einem Re-Render aktualisiert über das Fokus-Ereignis auch den Roving-Tabindex.
+
+**Begründung:** Native Button-Semantik und eine vollständige, verständliche Tastaturbedienbarkeit sind wichtiger als ein formaler Grid-Name mit unvollständiger ARIA-Struktur. Die Positionsinformationen bleiben ohne ungültige `aria-rowindex`-/`aria-colindex`-Attribute auf Buttons erhalten.
+
+## T14-2: Fokus, Theme-Name, Kontraste und Touch-Grenzen
+
+**Entscheidung:** Eine eigene `.grid-cell:focus-visible`-Regel mit drei Pixel Outline und negativem Offset steht nach den Konflikt- und Hint-Regeln. Bei gleicher Spezifität überschreibt sie deren Outline und hält den Tastaturfokus sichtbar. Der zugängliche Name des Theme-Buttons enthält jetzt denselben System-, Hell- oder Dunkel-Zustand wie sein sichtbarer Text sowie die Umschaltaktion.
+
+Die Kontrasttests lesen die tatsächlichen CSS-Variablen und berechnen Text- und Nicht-Text-Verhältnisse. Die kleinsten geprüften Werte betragen im hellen Theme 7,05:1 für Text und 4,51:1 für Nicht-Text, im dunklen Theme 8,12:1 und 5,62:1. Die Farben bleiben daher unverändert. Buttons und Selects behalten 44 px Mindesthöhe; der seit T-7 festgelegte Zell-Clamp bleibt bei 36–48 px. Das erfüllt die WCAG-2.2-Mindestgröße von 24 px, nicht durchgehend die optionale 44-px-Empfehlung; die reale Touch-Nutzung bleibt ein offener Gerätetest.
+
+**Begründung:** Die nachweisbaren Blocker betreffen Tastatur, Semantik und Fokus, nicht die vorhandenen Farbwerte. Eine ungeprüfte visuelle Änderung wäre ohne Browser-Audit nicht begründet.
+
+## T14-3: Automatisierte Nachweise und offene manuelle Abnahme
+
+**Entscheidung:** `docs/accessibility.md` trennt automatisierte Nachweise von manuellen Teilergebnissen und offenen Checks. Dokumentiert sind Tastatur- und ARIA-Tests, Fokus-Restore, Live-Regionen, Reset/Escape, Reduzierte Bewegung, CSS-Kontraste und Touch-Grenzen. Die manuelle Rückmeldung bestätigt die Tastaturbedienung mit Chrome/Firefox unter Linux und horizontales Scrollen mit Firefox unter Android. NVDA unter Windows, VoiceOver auf macOS und iPhone sowie die übrige Browser-Matrix bleiben OFFEN; macOS und iPad konnten mangels Geräten nicht getestet werden.
+
+**Begründung:** In der Sandbox sind weder Browser noch NVDA oder VoiceOver verfügbar. Die bestätigten Teilergebnisse ersetzen keine vollständige Matrix. T-14 wird als Draft geführt und nicht als vollständig abgenommen bezeichnet; die Restabnahme überschneidet sich mit den für T-15 geplanten End-to-End-Tests.
+
+## T14-4: Kompakte mobile Anordnung nach Screenshot-Befund
+
+**Entscheidung:** Die Labels und Selects für Spielmodus, Feldformat und Schwierigkeit werden in `.control-field`-Gruppen zusammengefasst. Unter 40 rem stehen Feldformat und Schwierigkeit in zwei gleich breiten Spalten, der Spielmodus bleibt eine kompakte Zeile und „Rätsel starten“ nutzt eine eigene volle Zeile. Header und vertikale Abstände werden mobil reduziert. Die ausführliche Spielhilfe wird ein standardmäßig geschlossenes, natives `details`-Element mit einer mindestens 44 px hohen Summary; die bestehende `aria-describedby`-Verknüpfung zum Spielfeld bleibt erhalten.
+
+Es gibt kein automatisches Scrollen und keine Fokusverschiebung. Zellgrößen, Themes, horizontale Scrollcontainer und Spiellogik bleiben unverändert. Der gemeldete initiale Viewport-Befund ist damit im Code adressiert, aber bis zum erneuten Test auf dem Android-Gerät und bei 320 px nicht als visuell verifiziert markiert.
+
+**Begründung:** Die Gruppierung und die einklappbare Hilfe reduzieren die Höhe, ohne wichtige Bedienelemente zu entfernen oder die native Tastaturbedienung zu verändern. Eine reine CSS-/DOM-Prüfung kann die tatsächliche Verbesserung im initialen Viewport nicht belegen.
+
+## T14-5: Mobiler Icon-Theme-Button und flexible Rasterbreite
+
+**Entscheidung:** Unter 40 rem steht der Header in einer nicht umbrechenden Zeile. Der Theme-Button wird eine 44 × 44 px große Schaltfläche oben rechts; CSS-Pseudoelemente zeigen `A` für System, `☀` für Hell und `☾` für Dunkel anhand des vorhandenen `data-theme-preference`. Der sichtbare Langtext wird mobil nur visuell zurückgenommen. `textContent`, der vollständige zustandsabhängige `aria-label`, die Theme-Logik und die Persistenz bleiben unverändert.
+
+Mobile Raster erhalten `width: 100%`, `min-width: min-content`, Spalten mit `minmax(2.25rem, 1fr)` und Zellen mit `aspect-ratio: 1`; die festen Desktop-Zeilenspuren werden mobil durch automatische Zeilen ersetzt. Dadurch verteilen fraktionale Spuren freie Breite auf kleine Raster, während die Min-content-Breite großer Raster weiterhin den vorhandenen Scrollcontainer auslöst. Der Desktop-Clamp `clamp(2.25rem, 4vw, 3rem)` und die Spiellogik bleiben unverändert. Die Scrollregion heißt jetzt neutral „bei Bedarf horizontal scrollbar“.
+
+**Begründung:** Die erste Kompaktansicht wurde auf Android positiv beurteilt, jedoch nicht explizit bei 320 px. Icons und flexible Raster setzen die beiden neuen Gerätewünsche ohne Paket oder JavaScript-Layoutmessung um. Ihre tatsächliche Breite, Quadratik und Scrollgrenze müssen auf Android und bei 320 px erneut geprüft werden; die automatisierten Tests belegen nur die vorhandenen CSS-Regeln.
+
+## T14-6: Zentrierung des mobilen Theme-Icons
+
+**Entscheidung:** Die Firefox-Simulationen bei 320 px und simulierten 412 px haben Layout und breites 6×6-Raster positiv bestätigt, aber ein zu hoch sitzendes Theme-Icon gezeigt. Der mobile Button verwendet jetzt `display: flex` mit horizontaler und vertikaler Zentrierung statt `display: grid`. Der Button erhält `line-height: 0`, das Pseudoelement `display: block` und `line-height: 1`. Ein manueller Transform- oder Abstands-Offset wird nicht verwendet; der vollständige zugängliche Name bleibt unverändert.
+
+**Begründung:** Der per `font-size: 0` nur visuell zurückgenommene Langtext bleibt ein anonymes Element und kann zusammen mit dem Pseudoelement unerwünschte Grid-Platzierung erzeugen. Eine einzige zentrierte Flex-Zeile beseitigt diese Layout-Ursache, statt die Symbole mit geratenen Pixelwerten zu verschieben. Die Korrektur ist automatisiert getestet und in der Firefox-Simulation sowie mit Firefox und Chrome auf einem echten Android-Gerät als optisch richtig bestätigt.
+
+## T14-7: Externe Screenreader-Planung und Icon-Bestätigung
+
+**Entscheidung:** Commit `465ad50` wird per Fast-forward ohne Konfliktauflösung übernommen. Er ergänzt `.gitignore` um `node_modules/` und `dist/` sowie die Screenreader-Planung für Orca unter Fedora/KDE, NVDA unter Windows 11 und VoiceOver auf einem iPhone. Letzteres ist ein Firmengerät, dessen Geräteverwaltung Bedienungshilfen möglicherweise einschränkt. Die anschließende Rückmeldung des Testers zur optisch richtigen Icon-Zentrierung wurde zunächst nur für die Firefox-Simulation vermerkt; T14-8 ergänzt die echte Android-Bestätigung. Alle übrigen Screenreader-/Browser-Checks bleiben offen.
+
+**Begründung:** Die andere Debug-Session bleibt mit ihrem Commit und ihren Notizen vollständig erhalten. Die neuen Ignore-Regeln betreffen nur Abhängigkeiten und Build-Artefakte; es werden keine Abhängigkeiten oder produktiven Codepfade geändert. Die übrigen Tests werden wie angekündigt später nachgeholt.
+
+## T14-8: Echte Android-Bestätigung für Icon und Rastergröße
+
+**Entscheidung:** Die Testerückmeldung wird um Firefox und Chrome auf einem echten Android-Gerät erweitert: Das korrigierte Theme-Icon sitzt optisch richtig, ein 6×6-Raster wird größer dargestellt und ein 14×14-Raster scrollt weiterhin horizontal. Die Bestätigung gilt für Firefox und Chrome und wird entsprechend in der Matrix geführt. Auf dem Gerät wurde 320 px nicht explizit eingestellt. Die Matrix übernimmt diese Ergebnisse ohne Änderung am Anwendungscode.
+
+**Begründung:** Damit sind Icon-Zentrierung und das responsive Rasterverhalten sowohl in der Firefox-Desktop-Simulation als auch mit Firefox und Chrome auf einem echten Android-Gerät bestätigt. Weitere Geräte, Screenreader und die übrige Browser-Matrix bleiben wie angekündigt für spätere Tests offen.
+
+## T14-9: Orca-Beobachtung bei ArrowUp
+
+**Entscheidung:** Die Orca-Rückmeldung wird als Teilerfolg und separater Klärungspunkt dokumentiert: Texte und Feldinhalte werden sauber gelesen, bei ArrowUp ab Zeile 3/Spalte 2 wurde jedoch Zeile 2/Spalte 1 gemeldet. Der Anwendungscode subtrahiert bei ArrowUp genau eine Spaltenbreite; nur Home springt an den Zeilenanfang, und nach einer Eingabe wird der Fokus am selben Index wiederhergestellt. Ein neuer Controller-Test durchläuft Eingabe und Neu-Rendern in einem 6×6-Raster und bestätigt den Übergang von Index 13 (Zeile 3/Spalte 2) zu Index 7 (Zeile 2/Spalte 2), nicht zu Index 6. Am Anwendungscode wird daher vorerst nichts geändert.
+
+**Begründung:** Der DOM-Test kann ein Abfangen oder eine eigene Cursorbewegung durch Orca nicht abbilden. Vor einer Änderung an ARIA-Rollen oder Tastaturbehandlung muss unterschieden werden, ob der sichtbare Fokusring tatsächlich in Spalte 1 springt oder nur Orcas Lesocursor beziehungsweise Ansage abweicht. Ein voreiliger Wechsel zu `role='application'` oder eine weitere Tastenabfangung könnte die bisher sauberen Feldansagen verschlechtern.
+
+## T14-10: Orca-Standardeinstellungen und kontrollierter Gegencheck
+
+**Entscheidung:** Der Einstellungenscreenshot wird mit **Caret-Navigation AN**, **automatischem Fokus-Modus AUS** und **Layout-Modus AN** dokumentiert. Der sichtbare Hilfetext beschreibt, dass Caret-Navigation Pfeiltasten, Pos1 und Ende selbst verarbeitet; der automatische Fokus-Modus würde beim Navigieren in Formularfelder oder andere interaktive Elemente in den Fokus-Modus wechseln. Diese Kombination ist eine plausible Erklärung für die abweichende Zielspalte, aber noch keine bestätigte Ursache.
+
+Der Gegencheck aktiviert zuerst nur den automatischen Fokus-Modus. Bleibt der Befund bestehen, wird danach zusätzlich die Caret-Navigation deaktiviert. Der Layout-Modus bleibt unverändert, und pro Lauf werden sichtbarer Fokusring sowie angesagte Zeile/Spalte notiert. Am Anwendungscode wird weiterhin nichts geändert.
+
+**Begründung:** Die schrittweise Änderung jeweils einer Einstellung trennt Orcas eigene Caret-Navigation von der Fokusübernahme durch die Website. So lässt sich erkennen, ob die Web-Logik die Pfeiltaste überhaupt erhält, ohne die bisher funktionierenden Screenreader-Ansagen durch eine vorschnelle ARIA-Änderung zu gefährden.
+
+## T14-11: Schritt 1 und möglicher Fokusverlust beim Grid-Rendern
+
+**Entscheidung:** Schritt 1 mit aktiviertem automatischem Fokus-Modus hat das ArrowUp-Verhalten nicht verändert. Für Schritt 2 wird jetzt bei weiterhin aktiviertem Fokus-Modus und unverändertem Layout-Modus die Caret-Navigation deaktiviert. Der zusätzlich gemeldete, nicht direkt reproduzierbare Sprung aus dem Grid auf einen Button darüber beim Ausfüllen wird separat festgehalten; ohne Orca ist das Verhalten normal.
+
+Bei jeder eigenen Eingabe ruft `handleCellClick` derzeit `render(index)` auf. `renderGrid` ersetzt mit `container.replaceChildren(scroll)` den gesamten Grid-Container, bevor der Fokus am selben Index wiederhergestellt wird. Dadurch wird der zuvor fokussierte Button entfernt; ein Verlust von Orcas virtuellem Cursor ist deshalb neben der Tastenabfangung ein eigener, noch unbewiesener möglicher Faktor. Nach Schritt 2 wird bei weiterem Fokusverlust geprüft, ob Zellen stattdessen im bestehenden DOM aktualisiert werden können.
+
+**Begründung:** Die Beobachtung darf nicht monokausal Orca zugeschrieben werden. Der Einstellungstest klärt zuerst, ob Pfeiltasten die Website erreichen; der DOM-Austausch ist ein separater möglicher Auslöser für Sprünge beim Ausfüllen. Eine Umstellung auf In-place-Aktualisierung erfolgt erst nach diesem Befund und mit Regressionstests für Fokus, Historie und Konflikte.
+
+## T14-12: In-place-Aktualisierung nach reproduzierbarem Sprung zu „Hinweis“
+
+**Entscheidung:** Schritt 2 mit deaktivierter Caret-Navigation, weiterhin aktiviertem automatischem Fokus-Modus und unverändertem Layout-Modus zeigte weiterhin Zeilenanfänge bei Pfeil auf/ab. Direkt nach einer Eingabe führte ArrowUp nun reproduzierbar zum Button „Hinweis“. Eigene Eingaben verwenden deshalb `updateCellInput` statt des vollständigen `render(index)`: Alte Konfliktmarkierungen werden wie bisher entfernt, `updateGridCell` aktualisiert Wert, Symbol, Marker und ARIA-Label der betroffenen vorhandenen Zelle, Controls und Fokus werden am selben Button aktualisiert. Vollständige Renderings bleiben für Initialisierung, Undo und Reset bestehen.
+
+Ein neuer Controller-Test weist nach, dass nach einer Eingabe alle 36 Button-Objekte identisch bleiben, während Wert, Symbol, ARIA-Label und Fokus aktualisiert werden. Die vorhandenen Tests für Eingabezyklus, Konflikte, Hinweise, Timer, Undo und Reset bleiben grün.
+
+**Begründung:** Der Fix adressiert den konkret rekonstruierbaren Entfernungspunkt des fokussierten DOM-Knotens, statt Orca pauschal die Schuld zu geben. Er beweist noch nicht, dass jede Pfeilnavigation unter Orca korrekt ist. Der Retest muss Sprung zu „Hinweis“, Zielspalte und Ansage des neuen Feldinhalts prüfen; bei weiterem Zeilenanfang ohne vorherige Eingabe ist der Layout-Modus der nächste separate Faktor.
+
+## T14-13: Positiver Orca-Retest und priorisierte Restliste
+
+**Entscheidung:** Der Retest nach der In-place-Umstellung bestätigt vorgelesene Zellen und Feldänderungen sowie spaltenerhaltende Pfeilnavigation ohne Sprünge an den Zeilenanfang oder zum Button „Hinweis“. Die aktuellen Einstellungen sind **Caret-Navigation AUS**, **automatischer Fokus-Modus AN**, **automatischer dauerhafter Fokus-Modus für Webanwendungen AN**, **Layout-Modus AN**, **Strukturnavigation AUS**, **Tabellennavigation AN** und **leere Zellen überspringen AUS**. Browser und Version wurden nicht genannt. Der Erfolg wird deshalb der Kombination aus Code-Fix und Einstellungen zugeschrieben, nicht isoliert nur dem Code.
+
+NVDA unter Windows 11 wird wegen der Reparatur des Dual-Boots ausdrücklich ganz an das Ende verschoben. Offen bleiben der übrige Orca-Zentralablauf einschließlich Browser-/Versionsangabe, VoiceOver auf dem iPhone sowie weitere Browser und physische Geräte. macOS und iPad sind mangels Hardware nicht testbar. T-15 bleibt vorerst nicht gestartet; seine Umsetzung erfordert die Bereitstellung von T-14 und eine ausdrückliche Freigabe für Playwright als Dev-Abhängigkeit sowie die Browser-Installationen.
+
+**Begründung:** Die positive Teilabnahme darf nicht als vollständige T-14-Abnahme oder als vergessene NVDA-Prüfung interpretiert werden. Die priorisierte Restliste erhält die offenen Nachweise, während andere Tasks nach den vorhandenen Abhängigkeits- und Freigaberegeln vorbereitet werden können.
+
+## T14-14: Orca- und Firefox-Umgebung ergänzt
+
+**Entscheidung:** Der positive Orca-Lauf wird mit **Orca 51.2-1.fc45 (updates)** und **Firefox 162.0.2 unter Fedora 45 (nativ, nicht Flatpak)** dokumentiert. Die Matrix enthält damit die zuvor fehlende Browser- und Versionsangabe; am Code ändert sich durch diese Ergänzung nichts.
+
+**Begründung:** Version, Distribution und native Installation machen den positiven Teilerfolg reproduzierbar und verhindern, dass er pauschal für andere Browser oder Orca-Versionen angenommen wird.
+
+## T14-15: Sofortige Eingabeansage unter VoiceOver
+
+**Entscheidung:** VoiceOver auf dem iPhone las Felder korrekt, meldete nach der In-place-Eingabe zunächst jedoch „leer“ oder den alten Wert, bis der Fokus weg und zurück bewegt wurde. Die In-place-Aktualisierung bleibt bestehen. `getInputStatusPrefix` ergänzt die vorhandene Konflikt-Wartemeldung nach eigener Eingabe um Zeile, Spalte und neuen Wert; die Statusregion erhält zusätzlich `aria-atomic="true"`. Ein Test durchläuft Raupe, Schmetterling und leer und prüft die vollständigen Meldungen. Der iPhone-Retest und ein Orca-Regressionstest bleiben offen.
+
+**Begründung:** Eine geänderte Accessible Name eines fokussierten, nicht ersetzten Buttons wird nicht von jedem Screenreader sofort neu angesagt. Die einzelne bestehende polite Statusregion vermeidet weitere Live-Regionen und erhält DOM-Identität, Fokus und Debounce. Der Fix gilt erst nach den Geräte-Retests als bestätigt.

@@ -59,6 +59,60 @@ describe('Game-Controller', () => {
     expect(status.getAttribute('aria-live')).toBe('polite');
   });
 
+  it('meldet Position und neuen Wert jeder Eingabe in der Live-Region', () => {
+    const { container, status, controller } = setup(
+      createPuzzle(Array<CellValue>(36).fill('empty')),
+    );
+    const expected = [
+      ['caterpillar', 'Raupe'],
+      ['butterfly', 'Schmetterling'],
+      ['empty', 'leer'],
+    ] as const;
+
+    for (const [value, label] of expected) {
+      getCells(container)[13].dispatch('click');
+      expect(getCells(container)[13].dataset.value).toBe(value);
+      expect(status.textContent).toBe(
+        `Zeile 3, Spalte 2: ${label}. Konflikte werden in zwei Sekunden geprüft.`,
+      );
+    }
+    expect(status.getAttribute('aria-atomic')).toBe('true');
+    controller.destroy();
+  });
+
+  it('aktualisiert Eingaben ohne Grid-Buttons zu ersetzen', () => {
+    const { container, controller } = setup(createPuzzle(Array<CellValue>(36).fill('empty')));
+    const initialCells = getCells(container);
+    const target = initialCells[13];
+
+    target.dispatch('click');
+    const updatedCells = getCells(container);
+
+    expect(updatedCells.every((cell, index) => cell === initialCells[index])).toBe(true);
+    expect(updatedCells[13].dataset.value).toBe('caterpillar');
+    expect(updatedCells[13].children[0].textContent).toBe('🐛');
+    expect(updatedCells[13].getAttribute('aria-label')).toContain('Raupe');
+    expect(updatedCells[13].focused).toBe(true);
+    controller.destroy();
+  });
+
+  it('springt nach einer Eingabe mit ArrowUp in dieselbe Spalte der vorherigen Zeile', () => {
+    const { container, controller } = setup(createPuzzle(Array<CellValue>(36).fill('empty')));
+    getCells(container)[13].dispatch('click');
+    const cells = getCells(container);
+    const preventDefault = vi.fn();
+
+    expect(cells[13].focused).toBe(true);
+    cells[13].dispatch('keydown', { key: 'ArrowUp', preventDefault });
+
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    expect(cells[7].focused).toBe(true);
+    expect(cells[6].focused).toBe(false);
+    expect(cells.filter((cell) => cell.tabIndex === 0)).toEqual([cells[7]]);
+    expect(controller.getState().cells[13]).toBe('caterpillar');
+    controller.destroy();
+  });
+
   it('verändert Vorgaben weder im Zustand noch im Timer', () => {
     const initialCells = Array<CellValue>(36).fill('empty');
     initialCells[0] = 'butterfly';
