@@ -368,3 +368,11 @@ NVDA unter Windows 11 wird wegen der Reparatur des Dual-Boots ausdrücklich ganz
 **Entscheidung:** VoiceOver auf dem iPhone las Felder korrekt, meldete nach der In-place-Eingabe zunächst jedoch „leer“ oder den alten Wert, bis der Fokus weg und zurück bewegt wurde. Die In-place-Aktualisierung bleibt bestehen. `getInputStatusPrefix` ergänzt die vorhandene Konflikt-Wartemeldung nach eigener Eingabe um Zeile, Spalte und neuen Wert; die Statusregion erhält zusätzlich `aria-atomic="true"`. Ein Test durchläuft Raupe, Schmetterling und leer und prüft die vollständigen Meldungen. Der iPhone-Retest und ein Orca-Regressionstest bleiben offen.
 
 **Begründung:** Eine geänderte Accessible Name eines fokussierten, nicht ersetzten Buttons wird nicht von jedem Screenreader sofort neu angesagt. Die einzelne bestehende polite Statusregion vermeidet weitere Live-Regionen und erhält DOM-Identität, Fokus und Debounce. Der Fix gilt erst nach den Geräte-Retests als bestätigt.
+
+## T14-16: Finale Screenreader-Retests und Merge von PR #14
+
+**Entscheidung:** Der Retest auf **iPhone 17 mit iOS 27.3.1 (aktuellste verfügbare Version) und Safari** bestätigt saubere Ausgabe direkt nach Feldänderungen. Auch **Orca verarbeitet die erweiterte Live-Region problemlos**. PR #14 ist als Merge-Commit `8b019a1` in `main` übernommen; dieses abschließende Protokoll wird auf einem Follow-up-Branch vom aktuellen `main` geführt.
+
+Der Merge bestätigt die Code-Lieferung, nicht die vollständige manuelle T-14-Abnahme. Offen bleiben der übrige Orca-Zentralablauf, weitere VoiceOver-, Browser- und Geräte-Checks; NVDA bleibt bis nach der Windows-Reparatur ans Ende verschoben, macOS/iPad sind nicht testbar. T-15 ist nicht gestartet und benötigt weiter eine ausdrückliche Freigabe für Playwright als Dev-Abhängigkeit sowie die Browser-Installationen.
+
+**Begründung:** Die beiden Fixes sind in den genannten Umgebungen bestätigt, ohne daraus eine pauschale Abnahme aller Screenreader und Browser abzuleiten. Der Follow-up-Branch erhält die Merge-Historie und macht die verbleibenden Nachweise für die nächste Task-Entscheidung sichtbar.
