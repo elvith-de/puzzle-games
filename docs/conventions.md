@@ -17,14 +17,14 @@
 - Vor jedem Commit werden Status und staged Diff geprüft.
 - `public/catalog/` wird ausschließlich mit `npm run generate:catalog` verändert und niemals manuell bearbeitet. Vor dem Commit ist `npm run check:catalog` erfolgreich auszuführen.
 - PR-Beschreibungen enthalten `Summary` und `Verification`. Ein vorhandenes Template hat Vorrang.
-- `.github/workflows/checks.yml` muss bei Pull Requests und Pushes auf `main` erfolgreich laufen. Der Workflow verwendet nur `contents: read` sowie `actions/checkout@v5` und `actions/setup-node@v5` mit Node.js 24; Deployment und GitHub Pages erfordern eine separate ausdrückliche Freigabe.
+- `.github/workflows/checks.yml` muss bei Pull Requests und Pushes auf `main` erfolgreich laufen. Der `checks`-Job verwendet nur `contents: read` sowie `actions/checkout@v5` und `actions/setup-node@v5`; die Anwendung läuft mit Node.js 22. Der separate `pages`-Job ist auf Pushes auf `main` beschränkt, benötigt den erfolgreichen `checks`-Job und erhält nur `contents: read`, `pages: write` und `id-token: write`. Pull Requests erhalten keine Deployment-Rechte. Das Pages-Deployment ist für T-16 ausdrücklich freigegeben; weitere produktive Änderungen erfordern eine neue Zustimmung.
 - Force-Pushes, das Löschen von Branches und Änderungen am Default-Branch sind nicht Teil der normalen Aufgabe.
 
 ## Tests und Reviews
 
 - Reine TypeScript-Logik erhält Vitest-Unit-Tests unter `tests/unit/`.
 - Vor dem Abschluss werden die für die Änderung relevanten Tests, `npm run typecheck` und bei Anwendungen oder Konfigurationen `npm run build` ausgeführt.
-- Playwright-E2E-Tests liegen unter `tests/e2e/`. `npm run test:e2e` erzeugt den Produktions-Build und prüft 27 Abläufe in Chromium, Firefox und WebKit mit injizierten Zufallswerten und Uhren gegen einen Staticserver auf `127.0.0.1`. Die CI-Integration erfolgt über `.github/workflows/checks.yml` in T-16; Testartefakte und Browser-Caches werden nicht committed.
+- Playwright-E2E-Tests liegen unter `tests/e2e/`. `npm run test:e2e` erzeugt den Produktions-Build und prüft 27 Abläufe in Chromium, Firefox und WebKit mit injizierten Zufallswerten und Uhren gegen einen Staticserver auf `127.0.0.1`. Die CI-Integration erfolgt über `.github/workflows/checks.yml` in T-16; Testartefakte und Browser-Caches werden nicht committed. Für einen Pages-Smoke dient `E2E_BASE_PATH=/puzzle-games` demselben Loopback-Server nach `npm run build:pages`; der Standard bleibt der Root-Pfad.
 - Fehler werden anhand der konkreten Ausgabe behoben, nicht durch Raten an Symptomen.
 
 ## Dokumentationspflicht

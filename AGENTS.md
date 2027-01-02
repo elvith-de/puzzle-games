@@ -6,7 +6,7 @@ Puzzle Games ist eine statische Website für verschiedene Rätselspiele. Binairo
 
 T-15 ist lokal umgesetzt: 27 Playwright-E2E-Tests decken die zentralen Free-Game-, Daily-, Persistenz-, Abschluss- und Mobile-Abläufe in Chromium, Firefox und WebKit ab.
 
-T-16 Checks ist eingerichtet: `.github/workflows/checks.yml` prüft Pull Requests und Pushes auf `main` mit `contents: read`, `npm run check` und allen Playwright-Tests. Der Workflow verwendet `actions/checkout@v5` und `actions/setup-node@v5` mit Node.js 24; die bisherigen PR- und `main`-Läufe sind erfolgreich. GitHub-Pages-Deployment ist nicht enthalten und bleibt einer separaten ausdrücklichen Freigabe vorbehalten.
+T-16 umfasst Checks und das ausdrücklich freigegebene Pages-Deployment. Der `checks`-Job in `.github/workflows/checks.yml` prüft Pull Requests und Pushes auf `main` mit `contents: read`, `npm run check` und allen Playwright-Tests. Der separate `pages`-Job läuft nur bei einem Push auf `main` nach `needs: checks`, verwendet `pages: write` und `id-token: write` sowie `npm run build:pages` mit Vite-Base `/puzzle-games/`. Pages ist auf GitHub Actions eingestellt. Lokal sind 183 Unit-Tests, 27 E2E-Tests und ein Chromium-Smoke unter `/puzzle-games/` erfolgreich; der erste Remote-Deployment-Lauf und öffentliche Smoke-Test folgen nach dem Merge des Pages-PRs. Verwendet werden `actions/checkout@v5`, `actions/setup-node@v5` mit Node.js 22 für die Anwendung sowie Pages-Actions mit Node.js 24.
 
 Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](docs/plan.md), die [Conventions](docs/conventions.md) und das [Decision Log](docs/decisions.md). Vor Änderungen sind diese Dokumente sowie die nächstgelegenen vorhandenen Code- und Testmuster zu lesen.
 
@@ -15,7 +15,8 @@ Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](d
 - Node.js `>=22.12.0`, npm, TypeScript, Vite, Vitest und Playwright.
 - Kein UI-Framework und keine externen Laufzeitdienste.
 - `npm run dev`: Dev-Server auf `127.0.0.1:5173`.
-- `npm run build`: Produktions-Build.
+- `npm run build`: Produktions-Build mit Root-Base für lokale Tests.
+- `npm run build:pages`: Pages-Build mit Base `/puzzle-games/`.
 - `npm run preview`: Build auf `127.0.0.1:4173` prüfen.
 - `npm test`: Unit-Tests.
 - `npm run test:e2e`: Produktions-Build und 27 Playwright-Tests in Chromium, Firefox und WebKit; bei neuer Umgebung vorher `npx playwright install --with-deps chromium firefox webkit`.
@@ -30,10 +31,10 @@ Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](d
 - Arbeite auf dem vom Nutzer bezeichneten Branch und in dessen vorhandenem PR. Pushe nicht auf `main`.
 - Halte Änderungen klein und im Umfang des freigegebenen Tasks.
 - Neue Abhängigkeiten benötigen eine Grundlage im freigegebenen Plan oder eine ausdrückliche Zustimmung des Nutzers.
-- Deployments, produktive Konfiguration und veröffentlichende Änderungen erfordern vorherige ausdrückliche Zustimmung.
-- Der Checks-Workflow verwendet ausschließlich `contents: read` und keine Deployment-Schritte. GitHub Pages, Base-Path-Änderungen und veröffentlichende Workflows sind nicht stillschweigend zu ergänzen.
+- Deployments, produktive Konfiguration und veröffentlichende Änderungen erfordern vorherige ausdrückliche Zustimmung. Das Pages-Deployment in T-16 ist freigegeben; weitere produktive Änderungen benötigen eine neue Zustimmung.
+- Der `checks`-Job verwendet ausschließlich `contents: read`. Der separate `pages`-Job läuft nur bei `push` auf `main` nach erfolgreichem `checks`-Job und erhält jobbezogen `contents: read`, `pages: write` und `id-token: write`; Pull Requests erhalten keine Deployment-Rechte. Pages bleibt auf GitHub Actions eingestellt, und Base-Path- oder Deployment-Änderungen werden nicht stillschweigend ergänzt.
 - Starte Dev- oder Preview-Server nur auf Loopback und beende sie nach dem Smoke-Test.
-- E2E-Tests verwenden injizierte Zufallswerte und Uhren, echte Katalogdaten und den Produktions-Build. `tools/e2e-server.mjs` serviert ausschließlich `dist/` auf `127.0.0.1`; vorhandene Server werden nicht wiederverwendet. Browser-Caches und `test-results/` nicht committen.
+- E2E-Tests verwenden injizierte Zufallswerte und Uhren, echte Katalogdaten und den Produktions-Build. `tools/e2e-server.mjs` serviert ausschließlich `dist/` auf `127.0.0.1`; vorhandene Server werden nicht wiederverwendet. `E2E_BASE_PATH=/puzzle-games` aktiviert nach `npm run build:pages` den Pages-Smoke unter demselben Loopback-Port. Browser-Caches und `test-results/` nicht committen.
 - Generierte Dateien niemals manuell bearbeiten. Build-Artefakte und `node_modules/` nicht committen.
 - D-6 bleibt verbindlich: Aufeinanderfolgende Eingaben auf demselben Feld mit höchstens 500 ms Abstand zählen als ein Zug und gemeinsamer Undo-Schritt. Undo verändert weder verstrichene Zeit noch Hinweise-Zähler; Reset setzt Historie, Züge, Hinweise und Timer erst nach ausdrücklicher Inline-Bestätigung zurück.
 - Gespeicherte Fortschritte werden vor dem Restore gegen Katalog-ID, Vorgaben, Historie, Zähler, Zeit und Abschlussstatus validiert. Korrupte oder unbekannte Versionen werden nicht stillschweigend übernommen. Schreibzugriffe erfolgen bei Änderungen sowie bei `visibilitychange`, `pagehide` und `destroy()`.
@@ -45,7 +46,7 @@ Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](d
 
 ## Wichtige Pfade
 
-- `.github/workflows/checks.yml`: PR- und main-Checks mit Leserechten und ohne Deployment.
+- `.github/workflows/checks.yml`: PR- und main-Checks mit Leserechten sowie separater, bedingter Pages-Deployment-Job nach erfolgreichen main-Checks.
 - `src/main.ts`: DOM-Einstiegspunkt.
 - `src/app.ts`: derzeitige testbare Anwendungsdaten.
 - `src/game/`: Domänenmodell, Spielzustand und Historie, validierte Progress-Snapshots, aktiver Timer, Regel-Engine, logischer Solver und Hinweise, Katalog-Laden und -Validierung, Rätselauswahl und Daily-Auswahl.
@@ -56,7 +57,7 @@ Verbindlich sind die [Spezifikation](docs/spec.md), der [Implementierungsplan](d
 - `tests/unit/`: Vitest-Tests.
 - `tests/e2e/`: Playwright-E2E-Tests und deterministische Helper.
 - `playwright.config.ts`: Chromium-, Firefox- und WebKit-Projekte sowie Loopback-Webserver.
-- `tools/e2e-server.mjs`: Staticserver ausschließlich für `dist/` auf Loopback.
+- `tools/e2e-server.mjs`: Staticserver ausschließlich für `dist/` auf Loopback, optional mit `E2E_BASE_PATH` für den Pages-Smoke.
 - `docs/spec.md`: fachliche Anforderungen mit FR-/NFR-IDs.
 - `docs/accessibility.md`: automatisierte Nachweise und offene manuelle Screenreader-/Browser-Checks.
 - `docs/plan.md`: Tasks T-1 bis T-17 und Entscheidungen D-1 bis D-8.
