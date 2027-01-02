@@ -3,6 +3,8 @@ import { readFile, stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 
 const root = resolve('dist');
+const basePath = (process.env.E2E_BASE_PATH ?? '').replace(/^\/+|\/+$/g, '');
+const basePrefix = basePath ? `/${basePath}` : '';
 const port = 5173;
 const contentTypes = new Map([
   ['.css', 'text/css; charset=utf-8'],
@@ -22,7 +24,14 @@ const server = createServer(async (request, response) => {
 
   try {
     const url = new URL(request.url ?? '/', 'http://127.0.0.1');
-    const pathname = decodeURIComponent(url.pathname);
+    let pathname = decodeURIComponent(url.pathname);
+    if (basePrefix) {
+      if (pathname !== basePrefix && !pathname.startsWith(`${basePrefix}/`)) {
+        response.writeHead(404).end();
+        return;
+      }
+      pathname = pathname.slice(basePrefix.length) || '/';
+    }
     const file = resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
     if (file !== root && !file.startsWith(`${root}${sep}`)) {
       response.writeHead(403).end();
@@ -46,5 +55,5 @@ const server = createServer(async (request, response) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-  console.log(`E2E-Server: http://127.0.0.1:${port}`);
+  console.log(`E2E-Server: http://127.0.0.1:${port}${basePrefix}/`);
 });

@@ -52,7 +52,7 @@ docs/
   decisions.md
 .github/
   workflows/
-    pages.yml
+    checks.yml
 ```
 
 Die finale Struktur darf während der Umsetzung vereinfacht werden, solange die fachliche Trennung und die Anforderungsabdeckung erhalten bleiben.
@@ -237,7 +237,7 @@ Die öffentlichen JSON-Daten enthalten keine vollständige Lösung. Sie enthalte
 
 **Ziel:** Die geprüfte Anwendung wird reproduzierbar auf GitHub Pages veröffentlicht.
 
-**Zwischenstand:** Der Checks-Workflow für Pull Requests und `main` ist mit mehreren PR-Läufen und dem `main`-Lauf `53207670067` erfolgreich bestätigt. Der Follow-up auf Actions v5 erhält einen eigenen Kontrolllauf. GitHub-Pages-Deployment ist noch nicht eingerichtet und bleibt einer separaten ausdrücklichen Freigabe vorbehalten.
+**Zwischenstand:** Der Checks-Workflow für Pull Requests und `main` ist mit mehreren PR-Läufen und den `main`-Läufen `53207670067` und `53209653367` erfolgreich bestätigt. T-16 enthält jetzt auch einen bedingten Pages-Job mit Vite-Base `/puzzle-games/`; Pages ist auf GitHub Actions eingestellt. Lokal sind 183 Unit-Tests, 27 E2E-Tests und der Chromium-Pages-Smoke erfolgreich. Der erste Remote-Deployment-Lauf und der öffentliche Smoke-Test folgen nach dem Merge des Pages-PRs.
 
 ### T-15: Playwright-End-to-End-Tests — M
 
@@ -253,7 +253,7 @@ Die öffentlichen JSON-Daten enthalten keine vollständige Lösung. Sie enthalte
 - **Abnahme:** PRs erhalten Checks; erst ein erfolgreicher Lauf auf `main` veröffentlicht; [elvith-de.github.io/puzzle-games](https://elvith-de.github.io/puzzle-games/) lädt Anwendung und Katalogdaten ohne externe Laufzeitdienste.
 - **Anforderungen:** FR-5, FR-7, NFR-3, NFR-4, NFR-5.
 - **Abhängigkeiten:** T-1, T-5, T-15.
-- **Aktueller Stand:** Der Checks-Workflow `.github/workflows/checks.yml` ist angelegt und lokal validiert. Er läuft bei Pull Requests und Pushes auf `main` mit `contents: read`, Node.js 22 für die Anwendung, `actions/checkout@v5` und `actions/setup-node@v5` mit Node.js 24 für die Actions selbst, `npm ci`, `npm run check`, Playwright-Installation und allen 27 E2E-Tests. Die bisherigen PR- und `main`-Läufe sind erfolgreich; der v5-Follow-up erhält einen eigenen GitHub-Lauf. GitHub Pages, Base-Path-Änderungen und Deployment sind nicht Bestandteil dieses Schritts und bleiben einer separaten ausdrücklichen Freigabe vorbehalten.
+- **Aktueller Stand:** Der Checks-Workflow `.github/workflows/checks.yml` läuft bei Pull Requests und Pushes auf `main` mit `contents: read`, Node.js 22 für die Anwendung, `actions/checkout@v5` und `actions/setup-node@v5`, `npm ci`, `npm run check`, Playwright-Installation und allen 27 E2E-Tests. Die bisherigen PR- und `main`-Läufe einschließlich `53209653367` sind erfolgreich. Nach ausdrücklicher Freigabe ist ein separater `pages`-Job ergänzt: nur bei Push auf `main`, nach `needs: checks`, mit jobbezogenen Pages-/ID-Token-Rechten, `npm run build:pages` und Vite-Base `/puzzle-games/`. Pages ist auf GitHub Actions eingestellt. Lokal sind 183 Unit-Tests, 27 E2E-Tests und der Chromium-Pages-Smoke erfolgreich; Remote-Deployment und öffentlicher Smoke-Test folgen nach dem Merge.
 
 ### T-17: Release-Review und Dokumentationsabgleich — M
 
@@ -261,6 +261,7 @@ Die öffentlichen JSON-Daten enthalten keine vollständige Lösung. Sie enthalte
 - **Abnahme:** Jede FR und NFR ist durch Tests oder dokumentierte manuelle Checks abgenommen; der Katalog enthält 750 gültige Rätsel; alle OQs durch dokumentierte Entscheidungen ersetzt sind; die Produktionsseite erfüllt den freigegebenen Plan.
 - **Anforderungen:** alle FR-1 bis FR-14 und NFR-1 bis NFR-6.
 - **Abhängigkeiten:** T-16.
+- **Aktueller Stand:** Noch nicht gestartet; wartet auf den erfolgreichen Pages-Deployment-Lauf und den öffentlichen Produktions-Smoke-Test.
 
 ## 8. Anforderungsabdeckung
 
@@ -294,7 +295,7 @@ Die öffentlichen JSON-Daten enthalten keine vollständige Lösung. Sie enthalte
 - **Daily-Konsistenz:** Stabile IDs, feste Sortierungen, Kalenderdatum statt DST-anfälliger Millisekunden und Zeitzonen-Tests reduzieren Abweichungen. Algorithmusänderungen benötigen einen dokumentierten Migrationsfall.
 - **Emoji- und Farbwahrnehmung:** Textuelle Zustände, Formen beziehungsweise Beschriftungen und Screenreader-Ausgaben verhindern, dass Information nur über Emoji-Darstellung oder Farbe vermittelt wird.
 - **Lokale Datenfehler:** Schema-Versionen, validierte Lesezugriffe und verständliche Fehlerzustände verhindern stillen Datenverlust.
-- **Fehlende CI:** T-16 richtet Checks und Deployment erstmals ein; bis dahin gelten lokale Tests und dokumentierte manuelle Checks als Zwischenstand.
+- **CI und Pages-Veröffentlichung:** Checks und Deployment sind in T-16 eingerichtet; der Pages-Job ist auf erfolgreiche `main`-Checks beschränkt. Pages ist auf GitHub Actions eingestellt. Bis zum erfolgreichen Remote-Lauf und öffentlichen Smoke-Test gelten die lokalen Tests und der Loopback-Pages-Smoke als Zwischenstand.
 
 ## 10. Dokumentationspflicht und Definition of Done
 

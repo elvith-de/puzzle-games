@@ -21,7 +21,7 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 - T-14 ist als PR #14 (Merge `8b019a1`) gemergt: Tastaturnavigation, native Button-Semantik, Fokus-/Kontrasttests, responsive Mobile-Ansicht, In-place-Zellaktualisierung und Live-Eingabeansagen sind umgesetzt.
 - **Offene manuelle RestChecks zu T-14:** Bestätigt sind Tastatur unter Linux, mobile Layouts in Simulation sowie mit Firefox/Chrome auf Android, Orca 51.2 mit Firefox 162.0.2 unter Fedora 45 und VoiceOver auf iPhone 17 mit iOS 27.3.1/Safari für Felder und sofortige Eingabeansagen. Offen sind der übrige Orca-Zentralablauf, weitere VoiceOver-, Browser- und Geräte-Checks; NVDA ist bis nach der Windows-Reparatur ans Ende verschoben, macOS/iPad sind nicht testbar. Details stehen im [Accessibility-Audit](docs/accessibility.md).
 - T-15 ist lokal umgesetzt: 27 Playwright-E2E-Tests prüfen Free Game, Daily, Eingabe, Tastatur, Debounce, Undo/Reset, Hinweise, Persistenz, Abschluss und mobile Raster in Chromium, Firefox und WebKit. `npm run test:e2e` verwendet den Produktions-Build und einen Staticserver ausschließlich auf `127.0.0.1`; die CI-Integration erfolgt über den Checks-Workflow in T-16.
-- T-16 Checks ist eingerichtet: `.github/workflows/checks.yml` prüft Pull Requests und Pushes auf `main` mit `contents: read`, `npm run check` und allen Playwright-Tests. Der Workflow verwendet `actions/checkout@v5` und `actions/setup-node@v5` mit Node.js 24; die bisherigen PR- und `main`-Läufe sind erfolgreich. GitHub-Pages-Deployment ist nicht enthalten und bleibt einer separaten ausdrücklichen Freigabe vorbehalten.
+- T-16 umfasst Checks und das ausdrücklich freigegebene Pages-Deployment: Der `checks`-Job prüft Pull Requests und Pushes auf `main` mit `contents: read`, `npm run check` und allen Playwright-Tests. Der separate `pages`-Job läuft erst nach erfolgreichen Checks bei einem Push auf `main`, baut mit `npm run build:pages` und der Base `/puzzle-games/` und veröffentlicht über GitHub Pages. Pages ist auf **GitHub Actions** eingestellt; der erste Remote-Deployment-Lauf und der öffentliche Smoke-Test folgen nach dem Merge des Pages-PRs.
 
 ## Technik
 
@@ -32,7 +32,7 @@ Puzzle Games soll verschiedene Rätselspiele als statische Website auf GitHub Pa
 - Playwright für browserübergreifende E2E-Tests
 - Kein UI-Framework, kein Backend, kein Tracking und keine externen Laufzeitdienste
 
-Der Workflow `.github/workflows/checks.yml` führt bei Pull Requests und Pushes auf `main` die Unit-Tests, den Build, die Katalog-Freshness und alle Playwright-Tests aus. GitHub-Pages-Deployment ist nicht Bestandteil dieses Workflows.
+Der Workflow `.github/workflows/checks.yml` führt bei Pull Requests und Pushes auf `main` die Unit-Tests, den Build, die Katalog-Freshness und alle Playwright-Tests aus. Erst nach einem erfolgreichen `checks`-Job bei einem Push auf `main` veröffentlicht der separate `pages`-Job den Pages-Build unter [elvith-de.github.io/puzzle-games](https://elvith-de.github.io/puzzle-games/). Pull Requests erhalten keine Pages- oder ID-Token-Rechte.
 
 ## Installation und Start
 
@@ -52,12 +52,22 @@ npm run test:e2e
 
 Der E2E-Befehl erzeugt den Produktions-Build, serviert `dist/` über einen Node-Staticserver auf `127.0.0.1:5173` und beendet den Server anschließend. Die Browser liegen standardmäßig im benutzereigenen Playwright-Cache außerhalb des Repositories; ein zusätzliches Cache-Volume ist derzeit nicht eingerichtet.
 
+Für den Pages-Pfad wird ein eigener Build erzeugt und derselbe Loopback-Server mit Base-Pfad gestartet:
+
+```bash
+npm run build:pages
+E2E_BASE_PATH=/puzzle-games node tools/e2e-server.mjs
+```
+
+Die Seite ist dann unter [127.0.0.1:5173/puzzle-games](http://127.0.0.1:5173/puzzle-games/) erreichbar; den Server nach dem Smoke-Test beenden. `npm run build` bleibt der Root-Build für die vorhandene E2E-Suite, `npm run build:pages` ist für GitHub Pages vorgesehen.
+
 ## Skripte
 
 | Befehl | Zweck |
 | --- | --- |
 | `npm run dev` | Dev-Server auf `127.0.0.1:5173` starten |
-| `npm run build` | Produktions-Build nach `dist/` erzeugen |
+| `npm run build` | Produktions-Build mit Root-Base nach `dist/` erzeugen |
+| `npm run build:pages` | Pages-Build mit Base `/puzzle-games/` nach `dist/` erzeugen |
 | `npm run preview` | Gebauten Stand auf `127.0.0.1:4173` prüfen |
 | `npm test` | Unit-Tests einmalig ausführen |
 | `npm run test:watch` | Unit-Tests im Watch-Modus ausführen |
@@ -107,14 +117,14 @@ tools/catalog-types.ts  Katalogtypen, IDs und Serialisierung
 tools/generate-catalog.ts Deterministische Katalogproduktion
 tools/validate-catalog.ts Katalog-Schema und Negativprüfungen
 tools/run-catalog.mjs   Generate-/Freshness-CLI über Vite SSR
-tools/e2e-server.mjs    Loopback-Staticserver für den E2E-Produktions-Build
+tools/e2e-server.mjs    Loopback-Staticserver für E2E- und Pages-Base-Smoke-Tests
 src/css.d.ts            Type-Deklaration für CSS-Importe
 src/style.css           Grundlegende Darstellung
 tests/unit/             Vitest-Unit-Tests
 tests/e2e/              Deterministische Playwright-E2E-Tests
-.github/workflows/checks.yml CI-Checks ohne Deployment
+.github/workflows/checks.yml CI-Checks und bedingtes Pages-Deployment
 playwright.config.ts    Drei Browser-Projekte und Loopback-Webserver
-vite.config.ts          Vite- und Loopback-Konfiguration
+vite.config.ts          Vite-, Pages-Base- und Loopback-Konfiguration
 vitest.config.ts        Vitest-Konfiguration
 docs/spec.md            Abgenommene fachliche Spezifikation
 docs/accessibility.md   Automatisierte Nachweise und offene manuelle Audit-Checks
